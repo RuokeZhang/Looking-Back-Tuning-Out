@@ -1,6 +1,6 @@
-# Hindsight replay at a stationary policy
+# Walking With Others
 
-This reproduces the one-step original-goal return experiments in *When Can Hindsight Replay Improve a Stationary Policy?* The experiments use exact critics and controlled policy checkpoints. The scripts require a CUDA GPU and will stop if CUDA is unavailable. The recorded runs used an NVIDIA RTX 5090 and PyTorch 2.11 with CUDA (each reference JSON records the runtime version). NumPy and Matplotlib are needed for plotting.
+This reproduces the one-step original-goal return experiments in *Walking With Others: Choosing Which Hindsight Goals to Learn From Together* The experiments use exact critics and controlled policy checkpoints. The scripts require a CUDA GPU and will stop if CUDA is unavailable. The recorded runs used an NVIDIA RTX 5090 and PyTorch 2.11 with CUDA (each reference JSON records the runtime version). NumPy and Matplotlib are needed for plotting.
 
 From the repository root, after activating a CUDA-enabled PyTorch environment, run:
 
