@@ -6,7 +6,7 @@ The appendix's controlled continuous-action examples predict a cliff in the exis
 
 ## CUDA experiments
 
-Run these commands from the repository root. Requirements are CUDA-enabled PyTorch, Transformers and Accelerate for the language model, and Matplotlib with NumPy for the plots. The language model weights download from Hugging Face on first use. These two experiments fail immediately without CUDA.
+Requirements are CUDA-enabled PyTorch, Transformers and Accelerate for the language model, and Matplotlib with NumPy for the plots. The language model weights download from Hugging Face on first use. These two experiments fail immediately without CUDA. On an RTX 2080 Ti, the language model backbone loads in FP16 and the output adapter and scoring use FP32. Use a CUDA-enabled PyTorch wheel with support for compute capability 7.5. Each experiment fits on one 11 GiB card in its intended configuration, subject to the CUDA smoke test.
 
     python3 learned_critic_groups.py --out control.json
     python3 lm_groups.py --out language.json

@@ -121,8 +121,10 @@ def main():
     tok = AutoTokenizer.from_pretrained(cfg.model,revision=cfg.revision,padding_side='left')
     if tok.pad_token_id is None:
         tok.pad_token = tok.eos_token
+    # Turing (SM 7.5) supports FP16. Use native BF16 on Ampere or newer.
+    backbone_dtype = torch.bfloat16 if torch.cuda.get_device_capability()[0] >= 8 else torch.float16
     model = AutoModelForCausalLM.from_pretrained(cfg.model,revision=cfg.revision,
-                                              torch_dtype=torch.bfloat16,device_map={'':'cuda'}).eval()
+                                              torch_dtype=backbone_dtype,device_map={'':'cuda'}).eval()
     model.requires_grad_(False)
     digits = [tok.encode(str(x),add_special_tokens=False) for x in range(10)]
     assert all(len(x)==1 for x in digits) and len({x[0] for x in digits})==10
@@ -134,6 +136,7 @@ def main():
     proxy = encode(model,tok,b,digit_ids,projection,REQUESTS[:1])
     test = encode(model,tok,c,digit_ids,projection,REQUESTS[:1])
     result = dict(model=cfg.model,revision=getattr(model.config,'_commit_hash',None),
+                  backbone_dtype=str(backbone_dtype),torch_version=torch.__version__,
                   config={**vars(cfg),'out':str(cfg.out)},records=[],device=torch.cuda.get_device_name())
     old,x,target = train
     for seed in range(cfg.seeds):
