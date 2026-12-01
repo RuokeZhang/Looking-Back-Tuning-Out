@@ -1,0 +1,161 @@
+{
+  "device": "NVIDIA GeForce RTX 2080 Ti",
+  "torch": "2.11.0+cu130",
+  "seed": 22197,
+  "buffers_per_design": 65536,
+  "settings": [
+    {
+      "minimum_distinct_labels": 3,
+      "gradient": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "gains": [
+        {
+          "examples": 1,
+          "finite_gain": -0.03703703703703698,
+          "independent_expected_gain": -0.037037037037037035
+        },
+        {
+          "examples": 2,
+          "finite_gain": -0.0057870370370369795,
+          "independent_expected_gain": -0.016203703703703703
+        },
+        {
+          "examples": 3,
+          "finite_gain": 0.00462962962962965,
+          "independent_expected_gain": -0.009259259259259259
+        }
+      ],
+      "coverage": [
+        {
+          "trajectories": 8,
+          "exact": 0.8834019204389574,
+          "measured": 0.88427734375
+        },
+        {
+          "trajectories": 16,
+          "exact": 0.995432753170677,
+          "measured": 0.9953460693359375
+        },
+        {
+          "trajectories": 32,
+          "exact": 0.9999930465399338,
+          "measured": 1.0
+        }
+      ]
+    },
+    {
+      "minimum_distinct_labels": 4,
+      "gradient": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "gains": [
+        {
+          "examples": 1,
+          "finite_gain": -0.029296875,
+          "independent_expected_gain": -0.029296875
+        },
+        {
+          "examples": 2,
+          "finite_gain": -0.008463541666666685,
+          "independent_expected_gain": -0.013671875
+        },
+        {
+          "examples": 3,
+          "finite_gain": -0.0015190972222222099,
+          "independent_expected_gain": -0.008463541666666666
+        },
+        {
+          "examples": 4,
+          "finite_gain": 0.0019531250000000555,
+          "independent_expected_gain": -0.005859375
+        }
+      ],
+      "coverage": [
+        {
+          "trajectories": 8,
+          "exact": 0.6229248046875,
+          "measured": 0.6207122802734375
+        },
+        {
+          "trajectories": 16,
+          "exact": 0.9600011687725782,
+          "measured": 0.9600830078125
+        },
+        {
+          "trajectories": 32,
+          "exact": 0.9995981916941014,
+          "measured": 0.999603271484375
+        }
+      ]
+    },
+    {
+      "minimum_distinct_labels": 6,
+      "gradient": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        5.421010862427522e-20,
+        1.6263032587282567e-19,
+        1.6263032587282567e-19
+      ],
+      "gains": [
+        {
+          "examples": 1,
+          "finite_gain": -0.02025462962962965,
+          "independent_expected_gain": -0.02025462962962963
+        },
+        {
+          "examples": 2,
+          "finite_gain": -0.007754629629629639,
+          "independent_expected_gain": -0.009837962962962962
+        },
+        {
+          "examples": 3,
+          "finite_gain": -0.0035879629629629872,
+          "independent_expected_gain": -0.00636574074074074
+        },
+        {
+          "examples": 4,
+          "finite_gain": -0.0015046296296296613,
+          "independent_expected_gain": -0.004629629629629629
+        },
+        {
+          "examples": 5,
+          "finite_gain": -0.0002546296296296324,
+          "independent_expected_gain": -0.003587962962962963
+        },
+        {
+          "examples": 6,
+          "finite_gain": 0.0005787037037037202,
+          "independent_expected_gain": -0.0028935185185185184
+        }
+      ],
+      "coverage": [
+        {
+          "trajectories": 8,
+          "exact": 0.11402606310013712,
+          "measured": 0.113006591796875
+        },
+        {
+          "trajectories": 16,
+          "exact": 0.6980043976860592,
+          "measured": 0.6981201171875
+        },
+        {
+          "trajectories": 32,
+          "exact": 0.9824817616725365,
+          "measured": 0.9832305908203125
+        }
+      ]
+    }
+  ]
+}

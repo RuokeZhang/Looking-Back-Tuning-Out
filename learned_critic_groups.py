@@ -230,6 +230,7 @@ def main():
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--tasks', nargs='+', default=['arm','gate'], choices=['arm','gate','car'])
     p.add_argument('--seeds', type=int, default=8)
+    p.add_argument('--seed-start', type=int, default=0)
     p.add_argument('--checkpoints', type=int, nargs='+', default=[4000,16000])
     p.add_argument('--episodes', type=int, default=384)
     p.add_argument('--batch', type=int, default=96)
@@ -249,9 +250,10 @@ def main():
     result = dict(config={**vars(cfg),'out':str(cfg.out)},records=[],device=torch.cuda.get_device_name(),
                   version=torch.__version__)
     rng = torch.Generator(device='cuda')
-    for task_index,name in enumerate(cfg.tasks):
+    for name in cfg.tasks:
+        task_index = ('arm','gate','car').index(name)
         task = Task(name,True)
-        for seed in range(cfg.seeds):
+        for seed in range(cfg.seed_start,cfg.seed_start+cfg.seeds):
             key = 319824 + 1693*seed + 2000311*task_index
             torch.manual_seed(key)
             rng.manual_seed(key+5)

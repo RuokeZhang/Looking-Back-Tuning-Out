@@ -24,10 +24,14 @@ npm install --no-save sharp@0.34
 node plot_saddle_slide.mjs
 ```
 
+## Learned critics and small language model
+
+See [the Hamachi experiments](LEARNED_CRITIC_AND_LM.md) for commands and recorded results.
+
 ## Three or more relabels
 
 Run the CUDA checks for minimum group sizes of three, four, and six:
 
     python3 multiple_relabels_cuda.py --buffers 65536 > multiple_relabels.rerun.json
 
-The appendix gives exact predictions for the policy updates and for coverage of the necessary labels. This extension currently has no archived GPU result.
+The appendix gives exact predictions for the policy updates and for coverage of the necessary labels. The [Hamachi GPU result](multiple_relabels_hamachi.json) records 65,536 banks per design.

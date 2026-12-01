@@ -25,9 +25,16 @@ def episode_log():
 
 
 @torch.no_grad()
-def encode(model, tok, pairs, digit_ids, projection, goals):
-    prompts = [f'Numbers: {a} and {b}. Task: {goal}. Digit:'
-               for goal in goals for a,b in pairs]
+def encode(model, tok, pairs, digit_ids, projection, goals, task):
+    if task == 'sum':
+        prompts = [f'Numbers: {a} and {b}. Task: {goal}. Digit:'
+                   for goal in goals for a,b in pairs]
+        labels = [(a+b)%10 for a,b in pairs]
+    else:
+        requests = ('Copy the marked digit', *goals[1:])
+        prompts = [f'Card {a} / {b}. Task: {goal}. Marked digit: {a%10}. Digit:'
+                   for goal in requests for a,b in pairs]
+        labels = [a%10 for a,b in pairs]
     logits, features = [], []
     output = model.get_output_embeddings().weight[digit_ids]
     for offset in range(0,len(prompts),64):
@@ -35,7 +42,7 @@ def encode(model, tok, pairs, digit_ids, projection, goals):
         last = model.model(**inputs, use_cache=False).last_hidden_state[:, -1].float()
         logits.append(last @ output.float().T)
         features.append(F.normalize(last @ projection,dim=-1)*projection.shape[1]**.5)
-    target = torch.tensor([(a+b)%10 for a,b in pairs],device='cuda')
+    target = torch.tensor(labels,device='cuda')
     return (torch.cat(logits).view(len(goals),len(pairs),10),
             torch.cat(features).view(len(goals),len(pairs),-1),target)
 
@@ -109,6 +116,7 @@ def main():
     ap.add_argument('--out',type=Path,required=True)
     ap.add_argument('--seeds',type=int,default=8)
     ap.add_argument('--model',default=MODEL)
+    ap.add_argument('--task',choices=('sum','copy'),default='sum')
     ap.add_argument('--revision',default='main')
     ap.add_argument('--train-steps',type=int,default=120)
     ap.add_argument('--partitions',type=int,default=24)
@@ -124,7 +132,7 @@ def main():
     # Turing (SM 7.5) supports FP16. Use native BF16 on Ampere or newer.
     backbone_dtype = torch.bfloat16 if torch.cuda.get_device_capability()[0] >= 8 else torch.float16
     model = AutoModelForCausalLM.from_pretrained(cfg.model,revision=cfg.revision,
-                                              torch_dtype=backbone_dtype,device_map={'':'cuda'}).eval()
+                                              torch_dtype=backbone_dtype).to('cuda').eval()
     model.requires_grad_(False)
     digits = [tok.encode(str(x),add_special_tokens=False) for x in range(10)]
     assert all(len(x)==1 for x in digits) and len({x[0] for x in digits})==10
@@ -132,13 +140,17 @@ def main():
     rng = torch.Generator(device='cuda').manual_seed(834263)
     projection = torch.linalg.qr(torch.randn(model.config.hidden_size,32,device='cuda',generator=rng))[0]
     a,b,c = episode_log()
-    train = encode(model,tok,a,digit_ids,projection,REQUESTS)
-    proxy = encode(model,tok,b,digit_ids,projection,REQUESTS[:1])
-    test = encode(model,tok,c,digit_ids,projection,REQUESTS[:1])
+    train = encode(model,tok,a,digit_ids,projection,REQUESTS,cfg.task)
+    proxy = encode(model,tok,b,digit_ids,projection,REQUESTS[:1],cfg.task)
+    test = encode(model,tok,c,digit_ids,projection,REQUESTS[:1],cfg.task)
     result = dict(model=cfg.model,revision=getattr(model.config,'_commit_hash',None),
                   backbone_dtype=str(backbone_dtype),torch_version=torch.__version__,
                   config={**vars(cfg),'out':str(cfg.out)},records=[],device=torch.cuda.get_device_name())
     old,x,target = train
+    zero = torch.zeros(1,10,32,device='cuda')
+    base_prob,base_greedy = success(zero,test)
+    result['base_heldout_expected'] = base_prob.mean().item()
+    result['base_heldout_greedy'] = base_greedy.mean().item()
     for seed in range(cfg.seeds):
         rng.manual_seed(814197+1693*seed)
         head = torch.zeros(10,32,device='cuda',requires_grad=True)
@@ -150,7 +162,10 @@ def main():
             loss.backward()
             opt.step()
         values = assay(head.detach(),train,proxy,test,cfg,rng)
-        result['records'].append(dict(task='SmolLM2-135M',seed=seed,iteration=cfg.train_steps,**values))
+        if cfg.task == 'copy':
+            values['incumbent_greedy'] = success(head.detach()[None],test)[1].mean().item()
+        result['records'].append(dict(task='SmolLM2-135M' if cfg.task == 'sum' else 'SmolLM2 copy',
+                                      seed=seed,iteration=cfg.train_steps,**values))
         cfg.out.parent.mkdir(parents=True,exist_ok=True)
         staged = cfg.out.with_suffix('.partial')
         staged.write_text(json.dumps(result,indent=2))
