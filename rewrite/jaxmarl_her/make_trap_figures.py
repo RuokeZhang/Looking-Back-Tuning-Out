@@ -371,8 +371,8 @@ def controls_table():
     rows = []
     spec = [("K3_sparse_all.json", "none", "None"), ("K3_sparse_all.json", "regen", "A\\&D refresh"),
             ("K3_sparse_all.json", "naive", "Standard"), ("K3_sparse_all.json", "naive_regen", "Standard + A\\&D"),
-            ("base/mlp_K3_mask.json", "mask", "Mask"), ("base/mlp_K3_pl.json", "naive", "Standard + PL"),
-            ("K3_sparse_all.json", "consistent", "TCHR"), ("base/mlp_K3_pl.json", "consistent", "TCHR + PL")]
+            ("base/mlp_K3_pl0.01.json", "naive", "Standard + PL"),
+            ("K3_sparse_all.json", "consistent", "TCHR"), ("base/mlp_K3_pl0.01.json", "consistent", "TCHR + PL")]
     for f, m, name in spec:
         d = load(f)
         if not d or m not in d["methods"]:
@@ -384,8 +384,40 @@ def controls_table():
         open(os.path.join(OUT, "controls_table.tex"), "w").write("\n".join(rows) + "\n")
 
 
+def baselines_table():
+    """Appendix: masking variants and positive listening across listeners (success, message use, cf follow / stay)."""
+    spec = [("MLP, $K{=}3$", [("base/mlp_K3_mask.json", "mask", "Mask (zeros)"), ("base/mlp_K3_masknull.json", "masknull", "Mask (null token)"),
+                             ("base/mlp_K3_maskdiff.json", "maskdiff", "Mask if $z\\neq g$"),
+                             ("base/mlp_K3_pl.json", "naive", "Standard + PL 0.1"), ("base/mlp_K3_pl.json", "consistent", "TCHR + PL 0.1"),
+                             ("base/mlp_K3_pl0.01.json", "naive", "Standard + PL 0.01"), ("base/mlp_K3_pl0.01.json", "consistent", "TCHR + PL 0.01")]),
+            ("Attn., $K{=}3$", [("attn/attn_K3.json", "none", "None"), ("attn/attn_K3.json", "naive", "Standard"),
+                               ("attn/attn_K3.json", "consistent", "TCHR"), ("base/attn_K3_mask.json", "mask", "Mask (zeros)"),
+                               ("base/attn_K3_masknull.json", "masknull", "Mask (null token)"), ("base/attn_K3_maskdiff.json", "maskdiff", "Mask if $z\\neq g$"),
+                               ("base/attn_K3_pl.json", "naive", "Standard + PL 0.1"), ("base/attn_K3_pl.json", "consistent", "TCHR + PL 0.1"),
+                               ("base/attn_K3_pl0.01.json", "naive", "Standard + PL 0.01"), ("base/attn_K3_pl0.01.json", "consistent", "TCHR + PL 0.01")]),
+            ("Attn., $K{=}8$", [("attn/attn_K8.json", "none", "None"), ("attn/attn_K8.json", "naive", "Standard"),
+                               ("attn/attn_K8.json", "consistent", "TCHR"), ("base/attn_K8_mask.json", "mask", "Mask (zeros)"),
+                               ("base/attn_K8_maskdiff.json", "maskdiff", "Mask if $z\\neq g$"),
+                               ("base/attn_K8_pl.json", "naive", "Standard + PL 0.1"), ("base/attn_K8_pl.json", "consistent", "TCHR + PL 0.1"),
+                               ("base/attn_K8_pl0.01.json", "naive", "Standard + PL 0.01")])]
+    rows = []
+    for grp, items in spec:
+        first = True
+        for f, m, name in items:
+            d = load(f)
+            if not d or m not in d["methods"]:
+                continue
+            F = np.array(d["methods"][m]["final"]); mu, se = mse(F[:, 1])
+            cf = f"${F[:, 5].mean():.2f}$ / ${F[:, 6].mean():.2f}$" if F.shape[1] >= 9 else "--"
+            rows.append(f"{grp if first else ''} & {name} & ${mu:.3f} \\pm {se:.3f}$ & ${(F[:, 1] - F[:, 3]).mean():.3f}$ & {cf} \\\\")
+            first = False
+        rows.append("\\midrule")
+    if rows:
+        open(os.path.join(OUT, "baselines_table.tex"), "w").write("\n".join(rows[:-1]) + "\n")
+
+
 os.makedirs(OUT, exist_ok=True)
-for fn in (fig_mechanism, fig_dictionary, fig_ratio_fine, fig_phase, fig_switch, fig_scaling, tables, intervention_table, fig_theory, attn_macros, main_compact, controls_table):
+for fn in (fig_mechanism, fig_dictionary, fig_ratio_fine, fig_phase, fig_switch, fig_scaling, tables, intervention_table, fig_theory, attn_macros, main_compact, controls_table, baselines_table):
     fn()
 print("trap figures:", sorted(f for f in os.listdir(OUT) if f.split(".")[0] in
-      ("mechanism", "dictionary", "ratio_fine", "phase", "switch", "scaling", "staleness_table", "scaling_table", "intervention_table", "theory", "attn_numbers", "main_table_compact", "controls_table")))
+      ("mechanism", "dictionary", "ratio_fine", "phase", "switch", "scaling", "staleness_table", "scaling_table", "intervention_table", "theory", "attn_numbers", "main_table_compact", "controls_table", "baselines_table")))

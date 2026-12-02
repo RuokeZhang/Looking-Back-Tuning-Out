@@ -81,7 +81,7 @@ BUF_EP = int(1e5 // T)
 LEARN_START, TARGET_EVERY = 10000, 200
 DL = 2 + 3 * K                                   # listener observation length
 OBS, ACT = max(K, DL) + 2, max(K, 5)
-CODE = {"none": 0, "naive": 1, "consistent": 2, "regen": 3, "naive_regen": 4, "mask": 5}
+CODE = {"none": 0, "naive": 1, "consistent": 2, "regen": 3, "naive_regen": 4, "mask": 5, "masknull": 6, "maskdiff": 7}
 NEVAL = 20
 
 
@@ -246,7 +246,7 @@ def make_train(code0, code1=None):
                 fp = pos[ar, fut]
                 ach = jnp.argmin(jnp.sum((fp[:, 2:] - fp[:, 1:2]) ** 2, -1), -1)
                 avail = jnp.ones(B, bool)
-            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5))
+            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5) | (code == 6) | (code == 7))
             goal = jnp.where(rel, ach, g0)
             m_goal = speak(params, goal, r5, eps)          # under the (possibly relabeled) reward goal
             m_orig = speak(params, g0, r6, eps)            # under the original goal
@@ -254,6 +254,8 @@ def make_train(code0, code1=None):
             msg = jnp.where((code == 3) | (code == 4), m_orig, msg)
             moh = jax.nn.one_hot(msg, K)
             moh = jnp.where((rel & (code == 5))[:, None], 0.0, moh)   # mask: relabeled samples carry no message
+            moh = jnp.where((rel & (code == 6))[:, None], -1.0, moh)  # mask with a null token distinct from "no message yet"
+            moh = jnp.where((rel & (goal != g0) & (code == 7))[:, None], 0.0, moh)  # mask only when the goal changed
             o0 = jax.vmap(listener_obs)(pos[ar, t], vel[ar, t], jnp.where(t[:, None] > 0, moh, 0.0))
             o1 = jax.vmap(listener_obs)(pos[ar, t + 1], vel[ar, t + 1], moh)
             r = jax.vmap(reward)(pos[ar, t + 1], goal)
@@ -301,9 +303,28 @@ def make_train(code0, code1=None):
         (params, *_), (evs, mis, snaps) = jax.lax.scan(update, (params, params, opt, buf, rng, z, z, z), jnp.arange(NU))
         sel = jnp.arange(NU // NEVAL - 1, NU, NU // NEVAL)[:NEVAL]
         rng, re = jax.random.split(rng)
-        return evs[sel], mis[sel], snaps[sel], evaluate_final(params, re)
+        return evs[sel], mis[sel], snaps[sel], evaluate_final(params, re), params
 
     return train
+
+
+def crossplay(sp, lp, rng, n=512):
+    """Greedy success when the speaker uses parameters sp (another seed) and the listener lp."""
+    rr, rs = jax.random.split(rng)
+    _, st = jax.vmap(env.reset)(jax.random.split(rr, n))
+    msg = jnp.argmax(net.apply(sp, jax.vmap(speaker_obs)(st.goal))[:, :K], -1)
+
+    def step(carry, _):
+        st, rng = carry
+        rng, r1 = jax.random.split(rng)
+        o = jax.vmap(listener_obs)(st.p_pos, st.p_vel[:, 1], st.c[:, 0])
+        mv = jnp.argmax(net.apply(lp, o)[:, :5], -1)
+        _, st2, _, _, _ = jax.vmap(env.step_env)(jax.random.split(r1, n), st, {"speaker_0": msg, "listener_0": mv})
+        return (st2, rng), None
+
+    (st, _), _ = jax.lax.scan(step, (st, rs), None, T)
+    d = jnp.linalg.norm(st.p_pos[:, 1] - st.p_pos[jnp.arange(n), 2 + st.goal], axis=-1)
+    return (d < a.radius).mean()
 
 
 if __name__ == "__main__":
@@ -312,9 +333,14 @@ if __name__ == "__main__":
     for m in a.methods.split(","):
         rngs = jax.random.split(jax.random.PRNGKey(a.seed), a.seeds)
         code1 = CODE[a.after] if a.switch_at >= 0 and a.after else None
-        curve, mi, snaps, final = jax.block_until_ready(jax.jit(jax.vmap(make_train(CODE[m], code1)))(rngs))
+        curve, mi, snaps, final, params = jax.block_until_ready(jax.jit(jax.vmap(make_train(CODE[m], code1)))(rngs))
+        xp = None
+        if a.fixed_speaker < 0:   # cross-play: speaker of seed i+1 with listener of seed i
+            other = jax.tree.map(lambda x: jnp.roll(x, 1, 0), params)
+            xp = jax.jit(jax.vmap(crossplay))(other, params, jax.random.split(jax.random.PRNGKey(a.seed + 1), a.seeds))
         # co-occurrence matrices per seed at every evaluation point (seeds x 20 x 2 x K x K)
         res["methods"][m] = dict(curve=curve.tolist(), mi=mi.tolist(), final=final.tolist(),
+                                 crossplay=None if xp is None else xp.tolist(),
                                  cooc=snaps.tolist(), cooc_cols=["(G,M) logged", "(K,M) trained"],
                                  cols=["return", "success", "return_shuffled", "success_shuffled", "distinct_msgs"],
                                  final_cols=["return", "success", "return_shuffled", "success_shuffled", "distinct_msgs",
@@ -326,5 +352,6 @@ if __name__ == "__main__":
               f"msg-use {(fs - final[:, 3]).mean():.3f} / {(fr - final[:, 2]).mean():.2f} | distinct "
               f"{final[:, 4].mean():.1f}/{K} | I(G;M) {mi[:, -1, 0].mean():.2f} I(K;M) {mi[:, -1, 1].mean():.2f} I(Z;M) {mi[:, -1, 2].mean():.2f} bits "
               f"| AUC {curve[..., 1].mean():.3f} | counterfactual follow {final[:, 5].mean():.3f} stay {final[:, 6].mean():.3f} "
-              f"| mid-swap follow {final[:, 7].mean():.3f} stay {final[:, 8].mean():.3f} ({time.time() - t0:.0f}s)", flush=True)
+              f"| mid-swap follow {final[:, 7].mean():.3f} stay {final[:, 8].mean():.3f} "
+              f"| cross-play {'-' if xp is None else f'{float(xp.mean()):.3f}'} ({time.time() - t0:.0f}s)", flush=True)
     json.dump(res, open(a.out, "w"))

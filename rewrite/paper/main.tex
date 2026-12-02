@@ -106,8 +106,8 @@ where communication is lost across relabeling ratios, speaker reliabilities and 
 measurements show the speaker's channel intact while the listener's replay drains.
 \item \textbf{A fix} (\cref{sec:method}). TCHR asks the speaker again: when a goal is relabeled, it draws the message
 for the new goal from the speaker's current policy. Refreshing messages for the \emph{original} goal, the correction
-\citet{ahilan2021correcting} proposed for stale messages, does not help, and neither does masking messages in relabeled
-samples, which separates the problem from both staleness and inconsistent pairs.
+\citet{ahilan2021correcting} proposed for stale messages, does not help, which separates the problem from staleness, and
+neither does a positive-listening bias that rewards message-dependent actions.
 \item \textbf{When it helps} (\cref{sec:experiments}). TCHR gives the highest sparse-reward success on four tasks, keeps
 communication alive where standard relabeling loses it, and with sparse rewards matches or beats learning without
 relabeling. Scaling to
@@ -294,7 +294,8 @@ Task & None & Standard & TCHR\\
 \centering
 \caption{Relabeling rules and controls on discrete \SL{} ($K=3$, sparse, $\rho=0.8$, 32 seeds): success, message use and
 replay information $\MI(K;M)$ at the end of training. A\&D: refreshing stored messages for their original goal
-\citep{ahilan2021correcting}. Mask: relabeled samples carry no message. PL: positive-listening bias.}
+\citep{ahilan2021correcting}. PL: positive-listening bias (weight 0.01; 0.1 destabilises this listener,
+\cref{app:baselines}).}
 \label{tab:staleness}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
@@ -320,12 +321,15 @@ relabeling lowers return on all three tasks and TCHR recovers it, giving the bes
 reference; on reference the baseline without relabeling falls below even a scripted listener that ignores messages
 ($-35.0$), so we read that gain cautiously.
 
-\Cref{tab:staleness} separates TCHR from three simpler explanations. Refreshing stale messages for their original goal
-keeps the replay's information at the speaker's level but leaves the trap exactly as it was when combined with
-relabeling, so the problem is the pairing of messages with relabeled goals, not their age. Masking messages in relabeled
-samples removes the inconsistent pairs but also removes the information the listener needs from those samples. A
-positive-listening bias, which rewards actions that depend on the message, does not by itself undo what the replay
-teaches.
+\Cref{tab:staleness} separates TCHR from simpler explanations. Refreshing stale messages for their original goal keeps
+the replay's information at the speaker's level, but combined with relabeling it leaves the trap exactly as it was
+($\MI(K;M)$ of 0.16 bits, message use 0.001), so the problem is the pairing of messages with relabeled goals, not their
+age. A positive-listening bias that rewards message-dependent actions \citep{eccles2019biases} does not undo what the
+replay teaches: with standard relabeling the listener stays message-blind, and the bias leaves TCHR unchanged. With the
+attention listener a ten times stronger bias lets standard relabeling partly escape at $K=3$ (message use 0.165) but not
+at $K=8$, and it costs TCHR a quarter of its success (\cref{app:baselines}). Removing the message from relabeled samples
+instead performed far below learning without relabeling in all our variants; we report them in \cref{app:baselines}
+but do not draw conclusions from them.
 
 \subsection{Speaker reliability, relabeling ratio and the lock-in condition}\label{sec:phase}
 
@@ -608,6 +612,62 @@ standard relabeling rises over the same range towards the one-in-three level of 
 Comparing each rule at its best ratio: standard relabeling peaks at 0.344 (at $\rho=0.8$) and TCHR at 0.536 (at $\rho=0.6$),
 against 0.253 without relabeling.
 
+\paragraph{Varying the discount.}
+\Cref{prop:lockin} predicts that a larger discount raises the lock-in threshold, since the nearer landmark's advantage
+$\gamma^{d_n-d_j}$ shrinks. We tested this with a perfect fixed speaker and standard relabeling (16 seeds per cell;
+success / message use):
+
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+\toprule
+$\gamma$ & none & $\rho=0.2$ & $\rho=0.4$ & $\rho=0.6$\\
+\midrule
+0.8 & 0.112 / 0.071 & 0.104 / 0.044 & 0.122 / 0.019 & 0.168 / 0.012\\
+0.9 & 0.234 / 0.152 & 0.214 / 0.115 & 0.297 / 0.011 & 0.340 / 0.006\\
+0.95 & 0.347 / 0.227 & 0.301 / 0.164 & 0.274 / 0.025 & 0.307 / $-$0.002\\
+0.98 & 0.049 / 0.029 & 0.008 / 0.000 & 0.021 / $-$0.003 & 0.006 / 0.000\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The test is inconclusive. Relative to learning without relabeling, message use retained at $\rho=0.4$ is 0.27, 0.07 and
+0.11 for $\gamma=0.8$, 0.9 and 0.95, which does not follow the predicted order, but the discount also changes how well
+the listener learns at all (at 0.98 nothing is learned within the budget, and at 0.8 even learning without relabeling
+communicates weakly), so this comparison does not isolate the lock-in threshold.
+
+\section{Masking, positive listening and cross-play}\label{app:baselines}
+
+\begin{table}[ht]
+\centering
+\caption{Further baselines ($\rho=0.8$, 32 seeds): success, message use, and counterfactual follow / stay. PL: positive
+listening, an auxiliary loss maximising the mutual information between the heard word and the listener's action at
+replayed observations, with the given weight.}
+\small
+\begin{tabular}{llccc}
+\toprule
+Listener & Rule & Success & Msg.\ use & Counterfactual\\
+\midrule
+\csname @@input\endcsname figures/baselines_table.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Masking.} We tried three ways of removing the message from relabeled samples: replacing it with zeros (the
+input the listener also sees at $t=0$, before the first message arrives), with a separate null token, and only when the
+relabeled goal differs from the original. All three perform far below learning without relabeling, and zeros remain
+poor at $\rho=0.2$ (0.022 against 0.257). One reason is that on-target relabeling selects the samples in which a landmark
+is reached, which include most of those that pair a message with a reward, so masking removes the message from the most
+informative samples; but masking only changed goals still fails with the multilayer-perceptron listener, and we have not
+identified why. We therefore do not use masking as evidence in the main text.
+
+\paragraph{Cross-play.} Pairing the speaker of one seed with the listener of another (32 seeds, $K=3$) lowers success
+from 0.268 to 0.100 without relabeling and from 0.465 to 0.216 with TCHR for the multilayer-perceptron listener, and
+from 0.772 to 0.411 and from 0.800 to 0.350 for the attention listener. Standard relabeling is unaffected (0.338 and
+0.337) because its listener ignores the speaker. The protocols are thus referential (\cref{tab:intervene}) but their
+conventions are partly specific to the pair that learned them, as is usual for emergent communication
+\citep{hu2020otherplay}.
+
 \section{Preventing or destroying a protocol}\label{app:switch}
 
 Does standard relabeling destroy a protocol that already exists, or only keep one from forming? We trained listeners
@@ -617,7 +677,9 @@ of 0.148. Switching to standard relabeling lowered it to 0.097 and lowered the r
 established protocol erodes, but slowly and only partly over the same number of steps in which standard relabeling
 from the start would have prevented any protocol. Switching to TCHR kept message use at 0.128. We also ran the reverse
 case, standard relabeling for the first half and TCHR for the second. Message use, which was zero at the switch,
-rose to 0.127, and success reached 0.351, above the runs that never relabeled. The trap can be escaped once the relabeled data carry information again, and the landmark-reaching skill learned inside it is not wasted.
+rose to 0.127, and success reached 0.351, above the runs that never relabeled (0.221). The trap can be escaped once the
+relabeled data carry information again, but time spent in it is not free: TCHR from the start reaches 0.479 (message use
+0.265) over the same $2\times10^7$ steps.
 
 \begin{figure}[ht]
 \centering

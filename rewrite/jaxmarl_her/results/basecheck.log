@@ -1,0 +1,12 @@
+### --k 3 --seeds 32 --ratio 0.2 --methods mask,none --out results/base/mlp_K3_mask_r0.2.json
+K=3 mask         return -131.61 ± 8.67 | success 0.022 ± 0.011 | msg-use 0.013 / 1.80 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.30 I(Z;M) 0.03 bits | AUC 0.007 | counterfactual follow 0.022 stay 0.004 | mid-swap follow 0.008 stay 0.005 | cross-play 0.018 (65s)
+K=3 none         return  -85.33 ± 6.08 | success 0.257 ± 0.022 | msg-use 0.168 / 9.86 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.34 I(Z;M) 0.29 bits | AUC 0.059 | counterfactual follow 0.256 stay 0.006 | mid-swap follow 0.132 stay 0.016 | cross-play 0.082 (107s)
+### --k 3 --seeds 32 --pl 0.01 --methods naive,consistent --out results/base/mlp_K3_pl0.01.json
+K=3 naive        return  -86.37 ± 4.93 | success 0.111 ± 0.025 | msg-use 0.005 / 0.50 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.82 I(Z;M) 0.01 bits | AUC 0.037 | counterfactual follow 0.110 stay 0.099 | mid-swap follow 0.113 stay 0.109 | cross-play 0.105 (40s)
+K=3 consistent   return  -54.45 ± 4.43 | success 0.533 ± 0.027 | msg-use 0.329 / 15.80 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.32 I(Z;M) 0.68 bits | AUC 0.247 | counterfactual follow 0.527 stay 0.035 | mid-swap follow 0.348 stay 0.074 | cross-play 0.180 (76s)
+### --k 3 --seeds 32 --listener attn --pl 0.01 --methods naive,consistent --out results/base/attn_K3_pl0.01.json
+K=3 naive        return  -49.09 ± 0.42 | success 0.338 ± 0.005 | msg-use 0.003 / 0.06 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.07 I(Z;M) 0.01 bits | AUC 0.239 | counterfactual follow 0.347 stay 0.335 | mid-swap follow 0.339 stay 0.340 | cross-play 0.346 (117s)
+K=3 consistent   return  -32.33 ± 2.29 | success 0.811 ± 0.036 | msg-use 0.495 / 20.58 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.26 I(Z;M) 1.05 bits | AUC 0.593 | counterfactual follow 0.807 stay 0.066 | mid-swap follow 0.573 stay 0.078 | cross-play 0.308 (188s)
+### --k 8 --seeds 32 --listener attn --pl 0.01 --methods naive --out results/base/attn_K8_pl0.01.json
+K=8 naive        return  -59.34 ± 0.39 | success 0.132 ± 0.003 | msg-use -0.001 / -0.01 | distinct 7.0/8 | I(G;M) 2.40 I(K;M) 0.13 I(Z;M) 0.00 bits | AUC 0.109 | counterfactual follow 0.129 stay 0.130 | mid-swap follow 0.134 stay 0.129 | cross-play 0.130 (150s)
+DONE

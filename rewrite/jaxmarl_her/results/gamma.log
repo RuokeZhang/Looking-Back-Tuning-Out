@@ -1,0 +1,33 @@
+### gamma 0.8 rho 0.2
+K=3 naive        return -144.91 ± 16.87 | success 0.104 ± 0.027 | msg-use 0.044 / 2.31 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.44 I(Z;M) 0.06 bits | AUC 0.025 | counterfactual follow 0.106 stay 0.041 | mid-swap follow 0.062 stay 0.070 (30s)
+### gamma 0.8 rho 0.4
+K=3 naive        return -117.57 ± 12.02 | success 0.122 ± 0.031 | msg-use 0.019 / 1.20 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.19 I(Z;M) 0.01 bits | AUC 0.027 | counterfactual follow 0.121 stay 0.096 | mid-swap follow 0.106 stay 0.122 (26s)
+### gamma 0.8 rho 0.6
+K=3 naive        return -100.78 ± 13.04 | success 0.168 ± 0.031 | msg-use 0.012 / 1.28 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 0.88 I(Z;M) 0.00 bits | AUC 0.044 | counterfactual follow 0.161 stay 0.149 | mid-swap follow 0.150 stay 0.167 (26s)
+### gamma 0.9 rho 0.2
+K=3 naive        return  -78.51 ± 6.61 | success 0.214 ± 0.033 | msg-use 0.115 / 6.26 | distinct 2.9/3 | I(G;M) 1.58 I(K;M) 1.43 I(Z;M) 0.12 bits | AUC 0.058 | counterfactual follow 0.212 stay 0.038 | mid-swap follow 0.147 stay 0.062 (28s)
+### gamma 0.9 rho 0.4
+K=3 naive        return  -58.49 ± 6.63 | success 0.297 ± 0.027 | msg-use 0.011 / 1.01 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 0.80 I(Z;M) 0.00 bits | AUC 0.103 | counterfactual follow 0.285 stay 0.270 | mid-swap follow 0.270 stay 0.285 | cross-play - (29s)
+### gamma 0.9 rho 0.6
+K=3 naive        return  -47.06 ± 0.57 | success 0.340 ± 0.005 | msg-use 0.006 / 0.58 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 0.41 I(Z;M) 0.00 bits | AUC 0.133 | counterfactual follow 0.344 stay 0.324 | mid-swap follow 0.331 stay 0.337 | cross-play - (26s)
+### gamma 0.95 rho 0.2
+K=3 naive        return  -52.52 ± 3.64 | success 0.301 ± 0.014 | msg-use 0.164 / 7.87 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.37 I(Z;M) 0.13 bits | AUC 0.091 | counterfactual follow 0.294 stay 0.051 | mid-swap follow 0.254 stay 0.076 | cross-play - (26s)
+### gamma 0.95 rho 0.4
+K=3 naive        return  -50.57 ± 3.36 | success 0.274 ± 0.030 | msg-use 0.025 / 1.46 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 0.84 I(Z;M) 0.01 bits | AUC 0.093 | counterfactual follow 0.266 stay 0.240 | mid-swap follow 0.271 stay 0.248 | cross-play - (26s)
+### gamma 0.95 rho 0.6
+K=3 naive        return  -50.04 ± 2.80 | success 0.307 ± 0.018 | msg-use -0.002 / 0.13 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 0.45 I(Z;M) 0.00 bits | AUC 0.105 | counterfactual follow 0.315 stay 0.312 | mid-swap follow 0.318 stay 0.307 | cross-play - (26s)
+### gamma 0.98 rho 0.2
+K=3 naive        return  -88.06 ± 16.65 | success 0.008 ± 0.002 | msg-use 0.000 / 1.62 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.47 I(Z;M) 0.01 bits | AUC 0.005 | counterfactual follow 0.007 stay 0.008 | mid-swap follow 0.008 stay 0.006 | cross-play - (26s)
+### gamma 0.98 rho 0.4
+K=3 naive        return  -80.34 ± 13.60 | success 0.021 ± 0.014 | msg-use -0.003 / 0.66 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.35 I(Z;M) 0.00 bits | AUC 0.008 | counterfactual follow 0.021 stay 0.027 | mid-swap follow 0.022 stay 0.027 | cross-play - (26s)
+### gamma 0.98 rho 0.6
+K=3 naive        return  -79.03 ± 8.81 | success 0.006 ± 0.001 | msg-use -0.000 / 0.57 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.31 I(Z;M) 0.00 bits | AUC 0.005 | counterfactual follow 0.007 stay 0.006 | mid-swap follow 0.006 stay 0.007 | cross-play - (26s)
+### gamma 0.8 none
+K=3 none         return -125.43 ± 13.88 | success 0.112 ± 0.029 | msg-use 0.071 / 2.55 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.58 I(Z;M) 0.13 bits | AUC 0.032 | counterfactual follow 0.105 stay 0.007 | mid-swap follow 0.058 stay 0.012 | cross-play - (26s)
+### gamma 0.9 none
+K=3 none         return  -97.48 ± 9.10 | success 0.234 ± 0.031 | msg-use 0.152 / 9.53 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.58 I(Z;M) 0.19 bits | AUC 0.065 | counterfactual follow 0.229 stay 0.006 | mid-swap follow 0.110 stay 0.012 | cross-play - (26s)
+### gamma 0.95 none
+K=3 none         return  -45.52 ± 2.60 | success 0.347 ± 0.015 | msg-use 0.227 / 14.11 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.58 I(Z;M) 0.50 bits | AUC 0.097 | counterfactual follow 0.333 stay 0.010 | mid-swap follow 0.251 stay 0.026 | cross-play - (26s)
+### gamma 0.98 none
+K=3 none         return  -68.33 ± 10.38 | success 0.049 ± 0.023 | msg-use 0.029 / 5.11 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.58 I(Z;M) 0.07 bits | AUC 0.014 | counterfactual follow 0.046 stay 0.008 | mid-swap follow 0.038 stay 0.009 | cross-play - (26s)
+DONE
