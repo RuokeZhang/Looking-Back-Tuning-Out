@@ -81,7 +81,8 @@ BUF_EP = int(1e5 // T)
 LEARN_START, TARGET_EVERY = 10000, 200
 DL = 2 + 3 * K                                   # listener observation length
 OBS, ACT = max(K, DL) + 2, max(K, 5)
-CODE = {"none": 0, "naive": 1, "consistent": 2, "regen": 3, "naive_regen": 4, "mask": 5, "masknull": 6, "maskdiff": 7, "reweight": 8}
+CODE = {"none": 0, "naive": 1, "consistent": 2, "regen": 3, "naive_regen": 4, "mask": 5, "masknull": 6, "maskdiff": 7, "reweight": 8,
+        "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "belief": 12}
 NEVAL = 20
 
 
@@ -151,6 +152,8 @@ def mutual_info(counts):
 
 
 def make_train(code0, code1=None):
+    BELIEF = code0 == CODE["belief"] and code1 is None
+
     def train(rng):
         rng, r0 = jax.random.split(rng)
         params = net.init(r0, jnp.zeros((1, OBS)))
@@ -169,7 +172,7 @@ def make_train(code0, code1=None):
             m = jnp.argmax(net.apply(params, jax.vmap(speaker_obs)(goal))[:, :K], -1)
             return jnp.where(jax.random.uniform(r1, m.shape) < eps, jax.random.randint(r2, m.shape, 0, K), m)
 
-        def rollout(params, rng, eps, n, greedy_only=False, shuffle=False, alt=None, swap_at=0):
+        def rollout(params, rng, eps, n, greedy_only=False, shuffle=False, alt=None, swap_at=0, chan=None):
             """alt: if given, from step swap_at on the speaker sends its message for goal alt instead of the true goal."""
             rng, rr, rm = jax.random.split(rng, 3)
             _, st = jax.vmap(env.reset)(jax.random.split(rr, n))
@@ -182,7 +185,14 @@ def make_train(code0, code1=None):
                 rng, ra, re, rs = jax.random.split(rng, 4)
                 cm = jnp.roll(st.c[:, 0], 1, 0) if shuffle else st.c[:, 0]
                 o = jax.vmap(listener_obs)(st.p_pos, st.p_vel[:, 1], cm)
-                mv = jnp.argmax(net.apply(params, o)[:, :5], -1)
+                if BELIEF:   # QMDP: mix goal-conditioned values by the decoded belief b(k | heard word)
+                    b = cm @ chan.T + 1e-3
+                    b = b / b.sum(-1, keepdims=True)
+                    qk = jax.vmap(lambda e: net.apply(params, jax.vmap(listener_obs)(
+                        st.p_pos, st.p_vel[:, 1], jnp.broadcast_to(e, cm.shape)))[:, :5])(jnp.eye(K))
+                    mv = jnp.argmax(jnp.einsum("nk,kna->na", b, qk), -1)
+                else:
+                    mv = jnp.argmax(net.apply(params, o)[:, :5], -1)
                 if not greedy_only:
                     mv = jnp.where(jax.random.uniform(re, mv.shape) < eps, jax.random.randint(ra, mv.shape, 0, 5), mv)
                 _, st2, _, _, _ = jax.vmap(env.step_env)(jax.random.split(rs, n), st,
@@ -194,38 +204,39 @@ def make_train(code0, code1=None):
             return dict(pos=cat(rec[0], nxt[0]), vel=cat(rec[1], nxt[1]), comm=cat(rec[2], nxt[2]),
                         mv=rec[3].swapaxes(0, 1), msg=msg, goal=st.goal), rng
 
-        def evaluate1(params, rng, shuffle):
-            ep, _ = rollout(params, rng, 0.0, 512, True, shuffle)
+        def evaluate1(params, rng, shuffle, chan=None):
+            ep, _ = rollout(params, rng, 0.0, 512, True, shuffle, chan=chan)
             r = jax.vmap(lambda P, g: jax.vmap(lambda x: -jnp.sum((x[1] - x[2 + g]) ** 2))(P[1:]))(ep["pos"], ep["goal"])
             d = jnp.linalg.norm(ep["pos"][:, -1, 1] - ep["pos"][jnp.arange(512), -1, 2 + ep["goal"]], axis=-1)
             return jnp.stack([2 * r.sum(1).mean(), (d < a.radius).mean()])
 
-        def evaluate(params, rng):
+        def evaluate(params, rng, chan=None):
             ms = jnp.argmax(net.apply(params, jax.vmap(speaker_obs)(jnp.arange(K)))[:, :K], -1)
             distinct = (jax.nn.one_hot(ms, K).sum(0) > 0).sum().astype(jnp.float32)
-            return jnp.concatenate([evaluate1(params, rng, False), evaluate1(params, rng, True), distinct[None]])
+            return jnp.concatenate([evaluate1(params, rng, False, chan), evaluate1(params, rng, True, chan), distinct[None]])
 
-        def intervene(params, rng, swap_at):
+        def intervene(params, rng, swap_at, chan=None):
             """Send the speaker's message for a different goal j != g from step swap_at on (0: whole episode).
             Returns the fraction of episodes ending within radius of j (follows) and of g (stays)."""
             n = 512
             r1, r2 = jax.random.split(rng)
             _, st = jax.vmap(env.reset)(jax.random.split(jax.random.split(r1, 3)[1], n))   # same reset key as rollout
             alt = (st.goal + jax.random.randint(r2, (n,), 1, K)) % K
-            ep, _ = rollout(params, r1, 0.0, n, True, False, alt, swap_at)
+            ep, _ = rollout(params, r1, 0.0, n, True, False, alt, swap_at, chan)
             fin = ep["pos"][:, -1]
             near = lambda g: (jnp.linalg.norm(fin[:, 1] - fin[jnp.arange(n), 2 + g], axis=-1) < a.radius).mean()
             return jnp.stack([near(alt), near(ep["goal"])])
 
-        def evaluate_final(params, rng):
+        def evaluate_final(params, rng, chan=None):
             r1, r2, r3 = jax.random.split(rng, 3)
-            return jnp.concatenate([evaluate(params, r1), intervene(params, r2, 0), intervene(params, r3, T // 2)])
+            return jnp.concatenate([evaluate(params, r1, chan), intervene(params, r2, 0, chan), intervene(params, r3, T // 2, chan)])
 
         def update(carry, it):
-            params, tparams, opt, buf, rng, cKM, cGM, cZM = carry
+            params, tparams, opt, buf, rng, cKM, cGM, cZM, chan = carry
             eps = eps_sched(it)
             code = code0 if code1 is None else jnp.where(it >= int(a.switch_at * NU), code1, code0)
-            ep, rng = rollout(params, rng, eps, NE)
+            ep, rng = rollout(params, rng, eps, NE, chan=chan)
+            chan = 0.999 * chan + jax.nn.one_hot(ep["goal"], K).T @ jax.nn.one_hot(ep["msg"], K)   # logged channel counts
             idx = (it * NE + jnp.arange(NE)) % BUF_EP
             buf = jax.tree.map(lambda b_, e: b_.at[idx].set(e), buf, ep)
             filled = jnp.minimum((it + 1) * NE, BUF_EP)
@@ -246,16 +257,25 @@ def make_train(code0, code1=None):
                 fp = pos[ar, fut]
                 ach = jnp.argmin(jnp.sum((fp[:, 2:] - fp[:, 1:2]) ** 2, -1), -1)
                 avail = jnp.ones(B, bool)
-            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5) | (code == 6) | (code == 7) | (code == 8))
+            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5) | (code == 6) | (code == 7) | (code == 8) | (code == 9) | (code == 12))
             goal = jnp.where(rel, ach, g0)
+            rel_any = (jax.random.uniform(jax.random.fold_in(r4, 1), (B,)) < a.ratio) & (code == 10)
+            goal = jnp.where(rel_any, jax.random.randint(jax.random.fold_in(r4, 2), (B,), 0, K), goal)
+            rel = rel | rel_any
             m_goal = speak(params, goal, r5, eps)          # under the (possibly relabeled) reward goal
             m_orig = speak(params, g0, r6, eps)            # under the original goal
-            msg = jnp.where(rel & (code == 2), m_goal, m0)
+            msg = jnp.where(rel & ((code == 2) | (code == 10)), m_goal, m0)
+            m_emp = jax.random.categorical(jax.random.fold_in(r5, 1), jnp.log(chan[goal] + 1.0))   # draw from logged channel
+            msg = jnp.where(rel & (code == 9), m_emp, msg)
             msg = jnp.where((code == 3) | (code == 4), m_orig, msg)
             moh = jax.nn.one_hot(msg, K)
             moh = jnp.where((rel & (code == 5))[:, None], 0.0, moh)   # mask: relabeled samples carry no message
             moh = jnp.where((rel & (code == 6))[:, None], -1.0, moh)  # mask with a null token distinct from "no message yet"
             moh = jnp.where((rel & (goal != g0) & (code == 7))[:, None], 0.0, moh)  # mask only when the goal changed
+            drop = (jax.random.uniform(jax.random.fold_in(r4, 3), (B,)) < a.ratio) & (code == 11)
+            moh = jnp.where(drop[:, None], 0.0, moh)          # dropmsg: zero the message without relabeling
+            masked = (rel & ((code == 5) | (code == 6))) | (rel & (goal != g0) & (code == 7)) | drop
+            moh = jnp.where(code == 12, jax.nn.one_hot(goal, K), moh)   # belief: the navigator sees the reward goal
             # reweight: keep the stored message and weight the sample by pi_s(m | reward goal) / pi_s(m | original goal)
             if a.fixed_speaker >= 0:
                 pim = lambda m, k: a.fixed_speaker * (m == k) + (1 - a.fixed_speaker) / K
@@ -263,7 +283,7 @@ def make_train(code0, code1=None):
                 gm = jnp.argmax(net.apply(params, jax.vmap(speaker_obs)(jnp.arange(K)))[:, :K], -1)
                 pim = lambda m, k: (1 - eps) * (m == gm[k]) + eps / K
             wis = jnp.where(rel & (code == 8), jnp.clip(pim(m0, goal) / pim(m0, g0), 0.0, 10.0), 1.0)
-            o0 = jax.vmap(listener_obs)(pos[ar, t], vel[ar, t], jnp.where(t[:, None] > 0, moh, 0.0))
+            o0 = jax.vmap(listener_obs)(pos[ar, t], vel[ar, t], jnp.where((t[:, None] > 0) | (code == 12), moh, 0.0))
             o1 = jax.vmap(listener_obs)(pos[ar, t + 1], vel[ar, t + 1], moh)
             r = jax.vmap(reward)(pos[ar, t + 1], goal)
             done = (t + 1 == T).astype(jnp.float32)
@@ -295,23 +315,24 @@ def make_train(code0, code1=None):
             opt = jax.tree.map(lambda x, y_: jnp.where(learn, x, y_), opt2, opt)
             tparams = jax.tree.map(lambda x, y_: jnp.where(it % TARGET_EVERY == 0, x, y_), params, tparams)
             # mutual-information counts for this window
-            cKM = cKM.at[goal, msg].add(1.0)
+            cKM = cKM.at[goal, jnp.where(masked, K, msg)].add(1.0)   # masked messages are a separate symbol
             cGM = cGM.at[g0, m0].add(1.0)
             cZM = cZM.at[ach, m0].add(avail.astype(jnp.float32))
             is_eval = it % (NU // NEVAL) == (NU // NEVAL) - 1
-            ev = jax.lax.cond(is_eval, lambda: evaluate(params, r7), lambda: jnp.zeros(5))
+            ev = jax.lax.cond(is_eval, lambda: evaluate(params, r7, chan), lambda: jnp.zeros(5))
             mi = jnp.where(is_eval, jnp.stack([mutual_info(cGM), mutual_info(cKM), mutual_info(cZM)]), 0.0)
-            snap = jnp.where(is_eval, jnp.stack([cGM, cKM]), 0.0)          # co-occurrence matrices of the window
+            snap = jnp.where(is_eval, jnp.stack([cGM, cKM[:, :K]]), 0.0)          # co-occurrence matrices of the window
             cKM = jnp.where(is_eval, 0.0, cKM)
             cGM = jnp.where(is_eval, 0.0, cGM)
             cZM = jnp.where(is_eval, 0.0, cZM)
-            return (params, tparams, opt, buf, rng, cKM, cGM, cZM), (ev, mi, snap)
+            return (params, tparams, opt, buf, rng, cKM, cGM, cZM, chan), (ev, mi, snap)
 
         z = jnp.zeros((K, K))
-        (params, *_), (evs, mis, snaps) = jax.lax.scan(update, (params, params, opt, buf, rng, z, z, z), jnp.arange(NU))
+        (params, *_, chan), (evs, mis, snaps) = jax.lax.scan(
+            update, (params, params, opt, buf, rng, jnp.zeros((K, K + 1)), z, z, z), jnp.arange(NU))
         sel = jnp.arange(NU // NEVAL - 1, NU, NU // NEVAL)[:NEVAL]
         rng, re = jax.random.split(rng)
-        return evs[sel], mis[sel], snaps[sel], evaluate_final(params, re), params
+        return evs[sel], mis[sel], snaps[sel], evaluate_final(params, re, chan), params
 
     return train
 
@@ -343,7 +364,7 @@ if __name__ == "__main__":
         code1 = CODE[a.after] if a.switch_at >= 0 and a.after else None
         curve, mi, snaps, final, params = jax.block_until_ready(jax.jit(jax.vmap(make_train(CODE[m], code1)))(rngs))
         xp = None
-        if a.fixed_speaker < 0:   # cross-play: speaker of seed i+1 with listener of seed i
+        if a.fixed_speaker < 0 and m != "belief":   # cross-play: speaker of seed i+1 with listener of seed i
             other = jax.tree.map(lambda x: jnp.roll(x, 1, 0), params)
             xp = jax.jit(jax.vmap(crossplay))(other, params, jax.random.split(jax.random.PRNGKey(a.seed + 1), a.seeds))
         # co-occurrence matrices per seed at every evaluation point (seeds x 20 x 2 x K x K)
