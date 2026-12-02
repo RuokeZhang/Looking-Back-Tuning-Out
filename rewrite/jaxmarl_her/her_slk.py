@@ -84,7 +84,7 @@ LEARN_START, TARGET_EVERY = 10000, 200
 DL = 2 + 3 * K                                   # listener observation length
 OBS, ACT = max(K, DL) + 2 + (1 if a.emb else 0), max(K, 5)   # emb: one extra column flags a goal input
 CODE = {"none": 0, "naive": 1, "consistent": 2, "regen": 3, "naive_regen": 4, "mask": 5, "masknull": 6, "maskdiff": 7, "reweight": 8,
-        "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "belief": 12, "emb": 13}
+        "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "belief": 12, "emb": 13, "borrow": 14, "gated": 15}
 NEVAL = 20
 
 
@@ -266,7 +266,7 @@ def make_train(code0, code1=None):
             return jnp.concatenate([evaluate(params, r1, chan), intervene(params, r2, 0, chan), intervene(params, r3, T // 2, chan)])
 
         def update(carry, it):
-            params, tparams, opt, buf, rng, cKM, cGM, cZM, chan = carry
+            params, tparams, opt, buf, rng, cKM, cGM, cZM, chan, dZM = carry
             eps = eps_sched(it)
             code = code0 if code1 is None else jnp.where(it >= int(a.switch_at * NU), code1, code0)
             ep, rng = rollout(params, rng, eps, NE, chan=chan)
@@ -291,7 +291,11 @@ def make_train(code0, code1=None):
                 fp = pos[ar, fut]
                 ach = jnp.argmin(jnp.sum((fp[:, 2:] - fp[:, 1:2]) ** 2, -1), -1)
                 avail = jnp.ones(B, bool)
-            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5) | (code == 6) | (code == 7) | (code == 8) | (code == 9) | (code == 12) | (code == 13))
+            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5) | (code == 6) | (code == 7) | (code == 8) | (code == 9) | (code == 12) | (code == 13) | (code == 14))
+            # gated: standard relabeling with ratio rho * I(Z;M) / I(G;M) from decayed counts (how much the listener listens)
+            gate = jnp.clip(mutual_info(dZM) / jnp.maximum(mutual_info(chan), 1e-3), 0.0, 1.0)
+            rel_g = (jax.random.uniform(jax.random.fold_in(r4, 4), (B,)) < a.ratio * gate) & avail & (code == 15)
+            rel = rel | rel_g
             goal = jnp.where(rel, ach, g0)
             rel_any = (jax.random.uniform(jax.random.fold_in(r4, 1), (B,)) < a.ratio) & (code == 10)
             goal = jnp.where(rel_any, jax.random.randint(jax.random.fold_in(r4, 2), (B,), 0, K), goal)
@@ -301,6 +305,10 @@ def make_train(code0, code1=None):
             msg = jnp.where(rel & ((code == 2) | (code == 10)), m_goal, m0)
             m_emp = jax.random.categorical(jax.random.fold_in(r5, 1), jnp.log(chan[goal] + 1.0))   # draw from logged channel
             msg = jnp.where(rel & (code == 9), m_emp, msg)
+            # borrow: the message of a fresh episode (this iteration, current speaker) whose original goal is z
+            cand = (ep["goal"][None, :] == goal[:, None]) * (1.0 + jax.random.uniform(jax.random.fold_in(r5, 2), (B, NE)))
+            m_bor = jnp.where(cand.max(-1) > 0, ep["msg"][jnp.argmax(cand, -1)], m_emp)
+            msg = jnp.where(rel & (code == 14), m_bor, msg)
             msg = jnp.where((code == 3) | (code == 4), m_orig, msg)
             moh = jax.nn.one_hot(msg, K)
             moh = jnp.where((rel & (code == 5))[:, None], 0.0, moh)   # mask: relabeled samples carry no message
@@ -371,6 +379,7 @@ def make_train(code0, code1=None):
             cKM = cKM.at[goal, jnp.where(masked, K, msg)].add(1.0)   # masked messages are a separate symbol
             cGM = cGM.at[g0, m0].add(1.0)
             cZM = cZM.at[ach, m0].add(avail.astype(jnp.float32))
+            dZM = 0.999 * dZM + jnp.zeros((K, K)).at[ach, m0].add(avail.astype(jnp.float32))
             is_eval = it % (NU // NEVAL) == (NU // NEVAL) - 1
             ev = jax.lax.cond(is_eval, lambda: evaluate(params, r7, chan), lambda: jnp.zeros(5))
             mi = jnp.where(is_eval, jnp.stack([mutual_info(cGM), mutual_info(cKM), mutual_info(cZM)]), 0.0)
@@ -378,11 +387,11 @@ def make_train(code0, code1=None):
             cKM = jnp.where(is_eval, 0.0, cKM)
             cGM = jnp.where(is_eval, 0.0, cGM)
             cZM = jnp.where(is_eval, 0.0, cZM)
-            return (params, tparams, opt, buf, rng, cKM, cGM, cZM, chan), (ev, mi, snap)
+            return (params, tparams, opt, buf, rng, cKM, cGM, cZM, chan, dZM), (ev, mi, snap)
 
         z = jnp.zeros((K, K))
-        (params, *_, chan), (evs, mis, snaps) = jax.lax.scan(
-            update, (params, params, opt, buf, rng, jnp.zeros((K, K + 1)), z, z, z), jnp.arange(NU))
+        (params, *_, chan, _), (evs, mis, snaps) = jax.lax.scan(
+            update, (params, params, opt, buf, rng, jnp.zeros((K, K + 1)), z, z, z, z), jnp.arange(NU))
         sel = jnp.arange(NU // NEVAL - 1, NU, NU // NEVAL)[:NEVAL]
         rng, re = jax.random.split(rng)
         return evs[sel], mis[sel], snaps[sel], evaluate_final(params, re, chan), params
