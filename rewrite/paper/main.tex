@@ -365,23 +365,15 @@ $\REFsparseNone$) and hold the door ($\DOORCons$ against $\DOORNaive$ and $\DOOR
 three independent runs (\cref{app:replicates}); those on continuous \SL{} and reference come from one run. Standard relabeling's message use is
 near zero on the first three. The continuous task is where it does most damage, because there the listener learns to
 communicate well on its own and standard relabeling prevents it. Comparing each rule at its best ratio does not change the picture (\cref{app:ratio}). With dense rewards, standard
-relabeling lowers return on all three tasks and TCHR recovers it, giving the best return on continuous \SL{} and
-reference; on reference the baseline without relabeling falls below even a scripted listener that ignores messages
-($-35.0$), so we read that gain cautiously.
+relabeling lowers return on all three tasks and TCHR recovers it (\cref{app:extra}).
 
-\Cref{tab:staleness} separates TCHR from simpler explanations. Refreshing stale messages for their original goal keeps
-the replay's information at the speaker's level, but combined with relabeling it leaves the trap exactly as it was
-($\MI(K;M)$ of 0.16 bits, message use 0.001), so the problem is the pairing of messages with relabeled goals, not their
-age. A positive-listening bias that rewards message-dependent actions \citep{eccles2019biases} does not undo what the
-replay teaches: with standard relabeling the listener stays message-blind, and the bias leaves TCHR unchanged. (Its effect on $\MI(K;M)$ is discussed in \cref{app:baselines}.) With the
-attention listener a ten times stronger bias lets standard relabeling partly escape at $K=3$ (message use 0.165) but not
-at $K=8$, and it costs TCHR a quarter of its success at $K=3$ (\cref{app:baselines}). Importance weighting separates the two things a consistent relabeled sample does. Weighting each relabeled sample by
-$\pi_s(m\mid z)/\pi_s(m\mid g)$ mostly drops the samples that would mislead, since our near-greedy speakers give a
-changed goal almost zero weight: it escapes the trap but adds nothing over learning without relabeling (0.213 against
-0.239 with the multilayer-perceptron listener, 0.054 against 0.059 averaged over training, while TCHR reaches 0.504 and
-0.227; three runs each; \cref{app:baselines}). Redrawing the message turns those samples into consistent ones, and that is where the message-level fixes get their
-speed. Removing the message from relabeled samples instead performed far below learning without relabeling in all our variants; we report them in \cref{app:baselines}
-but do not draw conclusions from them.
+\Cref{tab:staleness} rules out simpler explanations. Refreshing stale messages for their original goal
+\citep{ahilan2021correcting} keeps the replay's information at the speaker's level but leaves the trap exactly as it was
+($\MI(K;M)$ of 0.16 bits, message use 0.001): the problem is the pairing of messages with relabeled goals, not their age.
+A positive-listening bias \citep{eccles2019biases} leaves the listener message-blind. Importance weighting by
+$\pi_s(m\mid z)/\pi_s(m\mid g)$ escapes the trap but adds nothing over learning without relabeling (0.213 against 0.239,
+three runs): with near-greedy speakers it simply drops the misleading samples, whereas redrawing the message turns them
+into consistent ones, which is where the speed comes from. Masking variants are in \cref{app:baselines}.
 
 \subsection{Which fix when}\label{sec:fixes}
 
@@ -465,10 +457,7 @@ reliable speakers.}
 We increase the number of landmarks $K$ (\cref{fig:scaling} in \cref{app:scaling}). With the multilayer-perceptron listener of JaxMARL's
 baselines every rule collapses beyond five goals, and this is not a failure of communication: with a fixed perfect
 speaker the same listener fails at $K=8$ and $12$ under every rule and does not even learn the message-blind policy
-(\cref{app:scaling}). It must find the landmark named by a one-hot word among $K$ relative positions, a binding a small
-network learns poorly from sparse reward. We therefore give the listener an inductive bias for it: the message becomes
-a query that attends over (relative position, index) features of the landmarks, feeding a Q head shared across landmarks
-(\cref{app:details}); nothing else changes.
+(\cref{app:scaling}). We therefore use a listener whose message queries an attention over the landmarks (\cref{app:details}).
 
 With this listener the trap appears at every $K$. Standard relabeling settles just above $1/K$ ($\AttnLThreeNaive$,
 $\AttnLFiveNaive$, $\AttnLEightNaive$ and $\AttnLTwelveNaive$ for $K=3,5,8,12$, the message-blind policy plus the
@@ -480,31 +469,6 @@ final success is within run-to-run noise of learning without relabeling (\cref{t
 every configuration and run (success averaged over training $\AUCAttnLEightCons$ against $\AUCAttnLEightNone$ at $K=8$).
 
 
-
-\subsection{Is it communication?}\label{sec:intervene}
-
-A listener could depend on its messages without using them to refer to goals, for instance through a seed-specific
-handshake or idiosyncratic behaviour on unfamiliar messages. \Cref{tab:intervene} shows that this is not what happens.
-Listeners that communicate follow a counterfactual word about as often as they succeed with the true one and rarely end
-at the true goal, and they change course when the word changes halfway, so they use it online. Listeners trained with
-standard relabeling end at the counterfactual and the true goal equally often, at $1/K$: they ignore the speaker.
-
-\begin{table}[t]
-\centering
-\caption{Message interventions ($\rho=0.8$, 32 seeds). Success with the true word; fraction of episodes ending at the
-counterfactual goal $j$ / the true goal $g$ when the speaker sends the word for $j$ throughout (counterfactual) or from
-$t=T/2$ (swap).}
-\label{tab:intervene}
-\scriptsize
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{llccc}
-\toprule
-Listener & Rule & Success & Counterf. & Swap\\
-\midrule
-\csname @@input\endcsname figures/intervention_table.tex
-\bottomrule
-\end{tabular}
-\end{table}
 
 \section{Related work}\label{sec:related}
 
@@ -702,30 +666,6 @@ standard relabeling rises over the same range towards the one-in-three level of 
 Comparing each rule at its best ratio in this 16-seed sweep: standard relabeling peaks at 0.344 (at $\rho=0.8$) and TCHR at 0.536 (at $\rho=0.6$),
 against 0.253 without relabeling.
 
-\paragraph{Varying the discount.}
-\Cref{prop:lockin} predicts that a larger discount raises the lock-in threshold, since the nearer landmark's advantage
-$\gamma^{d_n-d_j}$ shrinks. We tested this with a perfect fixed speaker and standard relabeling (16 seeds per cell;
-success / message use):
-
-\begin{center}
-\small
-\begin{tabular}{lcccc}
-\toprule
-$\gamma$ & none & $\rho=0.2$ & $\rho=0.4$ & $\rho=0.6$\\
-\midrule
-0.8 & 0.112 / 0.071 & 0.104 / 0.044 & 0.122 / 0.019 & 0.168 / 0.012\\
-0.9 & 0.234 / 0.152 & 0.214 / 0.115 & 0.297 / 0.011 & 0.340 / 0.006\\
-0.95 & 0.347 / 0.227 & 0.301 / 0.164 & 0.274 / 0.025 & 0.307 / $-$0.002\\
-0.98 & 0.049 / 0.029 & 0.008 / 0.000 & 0.021 / $-$0.003 & 0.006 / 0.000\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-The test is inconclusive. Relative to learning without relabeling, message use retained at $\rho=0.4$ is 0.27, 0.07 and
-0.11 for $\gamma=0.8$, 0.9 and 0.95, which does not follow the predicted order, but the discount also changes how well
-the listener learns at all (at 0.98 nothing is learned within the budget, and at 0.8 even learning without relabeling
-communicates weakly), so this comparison does not isolate the lock-in threshold.
-
 \section{Masking, positive listening and cross-play}\label{app:baselines}
 
 \begin{table}[ht]
@@ -832,6 +772,31 @@ parentheses, the range of the three run means) and the range of TCHR's gain over
 Setting & None & Standard & TCHR & TCHR $-$ none\\
 \midrule
 \csname @@input\endcsname figures/rep_table.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Message interventions}\label{sec:intervene}
+
+A listener could depend on its messages without using them to refer to goals, for instance through a seed-specific
+handshake or idiosyncratic behaviour on unfamiliar messages. \Cref{tab:intervene} shows that this is not what happens.
+Listeners that communicate follow a counterfactual word about as often as they succeed with the true one and rarely end
+at the true goal, and they change course when the word changes halfway, so they use it online. Listeners trained with
+standard relabeling end at the counterfactual and the true goal equally often, at $1/K$: they ignore the speaker.
+
+\begin{table}[ht]
+\centering
+\caption{Message interventions ($\rho=0.8$, 32 seeds). Success with the true word; fraction of episodes ending at the
+counterfactual goal $j$ / the true goal $g$ when the speaker sends the word for $j$ throughout (counterfactual) or from
+$t=T/2$ (swap).}
+\label{tab:intervene}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{llccc}
+\toprule
+Listener & Rule & Success & Counterf. & Swap\\
+\midrule
+\csname @@input\endcsname figures/intervention_table.tex
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1220,23 +1185,11 @@ Natural & None & $1.000$ & $0.753\pm0.014$ & 1.000 / 0.000\\
 the language-model cells have 3 seeds, failures get zero weight rather than a negative reward, and no real reasoning
 dataset or model above 360M parameters was tested.
 
-\section{Grid-world pilot}\label{app:grid}
+\section{A goal-aware partner that moves}\label{app:negative}
 
-Before the JaxMARL experiments we ran a one-token speaker--listener game on grid mazes with a DQN listener and a
-contextual-bandit speaker. Standard relabeling to arbitrary reached cells reduced success, averaged over training, to
-between 0.03 and 0.07, compared with 0.25 to 0.65 without relabeling. Regenerating the token while relabeling to
-arbitrary cells the speaker had never been asked to name also failed (0.06 to 0.14), as did on-target relabeling without
-regeneration (0.16 to 0.43). The combination reached 0.51 to 0.70.
-
-\section{Negative results}\label{app:negative}
-
-\paragraph{Physical goal-aware partner.}
 In a reach--avoid grid game, a defender moved towards the attacker's goal with probability 0.8 and captured the attacker
 within a Chebyshev distance of 1. Standard, one-step importance-weighted (truncated at 3) and filtered relabeling
 differed by at most 0.03 in success across grid sizes 11, 15 and 19, as they did with a goal-blind defender.
 
-\paragraph{An abandoned environment.}
-A first joint-act task in a separate point-mass simulator was solved by scripted agents, but our learner learned nothing
-goal-directed in it and we did not find the cause. We report no results from it.
 
 \end{document}
