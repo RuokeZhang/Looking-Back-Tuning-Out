@@ -51,7 +51,7 @@ p.add_argument("--listener", default="mlp", choices=["mlp", "attn"],
                help="attn: listener attends over landmarks with a message-derived query (speaker keeps the MLP)")
 p.add_argument("--gamma", type=float, default=0.9, help="discount")
 p.add_argument("--batch", type=int, default=32, help="listener minibatch size")
-p.add_argument("--emb", type=int, default=0, help="1: listener reads messages and goals through separate embeddings (rule emb)")
+p.add_argument("--emb", type=int, default=0, help="1: listener reads messages and goals through separate embeddings (rule emb); 2: the message path feeds the decoder's goal probabilities times the goal embeddings, trained by the alignment loss only")
 p.add_argument("--align", type=float, default=1.0, help="weight of the message-to-goal alignment loss (rule emb)")
 p.add_argument("--ne", type=int, default=20, help="episodes collected per update (fewer = more updates per env step)")
 a = p.parse_args()
@@ -137,7 +137,11 @@ class EmbNet(nn.Module):
 
     def __call__(self, x):
         comm = x[..., 2 + 2 * K:2 + 3 * K]
-        e = jnp.where(x[..., DL:DL + 1] > 0.5, self.eg(comm), self.em(comm))
+        em = self.em(comm)
+        if a.emb == 2:   # decoder q(g | m) = softmax(e_msg . e_goal); input = sum_g q(g | m) e_goal(g)
+            eg_all = jax.lax.stop_gradient(self.eg(jnp.eye(K)))
+            em = jax.nn.softmax(em @ eg_all.T, -1) @ eg_all
+        e = jnp.where(x[..., DL:DL + 1] > 0.5, self.eg(comm), em)
         e = jnp.where(x[..., -1:] > 0.5, e, comm)          # the speaker's input is untouched
         return self.core(x.at[..., 2 + 2 * K:2 + 3 * K].set(e))
 
@@ -340,7 +344,7 @@ def make_train(code0, code1=None):
                 om1 = jax.vmap(listener_obs)(pos[ar, t + 1], vel[ar, t + 1], mo)
                 rm = jax.vmap(reward)(pos[ar, t + 1], g0)
                 ym = rm + (1 - done) * GAMMA * net.apply(tparams, om1)[:, :5].max(-1)
-                keep = (~rel).astype(jnp.float32)
+                keep = (~rel).astype(jnp.float32) * (a.emb != 2)   # emb 2: the message path is not trained by TD
             # grounded speaker hindsight on the goal-blind listener: any landmark kk, logged message m0
             kk = jax.random.randint(r7, (B,), 0, K)
             dk = jnp.sum((pos[:, 1:, 1] - pos[ar, 1:, 2 + kk]) ** 2, -1)
@@ -358,7 +362,8 @@ def make_train(code0, code1=None):
                     qg = jnp.take_along_axis(net.apply(pp, og0)[:, :5], mv[:, None], -1)[:, 0]
                     qm = jnp.take_along_axis(net.apply(pp, om0)[:, :5], mv[:, None], -1)[:, 0]
                     lg = net.apply(pp, jax.nn.one_hot(m0, K), method=EmbNet.embed_msg) @ \
-                        net.apply(pp, jnp.eye(K), method=EmbNet.embed_goal).T              # B x K: message -> goal logits
+                        (jax.lax.stop_gradient if a.emb == 2 else (lambda v: v))(
+                            net.apply(pp, jnp.eye(K), method=EmbNet.embed_goal)).T         # B x K: message -> goal logits
                     align = -jnp.mean(jnp.take_along_axis(jax.nn.log_softmax(lg, -1), g0[:, None], -1))
                     loss = (jnp.mean((qg - yg) ** 2) + jnp.sum(keep * (qm - ym) ** 2) / jnp.maximum(keep.sum(), 1.0)
                             + jnp.mean((qs - ys) ** 2) + a.ps * ps + a.align * align)
