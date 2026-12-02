@@ -33,3 +33,12 @@ For additive per-row gradients, each batch rule has the same mean. Let S denote 
 The original socket angle is uniform over a half-circle and hidden from the proposals. At a stall the search uses up to two candidate lines and an incumbent. Four axes from the original docking gradient signs define the discrete bank (horizontal, vertical, and both diagonals). These are normalized parameter-space proposals. The experiment does not differentiate through replay records. Independent continuous directions and their orthogonal partners are controls.
 
 The first experiment estimates symmetric return differences at probe radius 0.1 with 32 antithetic disturbance draws and both sockets. It commits a 0.005 displacement if the highest measured curvature is positive, then takes 127 ordinary Adam steps. All tested search rules share the measurements' randomness. Even the ordinary control idles on the intervention slot in this assay. The second experiment counts all 128 training slots. It uses a gradient secant after the first perturbation to decide whether to replace it with an independently drawn or perpendicular direction. Ordinary Adam and a blind one-shot perturbation receive the same step budget. Evaluation uses four seeds of 2,048 paired paths per setting. The two experiments have different ordinary-update schedules and must be compared within assay.
+
+## Keeping only successes
+
+```sh
+python stratified.py --success-only --first-seed 710823 --seeds 32 --batch 64 > success.jsonl
+python success_report.py
+```
+
+The immediate-hit filter retains a row only if its next state satisfies its stored goal (which can be an original or hindsight goal). The successful-episode filter keeps every sampled row from a behavior episode that reached its originally assigned goal at least once after reset, including rows before and after the first hit. Both sample uniformly with replacement from their retained rows. They use the same labeled bank, initialization, 1,024 critic updates and evaluation episodes as the archived balanced-HER replication. Reported intervals pair training seeds. Conditioning changes both coverage and training-target frequencies. In this TD3+BC implementation every immediate hit has a zero critic target and no bootstrap term.
