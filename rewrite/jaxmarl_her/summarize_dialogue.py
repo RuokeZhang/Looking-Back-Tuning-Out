@@ -73,7 +73,7 @@ for cfg in ["ask_K3_R3", "list_K3_R3"]:
                    f"\\newcommand{{\\DlgPoolSE{key}{mk}}}{{{se(f[:, 1]):.3f}}}",
                    f"\\newcommand{{\\DlgPoolUse{key}{mk}}}{{{u.mean():.3f}}}"]
 
-NOISE = 0.08  # gap between independent 32-seed runs of one algorithm (DIALOGUE_NOTES.md); bold all within it of the best
+NOISE = 0.12  # spread of independent 32-seed runs of one algorithm (DIALOGUE_NOTES.md); bold all within it of the best
 
 if a.tex:
     def cell(cfg, m, best):

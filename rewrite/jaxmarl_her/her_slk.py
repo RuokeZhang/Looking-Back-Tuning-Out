@@ -81,7 +81,7 @@ BUF_EP = int(1e5 // T)
 LEARN_START, TARGET_EVERY = 10000, 200
 DL = 2 + 3 * K                                   # listener observation length
 OBS, ACT = max(K, DL) + 2, max(K, 5)
-CODE = {"none": 0, "naive": 1, "consistent": 2, "regen": 3, "naive_regen": 4, "mask": 5, "masknull": 6, "maskdiff": 7}
+CODE = {"none": 0, "naive": 1, "consistent": 2, "regen": 3, "naive_regen": 4, "mask": 5, "masknull": 6, "maskdiff": 7, "reweight": 8}
 NEVAL = 20
 
 
@@ -246,7 +246,7 @@ def make_train(code0, code1=None):
                 fp = pos[ar, fut]
                 ach = jnp.argmin(jnp.sum((fp[:, 2:] - fp[:, 1:2]) ** 2, -1), -1)
                 avail = jnp.ones(B, bool)
-            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5) | (code == 6) | (code == 7))
+            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5) | (code == 6) | (code == 7) | (code == 8))
             goal = jnp.where(rel, ach, g0)
             m_goal = speak(params, goal, r5, eps)          # under the (possibly relabeled) reward goal
             m_orig = speak(params, g0, r6, eps)            # under the original goal
@@ -256,6 +256,13 @@ def make_train(code0, code1=None):
             moh = jnp.where((rel & (code == 5))[:, None], 0.0, moh)   # mask: relabeled samples carry no message
             moh = jnp.where((rel & (code == 6))[:, None], -1.0, moh)  # mask with a null token distinct from "no message yet"
             moh = jnp.where((rel & (goal != g0) & (code == 7))[:, None], 0.0, moh)  # mask only when the goal changed
+            # reweight: keep the stored message and weight the sample by pi_s(m | reward goal) / pi_s(m | original goal)
+            if a.fixed_speaker >= 0:
+                pim = lambda m, k: a.fixed_speaker * (m == k) + (1 - a.fixed_speaker) / K
+            else:
+                gm = jnp.argmax(net.apply(params, jax.vmap(speaker_obs)(jnp.arange(K)))[:, :K], -1)
+                pim = lambda m, k: (1 - eps) * (m == gm[k]) + eps / K
+            wis = jnp.where(rel & (code == 8), jnp.clip(pim(m0, goal) / pim(m0, g0), 0.0, 10.0), 1.0)
             o0 = jax.vmap(listener_obs)(pos[ar, t], vel[ar, t], jnp.where(t[:, None] > 0, moh, 0.0))
             o1 = jax.vmap(listener_obs)(pos[ar, t + 1], vel[ar, t + 1], moh)
             r = jax.vmap(reward)(pos[ar, t + 1], goal)
@@ -272,7 +279,8 @@ def make_train(code0, code1=None):
                 pi = jax.nn.softmax(net.apply(pp, jax.vmap(speaker_obs)(jnp.arange(K)))[:, :K] / 0.1, -1)
                 H = lambda x: -jnp.sum(x * jnp.log(x + 1e-8), -1)
                 ps = -(H(pi.mean(0)) - H(pi).mean())
-                loss = jnp.mean((ql - y) ** 2) + jnp.mean((qs - ys) ** 2) + a.ps * ps
+                td = jnp.where(code == 8, jnp.sum(wis * (ql - y) ** 2) / jnp.maximum(wis.sum(), 1e-6), jnp.mean((ql - y) ** 2))
+                loss = td + jnp.mean((qs - ys) ** 2) + a.ps * ps
                 if a.pl > 0:   # positive listening: actions should depend on which word is heard
                     oall = jax.vmap(lambda m: jax.vmap(listener_obs)(pos[ar, t], vel[ar, t],
                                                                     jnp.broadcast_to(m, (B, K))))(jnp.eye(K))
