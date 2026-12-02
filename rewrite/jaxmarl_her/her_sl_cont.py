@@ -37,7 +37,7 @@ NU = int(a.timesteps // (NE * T))
 BUF_EP = int(1e5 // T)
 LEARN_START = 10000
 TAU, POL_NOISE, NOISE_CLIP, ACT_NOISE = 0.005, 0.1, 0.25, 0.1
-CODE = {"none": 0, "naive": 1, "consistent": 2}
+CODE = {"none": 0, "naive": 1, "consistent": 2, "canon_rel": 3, "canon": 4}
 
 
 class MLP(nn.Module):
@@ -149,8 +149,10 @@ def make_train(code):
                 avail = jnp.ones(B, bool)
             rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & (code > 0)
             goal = jnp.where(rel, ach, g0)
-            regen = rel & (code == 2)
-            m_new = message(P["sa"], goal, r5, sig)
+            # consistent: sampled message for the reward goal (with exploration noise); canon_rel: the speaker's noiseless
+            # (most likely) message for the relabeled goal; canon: noiseless message for the reward goal on every sample
+            regen = (rel & ((code == 2) | (code == 3))) | (code == 4)
+            m_new = message(P["sa"], goal, r5, jnp.where(code >= 3, 0.0, sig))
             c_t = jnp.where(regen[:, None], jnp.where(t[:, None] > 0, m_new, 0.0), comm[ar, t])
             c_t1 = jnp.where(regen[:, None], m_new, comm[ar, t + 1])
             o0 = jax.vmap(lobs)(pos[ar, t], vel[ar, t], c_t)
