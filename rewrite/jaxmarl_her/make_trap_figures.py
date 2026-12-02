@@ -195,34 +195,93 @@ def fig_switch():
     plt.close(fig)
 
 
-def fig_scaling():
-    ks = [3, 5, 8, 12]
-    fig, axes = plt.subplots(1, 2, figsize=(3.4, 1.7), gridspec_kw=dict(wspace=0.5))
-    any_ = False
-    for m in ["none", "naive", "consistent", "regen"]:
-        xs, s_, u_ = [], [], []
-        for k in ks:
-            d = load("K3_sparse_all.json") if k == 3 else load(f"K{k}_sparse.json")
-            if not d or m not in d["methods"]:
-                continue
-            F = np.array(d["methods"][m]["final"])
-            xs.append(k); s_.append(mse(F[:, 1])); u_.append(mse(F[:, 1] - F[:, 3]))
-        if not xs:
-            continue
-        any_ = True
-        for ax, v in zip(axes, (s_, u_)):
-            mu, se = map(np.array, zip(*v))
-            ax.errorbar(xs, mu, yerr=se, color=COL[m], lw=1.6, marker="o", ms=3, capsize=1.5, label=LABEL[m])
-    if not any_:
+def lockin_ratio(q, r, m, K=3):
+    """Gap ratio Delta_n/Delta_j above which ignoring the message is self-confirming (Proposition 2).
+    Weights of the nearest landmark n and the named goal j in p_train(. | m_j, o) under a speaker that is right w.p. q."""
+    wj = (1 - r) * (q + (1 - q) / K) / K
+    wn = (r / K if m == "naive" else r * (1 - q) / K) + (1 - r) * (1 - q) / K ** 2
+    return wj / wn if wn > 0 else np.inf
+
+
+def fig_theory():
+    """Parameter-free test of Prop. 2: predicted fraction of (state, word) pairs in which listening is not
+    self-confirming (from step distances measured in MPE physics, prop2_geometry.py) against final message use."""
+    g = load("prop2_geometry.json")
+    if not g:
         return
+    fig, axes = plt.subplots(1, 2, figsize=(3.4, 1.75), gridspec_kw=dict(width_ratios=[1, 1.5], wspace=0.45))
+    gaps = np.array(g["gaps"])
+    axes[0].hist(gaps, bins=np.arange(-0.5, 26.5, 1), color=MUTED, alpha=0.6)
+    axes[0].set_xlabel("$d_j-d_n$ (steps)"); axes[0].set_ylabel("count"); axes[0].set_yticks([])
+    ax = axes[1]
+    for m, mk in (("naive", "o"), ("consistent", "s")):
+        for c in g["cells"]:
+            if c["rule"] != m or c["msg_use"] is None:
+                continue
+            ax.scatter(c["not_locked"], c["msg_use"], marker=mk, s=8 + 22 * c["q"], color=COL[m], alpha=0.3 + 0.7 * c["q"], lw=0)
+        ax.scatter([], [], marker=mk, color=COL[m], s=18, label=LABEL[m])
+    ax.axvline(0.5, color=MUTED, lw=0.6, ls=":")
+    ax.set_xlabel("predicted fraction not locked in"); ax.set_ylabel("message use")
+    ax.yaxis.grid(True, color=GRID, lw=0.5); ax.legend(frameon=False, fontsize=6, loc="upper left")
+    fig.savefig(os.path.join(OUT, "theory.pdf"), bbox_inches="tight")
+    plt.close(fig)
+
+
+def fig_scaling():
+    """Success and message use against K for three learners: MLP listener / attention listener, learned / perfect speaker."""
+    ks = [3, 5, 8, 12]
+    panels = [("MLP listener,\nlearned speaker", lambda k: load("K3_sparse_all.json") if k == 3 else load(f"K{k}_sparse.json")),
+              ("attention listener,\nlearned speaker", lambda k: load(f"attn/attn_K{k}.json")),
+              ("attention listener,\nperfect speaker", lambda k: load(f"attn/attn_oracle_K{k}.json"))]
+    fig, axes = plt.subplots(2, 3, figsize=(6.6, 3.0), sharex=True, gridspec_kw=dict(wspace=0.35, hspace=0.15))
     kk = np.linspace(3, 12, 50)
-    axes[0].plot(kk, 1 / kk, color=MUTED, lw=0.8, ls="--", label="$1/K$")
-    for ax, yl in zip(axes, ("success", "message use")):
-        ax.set_xlabel("number of goals $K$"); ax.set_ylabel(yl); ax.set_xticks(ks); ax.yaxis.grid(True, color=GRID, lw=0.5)
-    h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=3, frameon=False, fontsize=6.3, bbox_to_anchor=(0.5, -0.4))
+    for j, (title, get) in enumerate(panels):
+        for m in ["none", "naive", "consistent"]:
+            xs, s_, u_ = [], [], []
+            for k in ks:
+                d = get(k)
+                if not d or m not in d["methods"]:
+                    continue
+                F = np.array(d["methods"][m]["final"])
+                xs.append(k); s_.append(mse(F[:, 1])); u_.append(mse(F[:, 1] - F[:, 3]))
+            if not xs:
+                continue
+            for ax, v in zip(axes[:, j], (s_, u_)):
+                mu, se = map(np.array, zip(*v))
+                ax.errorbar(xs, mu, yerr=se, color=COL[m], lw=1.6, marker="o", ms=3, capsize=1.5,
+                            label=LABEL[m] if j == 0 else None)
+        axes[0, j].plot(kk, 1 / kk, color=MUTED, lw=0.8, ls="--", label="$1/K$" if j == 0 else None)
+        axes[0, j].set_title(title, fontsize=7.5)
+        axes[0, j].set_ylim(-0.02, 1.0); axes[1, j].set_ylim(-0.05, 0.8)
+        axes[1, j].set_xlabel("number of goals $K$"); axes[1, j].set_xticks(ks)
+        for ax in axes[:, j]:
+            ax.yaxis.grid(True, color=GRID, lw=0.5)
+    axes[0, 0].set_ylabel("success"); axes[1, 0].set_ylabel("message use")
+    h, l = axes[0, 0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=4, frameon=False, fontsize=7, bbox_to_anchor=(0.5, -0.08))
     fig.savefig(os.path.join(OUT, "scaling.pdf"), bbox_inches="tight")
     plt.close(fig)
+
+
+def intervention_table():
+    """Counterfactual message (j != g, whole episode) and mid-episode swap (from T/2): fraction ending at j / at g."""
+    rows = []
+    SHORT = {"none": "None", "naive": "Standard", "consistent": "TCHR"}
+    for f, name in (("diag/swap_mlp_K3.json", "MLP, $K{=}3$, learned"), ("attn/attn_K3.json", "Attn., $K{=}3$, learned"),
+                    ("attn/attn_K12.json", "Attn., $K{=}12$, learned"), ("attn/attn_oracle_K12.json", "Attn., $K{=}12$, perfect")):
+        d = load(f)
+        if not d:
+            continue
+        for i, m in enumerate(["none", "naive", "consistent"]):
+            F = np.array(d["methods"][m]["final"])
+            if F.shape[1] < 9:
+                continue
+            c = F.mean(0)
+            rows.append(f"{name if i == 0 else ''} & {SHORT[m]} & ${c[1]:.2f}$ & ${c[5]:.2f}$ / ${c[6]:.2f}$ & "
+                        f"${c[7]:.2f}$ / ${c[8]:.2f}$ \\\\")
+        rows.append("\\midrule")
+    if rows:
+        open(os.path.join(OUT, "intervention_table.tex"), "w").write("\n".join(rows[:-1]) + "\n")
 
 
 def tables():
@@ -245,22 +304,88 @@ def tables():
         out.append("\\midrule")
     if out:
         open(os.path.join(OUT, "staleness_table.tex"), "w").write("\n".join(out[:-1]) + "\n")
+    groups = [("MLP, learned", lambda k: load("K3_sparse_all.json") if k == 3 else load(f"K{k}_sparse.json")),
+              ("Attn., learned", lambda k: load(f"attn/attn_K{k}.json")),
+              ("Attn., perfect", lambda k: load(f"attn/attn_oracle_K{k}.json"))]
     rows = []
-    for k in [3, 5, 8, 12]:
-        d = load("K3_sparse_all.json") if k == 3 else load(f"K{k}_sparse.json")
-        if not d:
-            continue
-        cells = []
-        for m in ["none", "naive", "consistent"]:
-            F = np.array(d["methods"][m]["final"]); mu, se = mse(F[:, 1])
-            cells.append(f"${mu:.3f} \\pm {se:.3f}$")
-        rows.append(f"{k} & " + " & ".join(cells) + f" & ${1 / k:.3f}$ \\\\")
+    for nm, get in groups:
+        block = []
+        for k in [3, 5, 8, 12]:
+            d = get(k)
+            if not d:
+                continue
+            cs = []
+            for m in ["none", "naive", "consistent"]:
+                mu, se = mse(np.array(d["methods"][m]["final"])[:, 1])
+                cs.append(f"${mu:.3f} \\pm {se:.3f}$")
+            block.append(f"{nm if not block else ''} & {k} & " + " & ".join(cs) + f" & ${1 / k:.3f}$ \\\\")
+        if block:
+            rows += block + ["\\midrule"]
     if rows:
-        open(os.path.join(OUT, "scaling_table.tex"), "w").write("\n".join(rows) + "\n")
+        open(os.path.join(OUT, "scaling_table.tex"), "w").write("\n".join(rows[:-1]) + "\n")
+
+
+def attn_macros():
+    """LaTeX macros for the attention-listener scaling and intervention numbers, e.g. \\AttnLTwelveCons (success),
+    \\MUAttnLTwelveCons (message use), \\IKMAttnPTwelveNaive (I(K;M) bits), \\CFAttnLTwelveCons (counterfactual follow)."""
+    W = {3: "Three", 5: "Five", 8: "Eight", 12: "Twelve"}
+    M = {"none": "None", "naive": "Naive", "consistent": "Cons"}
+    out = []
+    for tag, pat in (("L", "attn/attn_K{}.json"), ("P", "attn/attn_oracle_K{}.json")):
+        for k, w in W.items():
+            d = load(pat.format(k))
+            if not d:
+                continue
+            for m, mm in M.items():
+                F = np.array(d["methods"][m]["final"]); MI = np.array(d["methods"][m]["mi"]); C = np.array(d["methods"][m]["curve"])
+                mu, se = mse(F[:, 1])
+                name = f"Attn{tag}{w}{mm}"
+                out += [f"\\newcommand{{\\{name}}}{{{mu:.3f}}}", f"\\newcommand{{\\SE{name}}}{{{se:.3f}}}",
+                        f"\\newcommand{{\\MU{name}}}{{{(F[:, 1] - F[:, 3]).mean():.3f}}}",
+                        f"\\newcommand{{\\IKM{name}}}{{{MI[:, -1, 1].mean():.2f}}}",
+                        f"\\newcommand{{\\IGM{name}}}{{{MI[:, -1, 0].mean():.2f}}}",
+                        f"\\newcommand{{\\AUC{name}}}{{{C[..., 1].mean():.3f}}}"]
+                if F.shape[1] >= 9:
+                    out += [f"\\newcommand{{\\CF{name}}}{{{F[:, 5].mean():.3f}}}",
+                            f"\\newcommand{{\\SW{name}}}{{{F[:, 7].mean():.3f}}}"]
+    if out:
+        open(os.path.join(OUT, "attn_numbers.tex"), "w").write("\n".join(out) + "\n")
+
+
+def main_compact():
+    """Main table without the seeds column (the full version, from make_figures.py, stays in the appendix)."""
+    f = os.path.join(OUT, "main_table.tex")
+    if not os.path.exists(f):
+        return
+    rows = []
+    for line in open(f).read().strip().split("\n"):
+        cells = line.rstrip("\\ ").split(" & ")
+        cells[0] = (cells[0].replace("Continuous S--L", "Cont.\\ S--L").replace(", original reward", ", dense")
+                    .replace(", original", ", dense"))
+        rows.append(" & ".join(cells[:4]) + " \\\\")
+    open(os.path.join(OUT, "main_table_compact.tex"), "w").write("\n".join(rows) + "\n")
+
+
+def controls_table():
+    """Relabeling rules and controls on discrete S-L, K=3, sparse: success, message use, I(K;M)."""
+    rows = []
+    spec = [("K3_sparse_all.json", "none", "None"), ("K3_sparse_all.json", "regen", "A\\&D refresh"),
+            ("K3_sparse_all.json", "naive", "Standard"), ("K3_sparse_all.json", "naive_regen", "Standard + A\\&D"),
+            ("base/mlp_K3_mask.json", "mask", "Mask"), ("base/mlp_K3_pl.json", "naive", "Standard + PL"),
+            ("K3_sparse_all.json", "consistent", "TCHR"), ("base/mlp_K3_pl.json", "consistent", "TCHR + PL")]
+    for f, m, name in spec:
+        d = load(f)
+        if not d or m not in d["methods"]:
+            continue
+        F = np.array(d["methods"][m]["final"]); MI = np.array(d["methods"][m]["mi"])
+        mu, se = mse(F[:, 1])
+        rows.append(f"{name} & ${mu:.3f} \\pm {se:.3f}$ & ${(F[:, 1] - F[:, 3]).mean():.3f}$ & ${MI[:, -1, 1].mean():.2f}$ \\\\")
+    if rows:
+        open(os.path.join(OUT, "controls_table.tex"), "w").write("\n".join(rows) + "\n")
 
 
 os.makedirs(OUT, exist_ok=True)
-for fn in (fig_mechanism, fig_dictionary, fig_ratio_fine, fig_phase, fig_switch, fig_scaling, tables):
+for fn in (fig_mechanism, fig_dictionary, fig_ratio_fine, fig_phase, fig_switch, fig_scaling, tables, intervention_table, fig_theory, attn_macros, main_compact, controls_table):
     fn()
 print("trap figures:", sorted(f for f in os.listdir(OUT) if f.split(".")[0] in
-      ("mechanism", "dictionary", "ratio_fine", "phase", "switch", "scaling", "staleness_table", "scaling_table")))
+      ("mechanism", "dictionary", "ratio_fine", "phase", "switch", "scaling", "staleness_table", "scaling_table", "intervention_table", "theory", "attn_numbers", "main_table_compact", "controls_table")))

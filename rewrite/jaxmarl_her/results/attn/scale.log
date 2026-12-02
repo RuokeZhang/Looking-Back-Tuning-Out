@@ -1,0 +1,33 @@
+### --k 3 --seeds 32 --listener attn --methods none,naive,consistent --out results/attn/attn_K3.json
+K=3 none         return  -26.23 ± 1.95 | success 0.818 ± 0.039 | msg-use 0.494 / 21.49 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.34 I(Z;M) 0.98 bits | AUC 0.370 | counterfactual follow 0.818 stay 0.076 | mid-swap follow 0.574 stay 0.082 (64s)
+K=3 naive        return  -48.56 ± 0.84 | success 0.346 ± 0.011 | msg-use 0.011 / 0.46 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.10 I(Z;M) 0.02 bits | AUC 0.245 | counterfactual follow 0.350 stay 0.331 | mid-swap follow 0.340 stay 0.328 (100s)
+K=3 consistent   return  -28.46 ± 1.51 | success 0.851 ± 0.029 | msg-use 0.519 / 22.01 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.27 I(Z;M) 1.08 bits | AUC 0.623 | counterfactual follow 0.852 stay 0.066 | mid-swap follow 0.608 stay 0.078 (137s)
+### --k 5 --seeds 32 --listener attn --methods none,naive,consistent --out results/attn/attn_K5.json
+K=5 none         return  -35.40 ± 3.53 | success 0.704 ± 0.041 | msg-use 0.523 / 22.44 | distinct 5.0/5 | I(G;M) 2.00 I(K;M) 2.00 I(Z;M) 1.32 bits | AUC 0.269 | counterfactual follow 0.699 stay 0.047 | mid-swap follow 0.485 stay 0.047 (77s)
+K=5 naive        return  -55.95 ± 0.42 | success 0.208 ± 0.003 | msg-use 0.000 / 0.02 | distinct 5.0/5 | I(G;M) 2.00 I(K;M) 0.09 I(Z;M) 0.00 bits | AUC 0.161 | counterfactual follow 0.204 stay 0.202 | mid-swap follow 0.207 stay 0.203 (113s)
+K=5 consistent   return  -37.61 ± 1.89 | success 0.724 ± 0.039 | msg-use 0.525 / 20.31 | distinct 5.0/5 | I(G;M) 2.00 I(K;M) 1.94 I(Z;M) 1.24 bits | AUC 0.516 | counterfactual follow 0.730 stay 0.063 | mid-swap follow 0.514 stay 0.097 (151s)
+### --k 8 --seeds 32 --listener attn --methods none,naive,consistent --out results/attn/attn_K8.json
+K=8 none         return  -85.12 ± 12.50 | success 0.371 ± 0.044 | msg-use 0.304 / 12.52 | distinct 7.0/8 | I(G;M) 2.39 I(K;M) 2.39 I(Z;M) 1.01 bits | AUC 0.099 | counterfactual follow 0.367 stay 0.020 | mid-swap follow 0.246 stay 0.022 (75s)
+K=8 naive        return  -59.58 ± 0.40 | success 0.132 ± 0.003 | msg-use 0.000 / 0.01 | distinct 6.9/8 | I(G;M) 2.38 I(K;M) 0.13 I(Z;M) 0.00 bits | AUC 0.109 | counterfactual follow 0.128 stay 0.131 | mid-swap follow 0.135 stay 0.127 (116s)
+K=8 consistent   return  -50.50 ± 1.64 | success 0.400 ± 0.036 | msg-use 0.267 / 8.77 | distinct 7.3/8 | I(G;M) 2.46 I(K;M) 2.40 I(Z;M) 0.70 bits | AUC 0.295 | counterfactual follow 0.394 stay 0.091 | mid-swap follow 0.307 stay 0.130 (159s)
+### --k 12 --seeds 32 --listener attn --methods none,naive,consistent --out results/attn/attn_K12.json
+K=12 none         return -108.37 ± 11.57 | success 0.177 ± 0.035 | msg-use 0.149 / 5.37 | distinct 8.4/12 | I(G;M) 2.62 I(K;M) 2.62 I(Z;M) 0.66 bits | AUC 0.039 | counterfactual follow 0.182 stay 0.016 | mid-swap follow 0.112 stay 0.017 (82s)
+K=12 naive        return  -62.52 ± 0.47 | success 0.088 ± 0.002 | msg-use 0.000 / 0.03 | distinct 8.5/12 | I(G;M) 2.64 I(K;M) 0.15 I(Z;M) 0.01 bits | AUC 0.076 | counterfactual follow 0.089 stay 0.091 | mid-swap follow 0.087 stay 0.087 (122s)
+K=12 consistent   return  -57.57 ± 1.49 | success 0.254 ± 0.036 | msg-use 0.163 / 4.86 | distinct 8.8/12 | I(G;M) 2.70 I(K;M) 2.66 I(Z;M) 0.46 bits | AUC 0.179 | counterfactual follow 0.259 stay 0.073 | mid-swap follow 0.199 stay 0.099 (164s)
+### --k 3 --seeds 32 --listener attn --fixed_speaker 1.0 --methods none,naive,consistent --out results/attn/attn_oracle_K3.json
+K=3 none         return  -25.63 ± 1.77 | success 0.856 ± 0.026 | msg-use 0.530 / 23.41 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.58 I(Z;M) 1.07 bits | AUC 0.370 | counterfactual follow 0.857 stay 0.061 | mid-swap follow 0.586 stay 0.072 (58s)
+K=3 naive        return  -48.57 ± 0.64 | success 0.351 ± 0.011 | msg-use 0.014 / 0.55 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 0.09 I(Z;M) 0.03 bits | AUC 0.245 | counterfactual follow 0.355 stay 0.327 | mid-swap follow 0.344 stay 0.329 (93s)
+K=3 consistent   return  -27.11 ± 2.20 | success 0.846 ± 0.027 | msg-use 0.514 / 22.45 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.48 I(Z;M) 1.06 bits | AUC 0.585 | counterfactual follow 0.846 stay 0.072 | mid-swap follow 0.607 stay 0.074 (128s)
+### --k 5 --seeds 32 --listener attn --fixed_speaker 1.0 --methods none,naive,consistent --out results/attn/attn_oracle_K5.json
+K=5 none         return  -54.17 ± 12.27 | success 0.629 ± 0.048 | msg-use 0.463 / 19.74 | distinct 4.8/5 | I(G;M) 2.32 I(K;M) 2.32 I(Z;M) 1.20 bits | AUC 0.241 | counterfactual follow 0.624 stay 0.047 | mid-swap follow 0.429 stay 0.049 (75s)
+K=5 naive        return  -55.95 ± 0.42 | success 0.208 ± 0.003 | msg-use -0.000 / -0.03 | distinct 4.7/5 | I(G;M) 2.32 I(K;M) 0.10 I(Z;M) 0.00 bits | AUC 0.164 | counterfactual follow 0.203 stay 0.203 | mid-swap follow 0.207 stay 0.202 (111s)
+K=5 consistent   return  -32.22 ± 1.96 | success 0.766 ± 0.033 | msg-use 0.569 / 24.27 | distinct 4.9/5 | I(G;M) 2.32 I(K;M) 2.15 I(Z;M) 1.41 bits | AUC 0.562 | counterfactual follow 0.763 stay 0.051 | mid-swap follow 0.551 stay 0.055 (148s)
+### --k 8 --seeds 32 --listener attn --fixed_speaker 1.0 --methods none,naive,consistent --out results/attn/attn_oracle_K8.json
+K=8 none         return  -78.65 ± 13.03 | success 0.512 ± 0.049 | msg-use 0.430 / 18.18 | distinct 6.7/8 | I(G;M) 3.00 I(K;M) 3.00 I(Z;M) 1.27 bits | AUC 0.131 | counterfactual follow 0.511 stay 0.021 | mid-swap follow 0.316 stay 0.024 (88s)
+K=8 naive        return  -59.48 ± 0.41 | success 0.131 ± 0.003 | msg-use -0.000 / -0.01 | distinct 5.8/8 | I(G;M) 3.00 I(K;M) 0.16 I(Z;M) 0.00 bits | AUC 0.109 | counterfactual follow 0.129 stay 0.132 | mid-swap follow 0.134 stay 0.128 (128s)
+K=8 consistent   return  -35.54 ± 2.45 | success 0.732 ± 0.030 | msg-use 0.611 / 25.02 | distinct 7.5/8 | I(G;M) 3.00 I(K;M) 2.87 I(Z;M) 1.73 bits | AUC 0.544 | counterfactual follow 0.735 stay 0.033 | mid-swap follow 0.521 stay 0.040 (168s)
+### --k 12 --seeds 32 --listener attn --fixed_speaker 1.0 --methods none,naive,consistent --out results/attn/attn_oracle_K12.json
+K=12 none         return  -89.34 ± 10.97 | success 0.284 ± 0.045 | msg-use 0.250 / 9.42 | distinct 8.4/12 | I(G;M) 3.58 I(K;M) 3.58 I(Z;M) 0.90 bits | AUC 0.062 | counterfactual follow 0.281 stay 0.008 | mid-swap follow 0.164 stay 0.010 (73s)
+K=12 naive        return  -62.51 ± 0.46 | success 0.088 ± 0.002 | msg-use 0.000 / -0.03 | distinct 7.7/12 | I(G;M) 3.58 I(K;M) 0.22 I(Z;M) 0.01 bits | AUC 0.076 | counterfactual follow 0.088 stay 0.090 | mid-swap follow 0.087 stay 0.086 (113s)
+K=12 consistent   return  -32.20 ± 2.04 | success 0.774 ± 0.025 | msg-use 0.689 / 29.26 | distinct 11.0/12 | I(G;M) 3.58 I(K;M) 3.55 I(Z;M) 1.87 bits | AUC 0.570 | counterfactual follow 0.766 stay 0.019 | mid-swap follow 0.557 stay 0.036 (154s)
+DONE

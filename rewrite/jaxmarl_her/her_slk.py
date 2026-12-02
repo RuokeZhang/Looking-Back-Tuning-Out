@@ -35,6 +35,8 @@ p.add_argument("--reward", default="sparse", choices=["sparse", "dense"])
 p.add_argument("--radius", type=float, default=0.1)
 p.add_argument("--ratio", type=float, default=0.8)
 p.add_argument("--ps", type=float, default=0.1)
+p.add_argument("--pl", type=float, default=0.0,
+               help="positive-listening weight: maximise I(message; listener action) at replayed observations")
 p.add_argument("--layers", type=int, default=4)
 p.add_argument("--hidden", type=int, default=64)
 p.add_argument("--methods", default="none,naive,consistent,regen,naive_regen")
@@ -47,6 +49,7 @@ p.add_argument("--out", default="results/slk.json")
 p.add_argument("--seed", type=int, default=0)
 p.add_argument("--listener", default="mlp", choices=["mlp", "attn"],
                help="attn: listener attends over landmarks with a message-derived query (speaker keeps the MLP)")
+p.add_argument("--gamma", type=float, default=0.9, help="discount")
 p.add_argument("--batch", type=int, default=32, help="listener minibatch size")
 p.add_argument("--ne", type=int, default=20, help="episodes collected per update (fewer = more updates per env step)")
 a = p.parse_args()
@@ -72,13 +75,13 @@ class SpeakerListenerK(SimpleSpeakerListenerMPE):
 
 env = SpeakerListenerK(K)
 T = env.max_steps
-NE, B, GAMMA, LR = a.ne, a.batch, 0.9, 0.005
+NE, B, GAMMA, LR = a.ne, a.batch, a.gamma, 0.005
 NU = int(a.timesteps // (NE * T))
 BUF_EP = int(1e5 // T)
 LEARN_START, TARGET_EVERY = 10000, 200
 DL = 2 + 3 * K                                   # listener observation length
 OBS, ACT = max(K, DL) + 2, max(K, 5)
-CODE = {"none": 0, "naive": 1, "consistent": 2, "regen": 3, "naive_regen": 4}
+CODE = {"none": 0, "naive": 1, "consistent": 2, "regen": 3, "naive_regen": 4, "mask": 5}
 NEVAL = 20
 
 
@@ -243,13 +246,14 @@ def make_train(code0, code1=None):
                 fp = pos[ar, fut]
                 ach = jnp.argmin(jnp.sum((fp[:, 2:] - fp[:, 1:2]) ** 2, -1), -1)
                 avail = jnp.ones(B, bool)
-            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4))
+            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5))
             goal = jnp.where(rel, ach, g0)
             m_goal = speak(params, goal, r5, eps)          # under the (possibly relabeled) reward goal
             m_orig = speak(params, g0, r6, eps)            # under the original goal
             msg = jnp.where(rel & (code == 2), m_goal, m0)
             msg = jnp.where((code == 3) | (code == 4), m_orig, msg)
             moh = jax.nn.one_hot(msg, K)
+            moh = jnp.where((rel & (code == 5))[:, None], 0.0, moh)   # mask: relabeled samples carry no message
             o0 = jax.vmap(listener_obs)(pos[ar, t], vel[ar, t], jnp.where(t[:, None] > 0, moh, 0.0))
             o1 = jax.vmap(listener_obs)(pos[ar, t + 1], vel[ar, t + 1], moh)
             r = jax.vmap(reward)(pos[ar, t + 1], goal)
@@ -266,7 +270,13 @@ def make_train(code0, code1=None):
                 pi = jax.nn.softmax(net.apply(pp, jax.vmap(speaker_obs)(jnp.arange(K)))[:, :K] / 0.1, -1)
                 H = lambda x: -jnp.sum(x * jnp.log(x + 1e-8), -1)
                 ps = -(H(pi.mean(0)) - H(pi).mean())
-                return jnp.mean((ql - y) ** 2) + jnp.mean((qs - ys) ** 2) + a.ps * ps
+                loss = jnp.mean((ql - y) ** 2) + jnp.mean((qs - ys) ** 2) + a.ps * ps
+                if a.pl > 0:   # positive listening: actions should depend on which word is heard
+                    oall = jax.vmap(lambda m: jax.vmap(listener_obs)(pos[ar, t], vel[ar, t],
+                                                                    jnp.broadcast_to(m, (B, K))))(jnp.eye(K))
+                    pa = jax.nn.softmax(net.apply(pp, oall)[..., :5] / 0.1, -1)          # K x B x 5
+                    loss = loss - a.pl * (H(pa.mean(0)) - H(pa).mean(0)).mean()
+                return loss
 
             learn = (it + 1) * NE * T > LEARN_START
             g = jax.grad(loss_fn)(params)
