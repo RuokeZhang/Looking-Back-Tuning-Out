@@ -517,8 +517,11 @@ final success. Our tasks have short episodes; our dialogues precede movement, us
 question policy, and full regeneration relies on talk not changing the physical state (with words interleaved with
 moves, regenerated listener words could imply different moves). \Cref{prop:lockin} abstracts from exploration and
 function approximation. We expect the same loop wherever learned instructors and followers are trained with hindsight,
-including language-model students trained with hints from a co-trained teacher, where the student's own replies are
-the responsive turns, and think such hint-based training is the most informative next test.
+including language-model students trained with hints from a co-trained teacher. In a pilot with a 360M-parameter
+language model trained on its own answers to hinted arithmetic problems (\cref{app:llm}), standard relabeling
+suppresses hints whose meaning must be learned (hint use 0.20 against 0.73 with TCHR) but only slows the use of
+natural-language hints (0.68 against 0.75), in line with the trap preventing a protocol from forming rather than
+destroying one. Real reasoning datasets, learned hint writers and larger models remain to be tested.
 
 \section*{Software and Data}
 \begin{flushleft}
@@ -992,6 +995,79 @@ bit), as in the one-message task (\cref{sec:scaling}), and with own words and a 
 communicate, because the learned speaker carries the goal in answers the listener cannot see. In the interventions,
 communicating listeners follow a counterfactual dialogue and change course when it is swapped in at $T/2$; under
 standard relabeling they end at the counterfactual and the true goal equally often (\texttt{DIALOGUE\_NOTES.md}).
+
+\section{Language-model pilot: hints in self-training}\label{app:llm}
+
+\paragraph{Mapping.} A teacher sees which of $K=4$ operations $\{x,\ y,\ x+y,\ xy\}$ a problem asks for (the goal) and
+writes a hint; a student sees the operands and the hint, not the goal, and answers one number. Reward is 1 if the answer
+equals the requested operation's value. Training is iterated filtered self-training (STaR/RAFT-style supervised learning on
+the student's own sampled answers with weight equal to the reward). On-target relabeling sets $z$ to an operation whose
+value equals the student's answer (a random one if several, no relabel if none); a goal is an operation index, so the
+teacher can always write a hint for it. Standard relabeling keeps the stored hint; TCHR draws a new hint for $z$. The copy
+operations $x$ and $y$ play the role of nearby landmarks. Hints are arbitrary codewords (a per-seed random map, so a
+protocol must form) or, in the language-model run, also natural-language instructions (``multiply the two numbers''),
+which pretraining has already grounded. Hint use is accuracy with the true hint minus accuracy with a hint written for
+another problem's goal; follow/stay are as in \cref{sec:intervene}. Code and per-seed results: \texttt{llm\_pilot/}.
+
+\paragraph{Synthetic student.} A 2-layer causal transformer ($d=128$) trained from scratch on $\mathbb Z_{23}$, perfect
+teacher ($q=1$), temperature 1, $\rho=0.8$, 8 seeds, 1.5M sampled answers. Without relabeling the student reaches
+accuracy $0.679\pm0.004$ and hint use $0.447$; with standard relabeling $0.304$ and $0.008$ (0 of 8 seeds above 0.05),
+following a counterfactual hint as often as it stays (0.286 against 0.277) and replaying 0.03 of the 2 bits the teacher
+sends; with TCHR $0.813$ and $0.550$ (8 of 8 seeds), with 1.97 bits in replay. The standard-relabeling student computes
+$x+y$ and $xy$ correctly 5\% and 12\% of the time given a perfect hint, against 58\% and 67\% under TCHR: ignoring the
+hint also stops it from practising the harder skills. The effect grows with $\rho$ without a sharp threshold (standard
+hint use 0.32, 0.28, 0.20, 0.008 at $\rho=0.2,\dots,0.8$; TCHR 0.49--0.55) and holds for a noisy teacher ($q=0.75$:
+0.003 against 0.230, none 0.257) and temperatures 0.5 and 2. For a cross-entropy learner the argument of
+\cref{prop:lockin} weakens: standard relabeling multiplies the odds of following a hint by only $1/\rho$ per generation
+of self-training, so the trap is a strong slowdown rather than an absorbing state (at $\rho=0.6$ hint use climbs from
+0.02 to 0.20 over training; at $\rho=0.8$ from 0.001 to 0.008).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/llm_pilot_synth.pdf}
+\caption{Synthetic hint pilot (8 seeds). Left: hint use over training at $\rho=0.8$. Middle: final hint use against
+$\rho$ (dashed: no relabeling). Right: $\MI(K;M)$ between reward goal and hint in the training samples.}
+\label{fig:llm_synth}
+\end{figure}
+
+\paragraph{Pretrained language model.} SmolLM2-360M-Instruct with LoRA (rank 16) answers ``$x = 7$, $y = 12$.
+\textless hint\textgreater{} Answer:'' in free text, $x,y\in\{2,\dots,12\}$, $\rho=0.8$, 400 iterations of 128 sampled
+answers, 3 seeds, greedy evaluation on 512 problems (\cref{tab:llm}). With codeword hints standard relabeling leaves the
+model answering $x$ or $y$ whatever the hint says (69\% and 31\% of shuffled-hint answers, never $x+y$ or $xy$), while
+TCHR is perfect on all seeds. With natural-language hints the model starts out using them (hint use 0.20), and standard
+relabeling only slows learning; it never pushes hint use below its starting value, matching the switch experiment
+(\cref{app:switch}).
+
+\begin{table}[ht]
+\centering
+\caption{SmolLM2-360M hint pilot ($\rho=0.8$, 3 seeds, mean $\pm$ s.e.). Hint use at the start is 0.02 (codewords) and
+0.20 (natural).}
+\label{tab:llm}
+\small
+\begin{tabular}{llccc}
+\toprule
+Hints & Rule & Accuracy & Hint use & Follow / stay\\
+\midrule
+Codewords & None & $0.913\pm0.087$ & $0.674\pm0.082$ & 0.920 / 0.027\\
+ & Standard & $0.454\pm0.031$ & $0.198\pm0.028$ & 0.420 / 0.189\\
+ & TCHR & $\mathbf{1.000}$ & $\mathbf{0.731\pm0.005}$ & 1.000 / 0.000\\
+Natural & None & $1.000$ & $0.753\pm0.014$ & 1.000 / 0.000\\
+ & Standard & $0.939\pm0.011$ & $0.676\pm0.014$ & 0.937 / 0.022\\
+ & TCHR & $1.000$ & $0.746\pm0.011$ & 1.000 / 0.000\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/llm_pilot_lm.png}
+\caption{SmolLM2-360M hint pilot: hint use over training with codeword (left) and natural-language (right) hints.}
+\label{fig:llm_lm}
+\end{figure}
+
+\paragraph{Limits.} The tasks are single-step lookups with four operations, the teacher is fixed rather than co-trained,
+the language-model cells have 3 seeds, failures get zero weight rather than a negative reward, and no real reasoning
+dataset or model above 360M parameters was tested.
 
 \section{Grid-world pilot}\label{app:grid}
 
