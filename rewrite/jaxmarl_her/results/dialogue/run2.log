@@ -1,0 +1,25 @@
+### --k 3 --rounds 3 --lwords ask --lview own --seeds 32 --out results/dialogue/own_ask_K3_R3.json
+K=3 R=3 ask    own none       success 0.377 ± 0.016 | msg-use 0.055 | I(G;S) 1.16 I(K;S) 1.16 I(G;L) 0.15 I(K;L) 0.15 incons 0.00 | AUC 0.173 | cf 0.382/0.297 mid 0.319/0.360 swap 0.347/0.306 | resp 1.00 (69s)
+K=3 R=3 ask    own naive      success 0.355 ± 0.011 | msg-use 0.021 | I(G;S) 1.15 I(K;S) 0.25 I(G;L) 0.17 I(K;L) 0.08 incons 0.00 | AUC 0.236 | cf 0.359/0.325 mid 0.337/0.346 swap 0.344/0.334 | resp 1.00 (102s)
+K=3 R=3 ask    own tchr_s     success 0.355 ± 0.011 | msg-use 0.021 | I(G;S) 1.15 I(K;S) 1.08 I(G;L) 0.17 I(K;L) 0.08 incons 0.56 | AUC 0.236 | cf 0.359/0.325 mid 0.337/0.346 swap 0.344/0.334 | resp 1.00 (138s)
+K=3 R=3 ask    own tchr_full  success 0.351 ± 0.012 | msg-use 0.025 | I(G;S) 1.12 I(K;S) 1.05 I(G;L) 0.18 I(K;L) 0.33 incons 0.00 | AUC 0.237 | cf 0.361/0.325 mid 0.330/0.352 swap 0.347/0.325 | resp 1.00 (172s)
+K=3 R=3 ask    own mask       success 0.030 ± 0.015 | msg-use -0.000 | I(G;S) 0.99 I(K;S) 0.73 I(G;L) 0.01 I(K;L) 0.01 incons 0.00 | AUC 0.021 | cf 0.028/0.031 mid 0.029/0.029 swap 0.027/0.030 | resp 1.00 (205s)
+### --k 3 --rounds 3 --lwords ask --lview own --oracle 1.0 --seeds 32 --out results/dialogue/own_oracle_ask_K3_R3.json
+K=3 R=3 ask    own none       success 0.695 ± 0.046 | msg-use 0.389 | I(G;S) 0.00 I(K;S) 0.00 I(G;L) 1.58 I(K;L) 1.58 incons 0.00 | AUC 0.326 | cf 0.696/0.120 mid 0.281/0.440 swap 0.549/0.114 | resp 1.00 (77s)
+K=3 R=3 ask    own naive      success 0.344 ± 0.011 | msg-use 0.010 | I(G;S) 0.00 I(K;S) 0.00 I(G;L) 1.58 I(K;L) 0.10 incons 0.00 | AUC 0.248 | cf 0.347/0.333 mid 0.331/0.341 swap 0.338/0.329 | resp 1.00 (112s)
+K=3 R=3 ask    own tchr_s     success 0.344 ± 0.011 | msg-use 0.010 | I(G;S) 0.00 I(K;S) 0.02 I(G;L) 1.58 I(K;L) 0.10 incons 0.65 | AUC 0.248 | cf 0.347/0.333 mid 0.331/0.341 swap 0.338/0.329 | resp 1.00 (149s)
+K=3 R=3 ask    own tchr_full  success 0.762 ± 0.034 | msg-use 0.430 | I(G;S) 0.00 I(K;S) 0.01 I(G;L) 1.58 I(K;L) 1.41 incons 0.00 | AUC 0.541 | cf 0.768/0.122 mid 0.304/0.485 swap 0.627/0.119 | resp 1.00 (186s)
+K=3 R=3 ask    own mask       success 0.009 ± 0.003 | msg-use 0.003 | I(G;S) 0.00 I(K;S) 0.00 I(G;L) 1.58 I(K;L) 1.31 incons 0.00 | AUC 0.005 | cf 0.008/0.006 mid 0.006/0.008 swap 0.007/0.006 | resp 1.00 (222s)
+### --k 8 --rounds 3 --lwords ask --lview own --seeds 32 --out results/dialogue/own_ask_K8_R3.json
+K=8 R=3 ask    own none       success 0.117 ± 0.007 | msg-use 0.001 | I(G;S) 0.98 I(K;S) 0.98 I(G;L) 0.01 I(K;L) 0.01 incons 0.00 | AUC 0.044 | cf 0.116/0.113 mid 0.117/0.116 swap 0.112/0.115 | resp 1.00 (70s)
+K=8 R=3 ask    own naive      success 0.132 ± 0.003 | msg-use 0.001 | I(G;S) 0.97 I(K;S) 0.05 I(G;L) 0.01 I(K;L) 0.34 incons 0.00 | AUC 0.109 | cf 0.129/0.131 mid 0.132/0.129 swap 0.132/0.129 | resp 1.00 (106s)
+K=8 R=3 ask    own tchr_s     success 0.132 ± 0.003 | msg-use 0.001 | I(G;S) 0.97 I(K;S) 1.00 I(G;L) 0.01 I(K;L) 0.34 incons 0.54 | AUC 0.109 | cf 0.129/0.131 mid 0.132/0.129 swap 0.132/0.129 | resp 1.00 (160s)
+K=8 R=3 ask    own tchr_full  success 0.131 ± 0.003 | msg-use 0.000 | I(G;S) 0.97 I(K;S) 0.98 I(G;L) 0.01 I(K;L) 0.50 incons 0.00 | AUC 0.111 | cf 0.128/0.132 mid 0.133/0.131 swap 0.132/0.129 | resp 1.00 (197s)
+K=8 R=3 ask    own mask       success 0.012 ± 0.004 | msg-use -0.000 | I(G;S) 0.99 I(K;S) 0.62 I(G;L) 0.00 I(K;L) 0.01 incons 0.00 | AUC 0.012 | cf 0.013/0.012 mid 0.013/0.012 swap 0.011/0.012 | resp 1.00 (233s)
+### --k 8 --rounds 3 --lwords ask --lview own --oracle 1.0 --seeds 32 --out results/dialogue/own_oracle_ask_K8_R3.json
+K=8 R=3 ask    own none       success 0.070 ± 0.014 | msg-use 0.060 | I(G;S) 0.00 I(K;S) 0.00 I(G;L) 0.30 I(K;L) 0.30 incons 0.00 | AUC 0.018 | cf 0.070/0.006 mid 0.029/0.043 swap 0.029/0.007 | resp 1.00 (64s)
+K=8 R=3 ask    own naive      success 0.134 ± 0.003 | msg-use 0.001 | I(G;S) 0.00 I(K;S) 0.00 I(G;L) 0.30 I(K;L) 0.02 incons 0.00 | AUC 0.110 | cf 0.128/0.133 mid 0.134/0.130 swap 0.130/0.130 | resp 1.00 (103s)
+K=8 R=3 ask    own tchr_s     success 0.134 ± 0.003 | msg-use 0.001 | I(G;S) 0.00 I(K;S) 0.01 I(G;L) 0.30 I(K;L) 0.02 incons 0.86 | AUC 0.110 | cf 0.128/0.133 mid 0.134/0.130 swap 0.130/0.130 | resp 1.00 (143s)
+K=8 R=3 ask    own tchr_full  success 0.307 ± 0.011 | msg-use 0.192 | I(G;S) 0.00 I(K;S) 0.03 I(G;L) 0.30 I(K;L) 1.47 incons 0.00 | AUC 0.206 | cf 0.302/0.090 mid 0.178/0.198 swap 0.258/0.099 | resp 1.00 (184s)
+K=8 R=3 ask    own mask       success 0.018 ± 0.007 | msg-use -0.000 | I(G;S) 0.00 I(K;S) 0.00 I(G;L) 0.30 I(K;L) 0.23 incons 0.00 | AUC 0.012 | cf 0.016/0.019 mid 0.018/0.017 swap 0.014/0.017 | resp 1.00 (223s)
+DONE
