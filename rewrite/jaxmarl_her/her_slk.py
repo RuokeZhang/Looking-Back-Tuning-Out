@@ -51,6 +51,7 @@ p.add_argument("--listener", default="mlp", choices=["mlp", "attn"],
                help="attn: listener attends over landmarks with a message-derived query (speaker keeps the MLP)")
 p.add_argument("--gamma", type=float, default=0.9, help="discount")
 p.add_argument("--batch", type=int, default=32, help="listener minibatch size")
+p.add_argument("--t0", type=int, default=0, help="1: the listener also hears the message at t=0 (ablation of the belief listener's goal-from-t=0 input)")
 p.add_argument("--emb", type=int, default=0, help="1: listener reads messages and goals through separate embeddings (rule emb); 2: the message path feeds the decoder's goal probabilities times the goal embeddings, trained by the alignment loss only")
 p.add_argument("--align", type=float, default=1.0, help="weight of the message-to-goal alignment loss (rule emb)")
 p.add_argument("--ne", type=int, default=20, help="episodes collected per update (fewer = more updates per env step)")
@@ -222,6 +223,9 @@ def make_train(code0, code1=None):
                 sent = jnp.where(tt >= swap_at, msg_alt, msg)
                 rng, ra, re, rs = jax.random.split(rng, 4)
                 cm = jnp.roll(st.c[:, 0], 1, 0) if shuffle else st.c[:, 0]
+                if a.t0:   # message available from the first step
+                    c0 = jax.nn.one_hot(sent, K)
+                    cm = jnp.where(tt == 0, jnp.roll(c0, 1, 0) if shuffle else c0, cm)
                 o = jax.vmap(listener_obs)(st.p_pos, st.p_vel[:, 1], cm)
                 if BELIEF:   # QMDP: mix goal-conditioned values by the decoded belief b(k | heard word)
                     b = cm @ chan.T + 1e-3
@@ -334,7 +338,7 @@ def make_train(code0, code1=None):
                 gm = jnp.argmax(net.apply(params, jax.vmap(speaker_obs)(jnp.arange(K)))[:, :K], -1)
                 pim = lambda m, k: (1 - eps) * (m == gm[k]) + eps / K
             wis = jnp.where(rel & (code == 8), jnp.clip(pim(m0, goal) / pim(m0, g0), 0.0, 10.0), 1.0)
-            o0 = jax.vmap(listener_obs)(pos[ar, t], vel[ar, t], jnp.where((t[:, None] > 0) | (code == 12), moh, 0.0))
+            o0 = jax.vmap(listener_obs)(pos[ar, t], vel[ar, t], jnp.where((t[:, None] > 0) | (code == 12) | bool(a.t0), moh, 0.0))
             o1 = jax.vmap(listener_obs)(pos[ar, t + 1], vel[ar, t + 1], moh)
             r = jax.vmap(reward)(pos[ar, t + 1], goal)
             done = (t + 1 == T).astype(jnp.float32)
