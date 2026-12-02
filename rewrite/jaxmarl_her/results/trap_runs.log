@@ -1,0 +1,98 @@
+### her_slk.py --k 3 --seeds 16 --reward sparse --ratio 0.1 --methods naive,consistent --out results/trap/ratio_0.1.json
+K=3 naive        return -100.25 ± 8.89 | success 0.215 ± 0.031 | msg-use 0.139 / 8.32 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.32 I(Z;M) 0.18 bits | AUC 0.060 (27s)
+K=3 consistent   return  -77.14 ± 7.43 | success 0.285 ± 0.038 | msg-use 0.190 / 11.73 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.34 I(Z;M) 0.36 bits | AUC 0.085 (45s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --ratio 0.2 --methods naive,consistent --out results/trap/ratio_0.2.json
+K=3 naive        return  -99.38 ± 14.19 | success 0.180 ± 0.033 | msg-use 0.082 / 2.55 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.19 I(Z;M) 0.05 bits | AUC 0.050 (25s)
+K=3 consistent   return  -64.41 ± 5.92 | success 0.411 ± 0.034 | msg-use 0.272 / 13.97 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.34 I(Z;M) 0.56 bits | AUC 0.131 (43s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --ratio 0.3 --methods naive,consistent --out results/trap/ratio_0.3.json
+K=3 naive        return  -59.02 ± 5.98 | success 0.269 ± 0.025 | msg-use 0.041 / 2.53 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.89 I(Z;M) 0.01 bits | AUC 0.080 (25s)
+K=3 consistent   return  -59.84 ± 6.81 | success 0.448 ± 0.033 | msg-use 0.299 / 16.10 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.34 I(Z;M) 0.57 bits | AUC 0.155 (43s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --ratio 0.4 --methods naive,consistent --out results/trap/ratio_0.4.json
+K=3 naive        return  -53.39 ± 2.81 | success 0.246 ± 0.035 | msg-use 0.012 / 1.28 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.79 I(Z;M) 0.01 bits | AUC 0.093 (25s)
+K=3 consistent   return  -60.40 ± 6.96 | success 0.423 ± 0.026 | msg-use 0.282 / 16.67 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.34 I(Z;M) 0.59 bits | AUC 0.172 (43s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --ratio 0.5 --methods naive,consistent --out results/trap/ratio_0.5.json
+K=3 naive        return  -57.96 ± 8.45 | success 0.304 ± 0.021 | msg-use 0.003 / 0.10 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.54 I(Z;M) 0.00 bits | AUC 0.111 (25s)
+K=3 consistent   return  -68.42 ± 7.66 | success 0.496 ± 0.033 | msg-use 0.326 / 17.59 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.34 I(Z;M) 0.69 bits | AUC 0.197 (43s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --ratio 0.6 --methods naive,consistent --out results/trap/ratio_0.6.json
+K=3 naive        return  -53.51 ± 3.55 | success 0.288 ± 0.029 | msg-use 0.005 / 0.71 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.48 I(Z;M) 0.00 bits | AUC 0.120 (25s)
+K=3 consistent   return  -55.24 ± 6.74 | success 0.536 ± 0.031 | msg-use 0.354 / 15.81 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.34 I(Z;M) 0.77 bits | AUC 0.216 (43s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --ratio 0.7 --methods naive,consistent --out results/trap/ratio_0.7.json
+K=3 naive        return  -47.41 ± 0.43 | success 0.340 ± 0.004 | msg-use 0.002 / 0.47 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.25 I(Z;M) 0.00 bits | AUC 0.144 (25s)
+K=3 consistent   return  -58.27 ± 5.77 | success 0.448 ± 0.029 | msg-use 0.271 / 13.52 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.32 I(Z;M) 0.50 bits | AUC 0.197 (43s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --ratio 0.8 --methods naive,consistent --out results/trap/ratio_0.8.json
+K=3 naive        return  -47.30 ± 0.40 | success 0.344 ± 0.004 | msg-use -0.001 / 0.08 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.15 I(Z;M) 0.00 bits | AUC 0.159 (25s)
+K=3 consistent   return  -55.35 ± 7.59 | success 0.517 ± 0.036 | msg-use 0.324 / 15.73 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.32 I(Z;M) 0.59 bits | AUC 0.241 (43s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --ratio 0.9 --methods naive,consistent --out results/trap/ratio_0.9.json
+K=3 naive        return  -49.00 ± 1.85 | success 0.331 ± 0.004 | msg-use -0.001 / 0.12 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.07 I(Z;M) 0.00 bits | AUC 0.171 (25s)
+K=3 consistent   return  -55.83 ± 3.72 | success 0.449 ± 0.030 | msg-use 0.240 / 10.61 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.17 I(Z;M) 0.43 bits | AUC 0.225 (43s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.0 --methods none --out results/trap/phase_q0.0_none.json
+K=3 none         return -105.20 ± 5.28 | success 0.027 ± 0.017 | msg-use 0.002 / 0.06 | distinct 3.0/3 | I(G;M) 0.00 I(K;M) 0.00 I(Z;M) 0.00 bits | AUC 0.007 (25s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.0 --ratio 0.2 --methods naive,consistent --out results/trap/phase_q0.0_r0.2.json
+K=3 naive        return  -90.54 ± 13.31 | success 0.109 ± 0.032 | msg-use 0.000 / 0.08 | distinct 3.0/3 | I(G;M) 0.00 I(K;M) 0.00 I(Z;M) 0.00 bits | AUC 0.029 (24s)
+K=3 consistent   return  -85.35 ± 14.39 | success 0.187 ± 0.039 | msg-use 0.000 / -0.07 | distinct 3.0/3 | I(G;M) 0.00 I(K;M) 0.00 I(Z;M) 0.00 bits | AUC 0.048 (41s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.0 --ratio 0.4 --methods naive,consistent --out results/trap/phase_q0.0_r0.4.json
+K=3 naive        return  -62.35 ± 10.22 | success 0.283 ± 0.026 | msg-use 0.003 / 0.16 | distinct 3.0/3 | I(G;M) 0.00 I(K;M) 0.00 I(Z;M) 0.00 bits | AUC 0.092 (24s)
+K=3 consistent   return  -77.46 ± 13.29 | success 0.216 ± 0.036 | msg-use -0.000 / -0.27 | distinct 3.0/3 | I(G;M) 0.00 I(K;M) 0.00 I(Z;M) 0.00 bits | AUC 0.077 (41s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.0 --ratio 0.6 --methods naive,consistent --out results/trap/phase_q0.0_r0.6.json
+K=3 naive        return  -47.71 ± 0.65 | success 0.335 ± 0.004 | msg-use 0.000 / -0.02 | distinct 3.0/3 | I(G;M) 0.00 I(K;M) 0.00 I(Z;M) 0.00 bits | AUC 0.140 (24s)
+K=3 consistent   return  -48.70 ± 2.10 | success 0.310 ± 0.017 | msg-use 0.001 / -0.13 | distinct 3.0/3 | I(G;M) 0.00 I(K;M) 0.00 I(Z;M) 0.00 bits | AUC 0.128 (41s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.0 --ratio 0.8 --methods naive,consistent --out results/trap/phase_q0.0_r0.8.json
+K=3 naive        return  -48.31 ± 0.85 | success 0.332 ± 0.003 | msg-use -0.000 / -0.16 | distinct 3.0/3 | I(G;M) 0.00 I(K;M) 0.00 I(Z;M) 0.00 bits | AUC 0.153 (24s)
+K=3 consistent   return  -47.37 ± 0.43 | success 0.333 ± 0.009 | msg-use 0.000 / -0.12 | distinct 3.0/3 | I(G;M) 0.00 I(K;M) 0.00 I(Z;M) 0.00 bits | AUC 0.172 (41s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.25 --methods none --out results/trap/phase_q0.25_none.json
+K=3 none         return -102.98 ± 8.65 | success 0.014 ± 0.004 | msg-use -0.000 / 0.40 | distinct 3.0/3 | I(G;M) 0.09 I(K;M) 0.09 I(Z;M) 0.00 bits | AUC 0.006 (24s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.25 --ratio 0.2 --methods naive,consistent --out results/trap/phase_q0.25_r0.2.json
+K=3 naive        return  -92.68 ± 16.92 | success 0.160 ± 0.039 | msg-use 0.000 / 0.23 | distinct 3.0/3 | I(G;M) 0.09 I(K;M) 0.07 I(Z;M) 0.00 bits | AUC 0.041 (24s)
+K=3 consistent   return  -89.82 ± 15.57 | success 0.175 ± 0.034 | msg-use 0.005 / 0.23 | distinct 3.0/3 | I(G;M) 0.09 I(K;M) 0.08 I(Z;M) 0.00 bits | AUC 0.040 (42s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.25 --ratio 0.4 --methods naive,consistent --out results/trap/phase_q0.25_r0.4.json
+K=3 naive        return  -57.69 ± 6.05 | success 0.274 ± 0.029 | msg-use 0.003 / 0.13 | distinct 3.0/3 | I(G;M) 0.09 I(K;M) 0.05 I(Z;M) 0.00 bits | AUC 0.088 (24s)
+K=3 consistent   return  -48.30 ± 0.65 | success 0.311 ± 0.016 | msg-use 0.000 / -0.05 | distinct 3.0/3 | I(G;M) 0.09 I(K;M) 0.08 I(Z;M) 0.00 bits | AUC 0.102 (41s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.25 --ratio 0.6 --methods naive,consistent --out results/trap/phase_q0.25_r0.6.json
+K=3 naive        return  -48.67 ± 0.70 | success 0.335 ± 0.004 | msg-use 0.000 / -0.08 | distinct 3.0/3 | I(G;M) 0.09 I(K;M) 0.02 I(Z;M) 0.00 bits | AUC 0.141 (24s)
+K=3 consistent   return  -50.35 ± 3.09 | success 0.314 ± 0.012 | msg-use 0.000 / 0.26 | distinct 3.0/3 | I(G;M) 0.09 I(K;M) 0.06 I(Z;M) 0.00 bits | AUC 0.117 (41s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.25 --ratio 0.8 --methods naive,consistent --out results/trap/phase_q0.25_r0.8.json
+K=3 naive        return  -47.36 ± 0.46 | success 0.340 ± 0.004 | msg-use 0.000 / 0.10 | distinct 3.0/3 | I(G;M) 0.09 I(K;M) 0.01 I(Z;M) 0.00 bits | AUC 0.153 (24s)
+K=3 consistent   return  -47.26 ± 0.52 | success 0.332 ± 0.005 | msg-use 0.001 / 0.07 | distinct 3.0/3 | I(G;M) 0.09 I(K;M) 0.04 I(Z;M) 0.00 bits | AUC 0.156 (42s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.5 --methods none --out results/trap/phase_q0.5_none.json
+K=3 none         return -122.02 ± 17.07 | success 0.049 ± 0.024 | msg-use 0.009 / 1.82 | distinct 3.0/3 | I(G;M) 0.33 I(K;M) 0.33 I(Z;M) 0.02 bits | AUC 0.013 (24s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.5 --ratio 0.2 --methods naive,consistent --out results/trap/phase_q0.5_r0.2.json
+K=3 naive        return -116.04 ± 18.34 | success 0.126 ± 0.035 | msg-use 0.003 / -0.51 | distinct 3.0/3 | I(G;M) 0.33 I(K;M) 0.29 I(Z;M) 0.00 bits | AUC 0.041 (24s)
+K=3 consistent   return  -81.36 ± 8.91 | success 0.182 ± 0.028 | msg-use 0.019 / 0.57 | distinct 3.0/3 | I(G;M) 0.33 I(K;M) 0.33 I(Z;M) 0.03 bits | AUC 0.045 (41s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.5 --ratio 0.4 --methods naive,consistent --out results/trap/phase_q0.5_r0.4.json
+K=3 naive        return  -61.48 ± 9.01 | success 0.284 ± 0.026 | msg-use 0.002 / 0.71 | distinct 3.0/3 | I(G;M) 0.33 I(K;M) 0.18 I(Z;M) 0.00 bits | AUC 0.090 (24s)
+K=3 consistent   return  -59.71 ± 6.49 | success 0.278 ± 0.025 | msg-use 0.006 / -0.27 | distinct 3.0/3 | I(G;M) 0.33 I(K;M) 0.30 I(Z;M) 0.01 bits | AUC 0.090 (42s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.5 --ratio 0.6 --methods naive,consistent --out results/trap/phase_q0.5_r0.6.json
+K=3 naive        return  -48.01 ± 0.76 | success 0.327 ± 0.004 | msg-use 0.002 / 0.16 | distinct 3.0/3 | I(G;M) 0.33 I(K;M) 0.09 I(Z;M) 0.00 bits | AUC 0.119 (24s)
+K=3 consistent   return  -48.49 ± 0.78 | success 0.327 ± 0.005 | msg-use 0.006 / 0.23 | distinct 3.0/3 | I(G;M) 0.33 I(K;M) 0.24 I(Z;M) 0.00 bits | AUC 0.144 (42s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.5 --ratio 0.8 --methods naive,consistent --out results/trap/phase_q0.5_r0.8.json
+K=3 naive        return  -47.66 ± 0.60 | success 0.330 ± 0.007 | msg-use 0.002 / 0.23 | distinct 3.0/3 | I(G;M) 0.33 I(K;M) 0.04 I(Z;M) 0.00 bits | AUC 0.149 (24s)
+K=3 consistent   return  -47.82 ± 0.77 | success 0.333 ± 0.004 | msg-use 0.005 / 0.68 | distinct 3.0/3 | I(G;M) 0.33 I(K;M) 0.16 I(Z;M) 0.00 bits | AUC 0.167 (42s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.75 --methods none --out results/trap/phase_q0.75_none.json
+K=3 none         return -110.76 ± 15.09 | success 0.121 ± 0.026 | msg-use 0.067 / 4.13 | distinct 2.9/3 | I(G;M) 0.77 I(K;M) 0.77 I(Z;M) 0.15 bits | AUC 0.032 (24s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.75 --ratio 0.2 --methods naive,consistent --out results/trap/phase_q0.75_r0.2.json
+K=3 naive        return  -87.87 ± 12.47 | success 0.158 ± 0.034 | msg-use 0.023 / 1.43 | distinct 3.0/3 | I(G;M) 0.77 I(K;M) 0.65 I(Z;M) 0.01 bits | AUC 0.040 (24s)
+K=3 consistent   return  -84.54 ± 8.89 | success 0.220 ± 0.025 | msg-use 0.092 / 3.96 | distinct 3.0/3 | I(G;M) 0.77 I(K;M) 0.77 I(Z;M) 0.16 bits | AUC 0.063 (41s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.75 --ratio 0.4 --methods naive,consistent --out results/trap/phase_q0.75_r0.4.json
+K=3 naive        return  -60.75 ± 6.92 | success 0.264 ± 0.030 | msg-use 0.001 / 0.58 | distinct 3.0/3 | I(G;M) 0.77 I(K;M) 0.42 I(Z;M) 0.00 bits | AUC 0.089 (24s)
+K=3 consistent   return  -66.56 ± 9.25 | success 0.268 ± 0.029 | msg-use 0.087 / 4.30 | distinct 3.0/3 | I(G;M) 0.77 I(K;M) 0.74 I(Z;M) 0.18 bits | AUC 0.094 (42s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.75 --ratio 0.6 --methods naive,consistent --out results/trap/phase_q0.75_r0.6.json
+K=3 naive        return  -50.81 ± 3.79 | success 0.321 ± 0.014 | msg-use 0.001 / 0.31 | distinct 3.0/3 | I(G;M) 0.77 I(K;M) 0.23 I(Z;M) 0.00 bits | AUC 0.129 (24s)
+K=3 consistent   return  -55.04 ± 4.06 | success 0.318 ± 0.024 | msg-use 0.075 / 2.97 | distinct 3.0/3 | I(G;M) 0.77 I(K;M) 0.65 I(Z;M) 0.14 bits | AUC 0.123 (41s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 0.75 --ratio 0.8 --methods naive,consistent --out results/trap/phase_q0.75_r0.8.json
+K=3 naive        return  -46.75 ± 0.39 | success 0.345 ± 0.004 | msg-use 0.000 / 0.00 | distinct 3.0/3 | I(G;M) 0.77 I(K;M) 0.09 I(Z;M) 0.00 bits | AUC 0.165 (24s)
+K=3 consistent   return  -48.01 ± 0.73 | success 0.333 ± 0.004 | msg-use 0.015 / 0.77 | distinct 3.0/3 | I(G;M) 0.77 I(K;M) 0.40 I(Z;M) 0.01 bits | AUC 0.169 (41s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 1.0 --methods none --out results/trap/phase_q1.0_none.json
+K=3 none         return  -98.18 ± 9.40 | success 0.230 ± 0.031 | msg-use 0.152 / 8.89 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.58 I(Z;M) 0.19 bits | AUC 0.065 (24s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 1.0 --ratio 0.2 --methods naive,consistent --out results/trap/phase_q1.0_r0.2.json
+K=3 naive        return  -92.78 ± 13.38 | success 0.271 ± 0.038 | msg-use 0.166 / 6.93 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.45 I(Z;M) 0.19 bits | AUC 0.073 (24s)
+K=3 consistent   return  -68.94 ± 8.48 | success 0.396 ± 0.044 | msg-use 0.266 / 12.80 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.58 I(Z;M) 0.55 bits | AUC 0.131 (42s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 1.0 --ratio 0.4 --methods naive,consistent --out results/trap/phase_q1.0_r0.4.json
+K=3 naive        return  -49.36 ± 1.58 | success 0.317 ± 0.011 | msg-use 0.016 / 0.61 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 0.75 I(Z;M) 0.00 bits | AUC 0.102 (24s)
+K=3 consistent   return  -68.25 ± 15.97 | success 0.502 ± 0.048 | msg-use 0.339 / 18.33 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.58 I(Z;M) 0.77 bits | AUC 0.196 (41s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 1.0 --ratio 0.6 --methods naive,consistent --out results/trap/phase_q1.0_r0.6.json
+K=3 naive        return  -47.06 ± 0.44 | success 0.340 ± 0.004 | msg-use 0.005 / 0.29 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 0.41 I(Z;M) 0.00 bits | AUC 0.133 (24s)
+K=3 consistent   return  -53.57 ± 9.13 | success 0.605 ± 0.034 | msg-use 0.403 / 20.29 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.58 I(Z;M) 0.93 bits | AUC 0.252 (42s)
+### her_slk.py --k 3 --seeds 16 --reward sparse --fixed_speaker 1.0 --ratio 0.8 --methods naive,consistent --out results/trap/phase_q1.0_r0.8.json
+K=3 naive        return  -47.09 ± 0.41 | success 0.343 ± 0.003 | msg-use 0.005 / 0.22 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 0.17 I(Z;M) 0.00 bits | AUC 0.170 (24s)
+K=3 consistent   return  -55.10 ± 10.77 | success 0.641 ± 0.041 | msg-use 0.429 / 20.85 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.58 I(Z;M) 0.94 bits | AUC 0.283 (41s)
+### her_slk.py --k 3 --seeds 32 --reward sparse --timesteps 2e7 --methods none --switch_at 0.5 --after none --out results/trap/switch_none_to_none.json

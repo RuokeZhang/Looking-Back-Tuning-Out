@@ -9,12 +9,13 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "../paper/figures"
 os.makedirs(OUT, exist_ok=True)
 R = "results"
 M = ["none", "naive", "consistent"]
-LABEL = {"none": "No relabeling", "naive": "Naive HER", "consistent": "Teammate-consistent HER"}
+LABEL = {"none": "No relabeling", "naive": "Standard HER", "consistent": "TCHR (ours)"}
 COL = {"none": "#2a78d6", "naive": "#eb6834", "consistent": "#1baf7a"}   # validated categorical slots 1-3
 INK, MUTED, GRID = "#1f1f1e", "#6b6a64", "#e4e3de"
 plt.rcParams.update({"font.size": 8, "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": MUTED,
                      "ytick.color": MUTED, "axes.spines.top": False, "axes.spines.right": False,
-                     "font.family": "serif", "pdf.fonttype": 42})
+                     "font.family": "serif", "font.serif": ["Liberation Serif", "Times New Roman", "DejaVu Serif"],
+                     "mathtext.fontset": "stix", "pdf.fonttype": 42, "axes.unicode_minus": True})
 
 
 def load(name):
@@ -110,7 +111,7 @@ def fig_curves():
             mu, se = C.mean(0), C.std(0, ddof=1) / np.sqrt(C.shape[0])
             ax.plot(x, mu, color=COL[m], lw=2, label=LABEL[m])
             ax.fill_between(x, mu - se, mu + se, color=COL[m], alpha=0.18, lw=0)
-            ax.text(x[-1] + 0.15, mu[-1], {"none": "none", "naive": "naive", "consistent": "consistent"}[m],
+            ax.text(x[-1] + 0.15, mu[-1], {"none": "none", "naive": "standard", "consistent": "TCHR"}[m],
                     color=INK, fontsize=6.5, va="center")
         ax.set_title(t, fontsize=7.5, color=INK)
         ax.set_xlabel("env steps (millions)")
@@ -122,24 +123,74 @@ def fig_curves():
 
 
 def fig_ratio():
-    sets = [("S_sl_sparse_r{}.json", 1, "Speaker–listener, sparse: success"),
-            ("S_ref_dense_r{}.json", 0, "Reference, original reward: return")]
+    sets = [("S_sl_sparse_r{}.json", 1, 3, "Speaker–listener, sparse", "success"),
+            ("S_ref_dense_r{}.json", 0, 2, "Reference, original reward", "return")]
     ratios = [0.2, 0.5, 0.8]
-    fig, axes = plt.subplots(1, 2, figsize=(5.0, 1.9), gridspec_kw=dict(wspace=0.35))
-    for ax, (pat, c, t) in zip(axes, sets):
+    fig, axes = plt.subplots(2, 2, figsize=(3.3, 3.0), gridspec_kw=dict(wspace=0.55, hspace=0.35), sharex=True)
+    for j, (pat, c, sc, t, yl) in enumerate(sets):
         for m in M:
-            pts = [(r, *mse(finals(load(pat.format(r)), c)[m])) for r in ratios if load(pat.format(r))]
+            pts = [(r, *mse(finals(load(pat.format(r)), c)[m]), *mse(msguse(load(pat.format(r)), c, sc)[m]))
+                   for r in ratios if load(pat.format(r))]
             if not pts:
                 continue
-            r_, mu, se = map(np.array, zip(*pts))
-            ax.errorbar(r_, mu, yerr=se, color=COL[m], lw=2, marker="o", ms=4, capsize=2, label=LABEL[m])
-        ax.set_xticks(ratios)
-        ax.set_xlabel("relabel ratio")
+            r_, mu, se, mu2, se2 = map(np.array, zip(*pts))
+            axes[0, j].errorbar(r_, mu, yerr=se, color=COL[m], lw=1.6, marker="o", ms=3.5, capsize=1.5, label=LABEL[m])
+            axes[1, j].errorbar(r_, mu2, yerr=se2, color=COL[m], lw=1.6, marker="o", ms=3.5, capsize=1.5)
+        axes[0, j].set_title(t, fontsize=7.5, color=INK)
+        axes[0, j].set_ylabel(yl)
+        axes[1, j].set_ylabel("message use")
+        axes[1, j].set_xlabel(r"relabel ratio $\rho$")
+        axes[1, j].set_xticks(ratios)
+        for i in range(2):
+            axes[i, j].yaxis.grid(True, color=GRID, lw=0.5)
+    h, l = axes[0, 0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=1, frameon=False, fontsize=6.5, bbox_to_anchor=(0.5, -0.2))
+    fig.savefig(os.path.join(OUT, "ratio.pdf"), bbox_inches="tight")
+    plt.close(fig)
+
+
+def fig_msguse_curves():
+    """Message use over training: performance with the true message minus with a shuffled message."""
+    sets = [("S_sl_sparse_r0.8.json", 1, 3, "Speaker–listener, sparse", "success gap"),
+            ("S_cont_sparse.json", 1, 3, "Continuous S–L, sparse", "success gap"),
+            ("S_ref_dense_r0.8.json", 0, 2, "Reference, original reward", "return gap")]
+    fig, axes = plt.subplots(1, 3, figsize=(7.0, 1.8), gridspec_kw=dict(wspace=0.35))
+    for ax, (f, c, sc, t, yl) in zip(axes, sets):
+        res = load(f)
+        for m in M:
+            C = np.array(res["methods"][m]["curve"])
+            U = C[:, :, c] - C[:, :, sc]
+            x = np.linspace(0, 10, U.shape[1])
+            mu, se = U.mean(0), U.std(0, ddof=1) / np.sqrt(U.shape[0])
+            ax.plot(x, mu, color=COL[m], lw=2, label=LABEL[m])
+            ax.fill_between(x, mu - se, mu + se, color=COL[m], alpha=0.18, lw=0)
+        ax.axhline(0, color=MUTED, lw=0.6)
         ax.set_title(t, fontsize=7.5, color=INK)
+        ax.set_xlabel("env steps (millions)")
+        ax.set_ylabel("message use (" + yl + ")")
         ax.yaxis.grid(True, color=GRID, lw=0.5)
     h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=3, frameon=False, fontsize=7, bbox_to_anchor=(0.5, -0.12))
-    fig.savefig(os.path.join(OUT, "ratio.pdf"), bbox_inches="tight")
+    fig.legend(h, l, loc="lower center", ncol=3, frameon=False, fontsize=7, bbox_to_anchor=(0.5, -0.3))
+    fig.savefig(os.path.join(OUT, "msguse_curves.pdf"), bbox_inches="tight")
+    plt.close(fig)
+
+
+def fig_joint_act():
+    res = load("S_door_sparse.json")
+    if not res:
+        return
+    fig, ax = plt.subplots(figsize=(3.2, 1.8))
+    for m in M:
+        J = np.array(res["methods"][m]["joint_act_train"])[:, :, 1]      # [seeds, 20] true-key joint act
+        x = np.linspace(0, 10, J.shape[1])
+        mu, se = J.mean(0), J.std(0, ddof=1) / np.sqrt(J.shape[0])
+        ax.plot(x, mu, color=COL[m], lw=2, label=LABEL[m])
+        ax.fill_between(x, mu - se, mu + se, color=COL[m], alpha=0.18, lw=0)
+    ax.set_xlabel("env steps (millions)")
+    ax.set_ylabel("training episodes with\njoint act (true key)")
+    ax.yaxis.grid(True, color=GRID, lw=0.5)
+    ax.legend(frameon=False, fontsize=6.5, loc="upper left")
+    fig.savefig(os.path.join(OUT, "joint_act.pdf"), bbox_inches="tight")
     plt.close(fig)
 
 
@@ -150,13 +201,13 @@ def tex_table(rows):
         cells = []
         for m in M:
             mu, se = v[m]
-            s = f"{mu:.3f} $\\pm$ {se:.3f}" if abs(mu) < 2 else f"{mu:.2f} $\\pm$ {se:.2f}"
-            cells.append(f"\\textbf{{{s}}}" if m == best else s)
-        lines.append(f"{t} & " + " & ".join(cells) + f" & {n} \\\\")
+            s = f"${mu:.3f} \\pm {se:.3f}$" if abs(mu) < 2 else f"${mu:.2f} \\pm {se:.2f}$"
+            cells.append(f"{{\\boldmath{s}}}" if m == best else s)
+        lines.append(f"{t.replace('–', '--')} & " + " & ".join(cells) + f" & {n} \\\\")
     open(os.path.join(OUT, "main_table.tex"), "w").write("\n".join(lines) + "\n")
     lines = []
     for t, v, u, n in rows:
-        lines.append(f"{t} & " + " & ".join(f"{u[m][0]:.3f}" if abs(u[m][0]) < 2 else f"{u[m][0]:.2f}" for m in M) + " \\\\")
+        lines.append(f"{t.replace('–', '--')} & " + " & ".join(f"${u[m][0]:.3f}$" if abs(u[m][0]) < 2 else f"${u[m][0]:.2f}$" for m in M) + " \\\\")
     open(os.path.join(OUT, "msguse_table.tex"), "w").write("\n".join(lines) + "\n")
 
 
@@ -171,7 +222,7 @@ def ablation_table():
             continue
         v, u = finals(res, c), msguse(res, c, s)
         dist = {m: np.array(res["methods"][m]["final"])[:, 4].mean() for m in M}
-        lines.append(f"{t} & " + " & ".join(f"{mse(v[m])[0]:.3f} ({u[m].mean():.3f})" for m in M)
+        lines.append(f"{t} & " + " & ".join(f"${mse(v[m])[0]:.3f}$ (${u[m].mean():.3f}$)" for m in M)
                      + f" & {dist['consistent']:.2f} \\\\")
     open(os.path.join(OUT, "ablation_table.tex"), "w").write("\n".join(lines) + "\n")
 
@@ -203,6 +254,8 @@ numbers(rows)
 tex_table(rows)
 fig_curves()
 fig_ratio()
+fig_msguse_curves()
+fig_joint_act()
 ablation_table()
 print("wrote", sorted(os.listdir(OUT)))
 for t, v, u, n in rows:
