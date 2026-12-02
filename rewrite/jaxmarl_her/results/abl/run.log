@@ -1,0 +1,37 @@
+### --k 3 --seeds 32 --seed 0 --methods borrow --out results/abl/mlp_K3_borrow_s0.json
+K=3 borrow       return  -55.03 ± 3.57 | success 0.474 ± 0.021 | msg-use 0.285 / 11.11 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.30 I(Z;M) 0.57 bits | AUC 0.217 | counterfactual follow 0.477 stay 0.048 | mid-swap follow 0.339 stay 0.090 | cross-play 0.203 (38s)
+### --k 3 --seeds 32 --listener attn --seed 0 --methods borrow --out results/abl/attn_K3_borrow_s0.json
+K=3 borrow       return  -29.63 ± 1.45 | success 0.805 ± 0.033 | msg-use 0.478 / 20.46 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.25 I(Z;M) 0.97 bits | AUC 0.572 | counterfactual follow 0.801 stay 0.086 | mid-swap follow 0.577 stay 0.102 | cross-play 0.369 (76s)
+### --k 8 --seeds 32 --listener attn --seed 0 --methods borrow --out results/abl/attn_K8_borrow_s0.json
+K=8 borrow       return  -52.20 ± 1.64 | success 0.368 ± 0.037 | msg-use 0.237 / 7.78 | distinct 7.5/8 | I(G;M) 2.51 I(K;M) 2.46 I(Z;M) 0.57 bits | AUC 0.263 | counterfactual follow 0.360 stay 0.093 | mid-swap follow 0.285 stay 0.135 | cross-play 0.140 (84s)
+### --k 3 --seeds 32 --listener attn --fixed_speaker 0.75 --seed 0 --methods borrow --out results/abl/attn_q0.75_K3_borrow_s0.json
+K=3 borrow       return  -47.54 ± 1.27 | success 0.543 ± 0.019 | msg-use 0.245 / 9.21 | distinct 3.0/3 | I(G;M) 0.77 I(K;M) 0.70 I(Z;M) 0.74 bits | AUC 0.362 | counterfactual follow 0.547 stay 0.177 | mid-swap follow 0.425 stay 0.194 | cross-play - (72s)
+### --k 8 --seeds 32 --listener attn --fixed_speaker 1.0 --seed 0 --methods borrow --out results/abl/attn_oracle_K8_borrow_s0.json
+K=8 borrow       return  -38.61 ± 3.43 | success 0.678 ± 0.032 | msg-use 0.557 / 23.28 | distinct 7.5/8 | I(G;M) 3.00 I(K;M) 2.81 I(Z;M) 1.56 bits | AUC 0.494 | counterfactual follow 0.680 stay 0.042 | mid-swap follow 0.482 stay 0.052 | cross-play - (82s)
+### --k 12 --seeds 32 --listener attn --fixed_speaker 1.0 --seed 0 --methods borrow --out results/abl/attn_oracle_K12_borrow_s0.json
+K=12 borrow       return  -35.30 ± 2.13 | success 0.768 ± 0.026 | msg-use 0.683 / 27.36 | distinct 11.2/12 | I(G;M) 3.58 I(K;M) 3.51 I(Z;M) 1.89 bits | AUC 0.568 | counterfactual follow 0.759 stay 0.025 | mid-swap follow 0.546 stay 0.042 | cross-play - (85s)
+### --k 3 --seeds 32 --seed 1 --methods borrow --out results/abl/mlp_K3_borrow_s1.json
+K=3 borrow       return  -49.31 ± 3.52 | success 0.526 ± 0.024 | msg-use 0.323 / 16.07 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.31 I(Z;M) 0.69 bits | AUC 0.238 | counterfactual follow 0.526 stay 0.038 | mid-swap follow 0.372 stay 0.079 | cross-play 0.176 (32s)
+### --k 3 --seeds 32 --listener attn --seed 1 --methods borrow --out results/abl/attn_K3_borrow_s1.json
+K=3 borrow       return  -31.77 ± 1.41 | success 0.797 ± 0.031 | msg-use 0.468 / 19.27 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.24 I(Z;M) 0.98 bits | AUC 0.574 | counterfactual follow 0.800 stay 0.089 | mid-swap follow 0.581 stay 0.103 | cross-play 0.303 (68s)
+### --k 8 --seeds 32 --listener attn --seed 1 --methods borrow --out results/abl/attn_K8_borrow_s1.json
+K=8 borrow       return  -53.56 ± 1.76 | success 0.350 ± 0.035 | msg-use 0.224 / 7.66 | distinct 7.5/8 | I(G;M) 2.52 I(K;M) 2.47 I(Z;M) 0.54 bits | AUC 0.249 | counterfactual follow 0.354 stay 0.095 | mid-swap follow 0.274 stay 0.131 | cross-play 0.136 (85s)
+### --k 3 --seeds 32 --listener attn --fixed_speaker 0.75 --seed 1 --methods borrow --out results/abl/attn_q0.75_K3_borrow_s1.json
+K=3 borrow       return  -46.96 ± 1.23 | success 0.529 ± 0.023 | msg-use 0.235 / 8.85 | distinct 3.0/3 | I(G;M) 0.77 I(K;M) 0.69 I(Z;M) 0.72 bits | AUC 0.354 | counterfactual follow 0.535 stay 0.181 | mid-swap follow 0.422 stay 0.201 | cross-play - (80s)
+### --k 8 --seeds 32 --listener attn --fixed_speaker 1.0 --seed 1 --methods borrow --out results/abl/attn_oracle_K8_borrow_s1.json
+K=8 borrow       return  -36.97 ± 2.18 | success 0.700 ± 0.032 | msg-use 0.581 / 25.05 | distinct 7.4/8 | I(G;M) 3.00 I(K;M) 2.80 I(Z;M) 1.64 bits | AUC 0.505 | counterfactual follow 0.697 stay 0.036 | mid-swap follow 0.492 stay 0.039 | cross-play - (89s)
+### --k 12 --seeds 32 --listener attn --fixed_speaker 1.0 --seed 1 --methods borrow --out results/abl/attn_oracle_K12_borrow_s1.json
+K=12 borrow       return  -34.71 ± 2.46 | success 0.746 ± 0.029 | msg-use 0.663 / 28.43 | distinct 11.0/12 | I(G;M) 3.58 I(K;M) 3.51 I(Z;M) 1.82 bits | AUC 0.555 | counterfactual follow 0.740 stay 0.021 | mid-swap follow 0.541 stay 0.039 | cross-play - (100s)
+### --k 3 --seeds 32 --seed 2 --methods borrow --out results/abl/mlp_K3_borrow_s2.json
+K=3 borrow       return  -59.97 ± 5.12 | success 0.479 ± 0.021 | msg-use 0.286 / 13.14 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.30 I(Z;M) 0.55 bits | AUC 0.222 | counterfactual follow 0.484 stay 0.050 | mid-swap follow 0.331 stay 0.090 | cross-play 0.177 (45s)
+### --k 3 --seeds 32 --listener attn --seed 2 --methods borrow --out results/abl/attn_K3_borrow_s2.json
+K=3 borrow       return  -31.71 ± 1.96 | success 0.777 ± 0.038 | msg-use 0.447 / 19.22 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.20 I(Z;M) 0.95 bits | AUC 0.538 | counterfactual follow 0.775 stay 0.102 | mid-swap follow 0.565 stay 0.116 | cross-play 0.305 (87s)
+### --k 8 --seeds 32 --listener attn --seed 2 --methods borrow --out results/abl/attn_K8_borrow_s2.json
+K=8 borrow       return  -53.62 ± 1.35 | success 0.353 ± 0.033 | msg-use 0.230 / 8.14 | distinct 7.5/8 | I(G;M) 2.53 I(K;M) 2.46 I(Z;M) 0.62 bits | AUC 0.255 | counterfactual follow 0.361 stay 0.091 | mid-swap follow 0.271 stay 0.122 | cross-play 0.132 (94s)
+### --k 3 --seeds 32 --listener attn --fixed_speaker 0.75 --seed 2 --methods borrow --out results/abl/attn_q0.75_K3_borrow_s2.json
+K=3 borrow       return  -50.97 ± 2.01 | success 0.487 ± 0.022 | msg-use 0.192 / 6.88 | distinct 3.0/3 | I(G;M) 0.77 I(K;M) 0.70 I(Z;M) 0.61 bits | AUC 0.324 | counterfactual follow 0.491 stay 0.201 | mid-swap follow 0.396 stay 0.214 | cross-play - (124s)
+### --k 8 --seeds 32 --listener attn --fixed_speaker 1.0 --seed 2 --methods borrow --out results/abl/attn_oracle_K8_borrow_s2.json
+K=8 borrow       return  -35.58 ± 1.70 | success 0.732 ± 0.026 | msg-use 0.614 / 25.46 | distinct 7.6/8 | I(G;M) 3.00 I(K;M) 2.91 I(Z;M) 1.69 bits | AUC 0.525 | counterfactual follow 0.734 stay 0.028 | mid-swap follow 0.525 stay 0.043 | cross-play - (120s)
+### --k 12 --seeds 32 --listener attn --fixed_speaker 1.0 --seed 2 --methods borrow --out results/abl/attn_oracle_K12_borrow_s2.json
+K=12 borrow       return  -34.67 ± 2.14 | success 0.768 ± 0.023 | msg-use 0.683 / 26.71 | distinct 11.2/12 | I(G;M) 3.58 I(K;M) 3.52 I(Z;M) 1.86 bits | AUC 0.556 | counterfactual follow 0.769 stay 0.021 | mid-swap follow 0.558 stay 0.038 | cross-play - (125s)
+DONE
