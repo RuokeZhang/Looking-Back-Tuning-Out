@@ -43,3 +43,5 @@ The [rotated docking experiment](meta_pairing/README.md) trains a teacher on the
 [Whole-batch, near-stationary, Adam and direct-search controls](whole_batch_audit/README.md) report the actual displacement after the optimizer step.
 
 [Adam batch counts and saddle escape](count_sampler/README.md) includes the independent-label baselines, controls, recorded GPU outputs and reproduction commands.
+
+[Balanced HER training](count_sampler/partner_search/README.md) reports a 32-seed replication with noisy gate, arm, and car control, and includes paired baselines and optimizer diagnostics.
