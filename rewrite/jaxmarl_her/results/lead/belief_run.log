@@ -1,0 +1,17 @@
+### --seed 1 --k 3 --seeds 32 --listener attn --methods belief --out results/lead/belief_attn_K3_s1.json
+K=3 belief       return  -20.82 ± 1.36 | success 0.916 ± 0.025 | msg-use 0.575 / 26.00 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.19 I(Z;M) 1.17 bits | AUC 0.662 | counterfactual follow 0.915 stay 0.049 | mid-swap follow 0.652 stay 0.049 | cross-play - (79s)
+### --seed 1 --k 3 --seeds 32 --listener attn --fixed_speaker 0.75 --methods belief --out results/lead/belief_attn_q0.75_K3_s1.json
+K=3 belief       return  -26.37 ± 0.91 | success 0.771 ± 0.019 | msg-use 0.430 / 19.32 | distinct 3.0/3 | I(G;M) 0.77 I(K;M) 1.02 I(Z;M) 1.12 bits | AUC 0.547 | counterfactual follow 0.772 stay 0.123 | mid-swap follow 0.565 stay 0.128 | cross-play - (76s)
+### --seed 1 --k 8 --seeds 32 --listener attn --fixed_speaker 1.0 --methods belief --out results/lead/belief_attn_oracle_K8_s1.json
+K=8 belief       return  -32.18 ± 2.62 | success 0.775 ± 0.037 | msg-use 0.653 / 28.98 | distinct 7.8/8 | I(G;M) 3.00 I(K;M) 2.05 I(Z;M) 1.81 bits | AUC 0.537 | counterfactual follow 0.771 stay 0.024 | mid-swap follow 0.537 stay 0.025 | cross-play - (98s)
+### --seed 1 --k 12 --seeds 32 --listener attn --fixed_speaker 1.0 --methods belief --out results/lead/belief_attn_oracle_K12_s1.json
+K=12 belief       return  -25.04 ± 1.18 | success 0.861 ± 0.018 | msg-use 0.775 / 35.21 | distinct 11.3/12 | I(G;M) 3.58 I(K;M) 2.40 I(Z;M) 2.18 bits | AUC 0.659 | counterfactual follow 0.862 stay 0.019 | mid-swap follow 0.607 stay 0.019 | cross-play - (126s)
+### --seed 2 --k 3 --seeds 32 --listener attn --methods belief --out results/lead/belief_attn_K3_s2.json
+K=3 belief       return  -20.09 ± 1.47 | success 0.903 ± 0.033 | msg-use 0.562 / 25.61 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.16 I(Z;M) 1.14 bits | AUC 0.644 | counterfactual follow 0.904 stay 0.055 | mid-swap follow 0.644 stay 0.053 | cross-play - (97s)
+### --seed 2 --k 3 --seeds 32 --listener attn --fixed_speaker 0.75 --methods belief --out results/lead/belief_attn_q0.75_K3_s2.json
+K=3 belief       return  -26.08 ± 0.95 | success 0.769 ± 0.018 | msg-use 0.435 / 19.28 | distinct 3.0/3 | I(G;M) 0.77 I(K;M) 1.03 I(Z;M) 1.12 bits | AUC 0.545 | counterfactual follow 0.764 stay 0.116 | mid-swap follow 0.573 stay 0.114 | cross-play - (67s)
+### --seed 2 --k 8 --seeds 32 --listener attn --fixed_speaker 1.0 --methods belief --out results/lead/belief_attn_oracle_K8_s2.json
+K=8 belief       return  -37.58 ± 4.47 | success 0.768 ± 0.029 | msg-use 0.647 / 27.90 | distinct 7.7/8 | I(G;M) 3.00 I(K;M) 2.03 I(Z;M) 1.80 bits | AUC 0.525 | counterfactual follow 0.767 stay 0.027 | mid-swap follow 0.540 stay 0.033 | cross-play - (105s)
+### --seed 2 --k 12 --seeds 32 --listener attn --fixed_speaker 1.0 --methods belief --out results/lead/belief_attn_oracle_K12_s2.json
+K=12 belief       return  -26.56 ± 1.68 | success 0.843 ± 0.023 | msg-use 0.755 / 33.62 | distinct 11.3/12 | I(G;M) 3.58 I(K;M) 2.38 I(Z;M) 2.13 bits | AUC 0.642 | counterfactual follow 0.842 stay 0.017 | mid-swap follow 0.589 stay 0.019 | cross-play - (127s)
+DONE
