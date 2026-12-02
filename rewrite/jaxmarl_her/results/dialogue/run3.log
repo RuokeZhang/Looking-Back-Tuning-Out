@@ -1,0 +1,9 @@
+### --k 3 --rounds 3 --lwords ask --seeds 32 --seed 1 --methods tchr_s,tchr_full --out results/dialogue/ask_K3_R3_seed1.json
+K=3 R=3 ask    all tchr_s     success 0.471 ± 0.023 | msg-use 0.135 | I(G;S) 1.17 I(K;S) 1.00 I(G;L) 0.14 I(K;L) 0.09 incons 0.43 | AUC 0.281 | cf 0.468/0.263 mid 0.431/0.302 swap 0.419/0.273 | resp 1.00 (70s)
+K=3 R=3 ask    all tchr_full  success 0.464 ± 0.023 | msg-use 0.129 | I(G;S) 1.25 I(K;S) 1.04 I(G;L) 0.14 I(K;L) 0.18 incons 0.00 | AUC 0.279 | cf 0.470/0.269 mid 0.437/0.299 swap 0.410/0.290 | resp 1.00 (104s)
+### --k 3 --rounds 3 --lwords list --seeds 32 --seed 1 --methods tchr_s,tchr_full --out results/dialogue/list_K3_R3_seed1.json
+K=3 R=3 list   all tchr_s     success 0.418 ± 0.020 | msg-use 0.094 | I(G;S) 1.20 I(K;S) 1.02 I(G;L) 0.00 I(K;L) 0.12 incons 0.00 | AUC 0.274 | cf 0.431/0.280 mid 0.415/0.297 swap 0.376/0.310 | resp 0.00 (58s)
+K=3 R=3 list   all tchr_full  success 0.502 ± 0.024 | msg-use 0.169 | I(G;S) 1.21 I(K;S) 1.04 I(G;L) 0.00 I(K;L) 0.12 incons 0.00 | AUC 0.310 | cf 0.504/0.245 mid 0.485/0.267 swap 0.440/0.263 | resp 0.00 (92s)
+DONE
+K=3 R=3 list   all tchr_s     success 0.462 ± 0.023 | msg-use 0.124 | I(G;S) 1.23 I(K;S) 1.05 I(G;L) 0.00 I(K;L) 0.08 incons 0.00 | AUC 0.278 | cf 0.457/0.269 mid 0.447/0.288 swap 0.394/0.294 | resp 0.00 (78s)
+K=3 R=3 list   all tchr_full  success 0.455 ± 0.025 | msg-use 0.123 | I(G;S) 1.19 I(K;S) 1.00 I(G;L) 0.00 I(K;L) 0.09 incons 0.00 | AUC 0.281 | cf 0.454/0.273 mid 0.443/0.285 swap 0.418/0.294 | resp 0.00 (111s)

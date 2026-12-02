@@ -24,6 +24,7 @@
 
 \input{figures/numbers.tex}
 \IfFileExists{figures/attn_numbers.tex}{\input{figures/attn_numbers.tex}}{}
+\IfFileExists{figures/dialogue_numbers.tex}{\input{figures/dialogue_numbers.tex}}{}
 \newcommand{\MI}{I}
 \newcommand{\SL}{S--L}
 \setlength{\emergencystretch}{1em}
@@ -428,6 +429,52 @@ Listener & Rule & Success & Counterf. & Swap\\
 \end{tabular}
 \end{table}
 
+\subsection{Dialogue: which turns to ask again}\label{sec:dialogue}
+
+So far the speaker sends one message. In a dialogue the listener speaks too, and its words may respond to what the
+speaker said, so a relabeled goal can make more of the stored exchange counterfactual than the speaker's turns. Before
+the listener moves, the agents now exchange $R$ rounds: the listener names a landmark (``is it $\ell$?'') and the
+speaker, who sees the goal and the dialogue so far, answers with one of two words, so for $K>2$ the goal cannot be named
+in one turn. A \emph{responsive} listener asks about its nearest landmarks in turn and repeats the one that received
+word 1; a \emph{non-responsive} one asks about them in turn whatever it hears. We compare keeping every turn (standard),
+regenerating the speaker's turns for $z$ while keeping the listener's (TCHR-speaker), and regenerating the whole dialogue
+by alternating the current listener and the current speaker under $z$ (full; \cref{app:dialogue}).
+
+The answer follows from the dialogue's causal graph. The stored turns that depend on the goal are the speaker's turns
+and the listener turns that respond to them, and the dilution lemma applies to every such turn the listener reads. So
+TCHR-speaker is exact when the listener does not respond to the speaker, which includes every one-round dialogue; with a
+responsive listener its later words become stale messages about the original goal (\cref{prop:dialogue}).
+\Cref{tab:dialogue} tests this. With one round the two rules are equivalent. With three rounds and a learned speaker, the
+speaker learns to carry the goal in its own answers, and the two rules are within run-to-run noise (over 64 seeds
+$\DlgPoolAskSpk$ against $\DlgPoolAskFull$, while one algorithm run on three independent sets of 32 seeds gave 0.42 to
+0.54). With a perfect speaker that answers the listener's questions truthfully,
+the goal is carried by question--answer pairs and the listener's last word repeats the confirmed landmark. TCHR-speaker
+then falls \emph{below} standard relabeling ($\DlgOracleAskThreeThreeSpk$ against $\DlgOracleAskThreeThreeNaive$ at
+$K=3$): its samples pair truthful answers about $z$ with questions asked about $g$, a combination the listener never
+meets. Full regeneration matches learning without relabeling at $K=3$ and is best at $K=8$. When the listener's moves read
+only its own words, TCHR-speaker changes nothing the listener sees and reproduces standard relabeling to the last digit,
+while full regeneration reaches $\DlgOwnOracleAskThreeThreeFull$, above learning without relabeling
+($\DlgOwnOracleAskThreeThreeNone$). Consistent replay therefore has to regenerate every turn from the first speaker turn
+on, unless the listener's words provably ignore the speaker.
+
+\begin{table}[t]
+\centering
+\caption{Multi-turn dialogue ($R=3$ unless stated, $\rho=0.8$, 32 seeds): success. Speaker: learned, or perfect (answers
+1 iff asked about the goal). The listener's moves read the whole dialogue or only its own words; the listener is
+responsive. TCHR-spk.: regenerate the speaker's turns only; Full: regenerate the whole dialogue. Message use, the other
+settings and intervention tests in \cref{app:dialogue}.}
+\label{tab:dialogue}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{lccccc}
+\toprule
+Speaker, listener reads & $K$ & None & Standard & TCHR-spk. & Full\\
+\midrule
+\csname @@input\endcsname figures/dialogue_main_table.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Related work}\label{sec:related}
 
 \paragraph{Hindsight relabeling.}
@@ -466,10 +513,12 @@ partners. It addresses goal-dependent cheap talk; for a partner whose goal-depen
 no effect of standard, importance-weighted or filtered relabeling (\cref{app:negative}). It keeps a channel the speaker
 provides rather than creating one: without positive signalling our speaker uses fewer distinct words and TCHR's advantage
 vanishes (0.328 against 0.326, \cref{app:extra}), and with a learned speaker at $K\ge8$ it speeds learning without raising
-final success. Our tasks have short episodes and one message per episode, and \cref{prop:lockin} abstracts from
-exploration and function approximation. We expect the same loop wherever learned instructors and followers are trained
-with hindsight, including language-model students trained with hints from a co-trained teacher, and think per-step
-dialogue and such hint-based training are the most informative next tests.
+final success. Our tasks have short episodes; our dialogues precede movement, use a two-word speaker and a scripted
+question policy, and full regeneration relies on talk not changing the physical state (with words interleaved with
+moves, regenerated listener words could imply different moves). \Cref{prop:lockin} abstracts from exploration and
+function approximation. We expect the same loop wherever learned instructors and followers are trained with hindsight,
+including language-model students trained with hints from a co-trained teacher, where the student's own replies are
+the responsive turns, and think such hint-based training is the most informative next test.
 
 \section*{Software and Data}
 \begin{flushleft}
@@ -847,6 +896,102 @@ and 0.014 for none, standard and TCHR, with message use 0.000, 0.000 and 0.009.
 \includegraphics[width=0.45\textwidth]{figures/joint_act.pdf}
 \caption{Hold the door: fraction of training episodes containing the joint act for the commanded goal (32 seeds).}
 \end{figure}
+
+\section{Multi-turn dialogue}\label{app:dialogue}
+
+\paragraph{Task.}
+The $K$-landmark speaker--listener task with JaxMARL's physics, preceded by $R$ rounds of dialogue that do not change the
+physical state. In round $r$ the listener sends $l_r\in\{1,\dots,K\}$ and then the speaker sends $s_r\in\{0,1\}$. The
+dialogue, one-hot per turn, is shown to the listener for the whole episode. The responsive (\emph{ask}) listener sends
+its $r$-th nearest landmark until the speaker has sent 1 and then repeats the landmark that received it; the
+non-responsive (\emph{list}) listener sends its $r$-th nearest landmark. For a truthful speaker both carry the same
+information about the goal (at $K=8$, $R=3$ the goal is identified when it is among the three asked landmarks, which
+bounds success by $0.5$). We also train a word Q-head over (observation, dialogue so far) that bootstraps into the
+movement Q-value at $t=0$ (\emph{learned words}), and a listener whose movement network sees only its own words
+(\emph{own words}). The movement listener is the attention listener of \cref{app:details} with its query computed from
+the dialogue. Runner \texttt{her\_dialogue.py}; settings as in \cref{app:details}, $10^7$ steps, $\rho=0.8$, on-target
+relabeling, 32 seeds.
+
+\paragraph{Speaker.}
+The learned speaker sees the goal, the round and the dialogue so far. It is trained by Q-learning over rounds with a
+hindsight goal $k$ drawn uniformly: the target of $(k,h_r,l_r,s_r)$ is $\max_s Q_s(k,h_{r+1},l_{r+1},s)$ for $r<R$
+and the indicator that the listener reached $k$ for $r=R$, with positive signalling at the sampled history. This is
+valid for the reason of \cref{prop:speaker}: the listener is goal-blind, so given the dialogue so far its next word and
+its moves do not depend on the goal. The perfect speaker sends 1 if and only if the listener's current word is the goal.
+
+\paragraph{Rules.}
+Standard keeps the stored dialogue. TCHR-speaker keeps the stored listener words and redraws
+$s'_r\sim\pi_s(\cdot\mid z,h'_r,l_r)$ round by round, so each answer replies to the stored question. Full redraws
+$l'_r\sim\pi_\ell(\cdot\mid o_0,h'_r)$ and $s'_r\sim\pi_s(\cdot\mid z,h'_r,l'_r)$ alternately from the listener's stored
+observation at $t=0$. Mask replaces the dialogue of relabeled samples by zeros; as with one message it fails, because an
+empty dialogue never occurs at test time and masking removes most rewarded samples from the context the listener acts
+in.
+
+\begin{proposition}[Which turns to regenerate]\label{prop:dialogue}
+Let $l_r\sim\pi_\ell(\cdot\mid o,h_r)$ and $s_r\sim\pi_s(\cdot\mid g,h_r,l_r)$ with $h_r=(l_{<r},s_{<r})$, and relabel a
+stored dialogue to $z$. (i) If $\pi_\ell(\cdot\mid o,h_r)$ depends on $h_r$ only through $l_{<r}$, the stored listener
+words with speaker turns redrawn under $z$ have the law of a dialogue under goal $z$. (ii) Otherwise, the stored $l_r$ for
+$r\ge2$ is distributed as $\pi_\ell(\cdot\mid o,l_{<r},s_{<r})$ with $s_{<r}$ drawn under $g$, and the sample has the law
+of a dialogue under $z$ only if the listener words are redrawn too.
+\end{proposition}
+
+\begin{proof}
+(i) The stored words have law $\prod_r\pi_\ell(l_r\mid o,l_{<r})$, which does not depend on the goal, and the redrawn
+answers have the speaker's conditional law under $z$ given those words. (ii) Under $z$, $l_2$ is drawn after $s'_1$ drawn
+under $z$; the stored $l_2$ was drawn after $s_1$ drawn under $g$. The two laws differ whenever $\pi_\ell$ depends on
+$s_1$ and $\pi_s(\cdot\mid g,l_1)\neq\pi_s(\cdot\mid z,l_1)$. Redrawing $l'_r$ and $s'_r$ alternately gives the law under
+$z$ by construction.
+\end{proof}
+
+At deployment the posterior over goals given a dialogue is proportional to $p(k)\prod_r\pi_s(s_r\mid k,h_r,l_r)$, so the
+goal information a listener can extract is in the speaker's answers \emph{as replies to its questions}. Under
+TCHR-speaker the answers stay truthful about $z$ but reply to questions asked about $g$, and a responsive listener's
+later words, which on policy summarise the dialogue (after a 1 the last word \emph{is} the goal), still point to $g$.
+\Cref{lem:dilution} applies to those words with $M$ the listener's own turns. How much this costs depends on where the
+listener reads the goal: not at all if its own words are ignored, entirely if they are all it reads. The fraction of
+relabeled TCHR-speaker samples whose listener words differ from what the listener would say after the answers in the
+sample is 0.49 to 0.86 for the responsive listener and zero under full regeneration and for the non-responsive one.
+
+\begin{table}[ht]
+\centering
+\caption{Multi-turn dialogue, all settings (32 seeds): success (message use). Bold: best.}
+\label{tab:dialogue_full}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccccccc}
+\toprule
+Listener & $K$ & $R$ & None & Standard & TCHR-spk. & Full & Mask\\
+\midrule
+\csname @@input\endcsname figures/dialogue_table.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/dialogue.pdf}
+\caption{Multi-turn dialogue (32 seeds): success and message use by replay rule. Left: the listener's moves read the
+whole dialogue, learned speaker. Right: they read only its own words, with a learned or a perfect speaker. Dashed: $1/K$.}
+\label{fig:dialogue}
+\end{figure}
+
+\paragraph{Results.}
+TCHR-speaker and full regeneration are equivalent where \cref{prop:dialogue}(i) applies: with one round
+($\DlgAskThreeOneSpk$ and $\DlgAskThreeOneFull$ at $K=3$) and with the non-responsive listener, where the two rules are
+the same algorithm. With a shared random key the two give bitwise-identical runs there; with separate keys, three
+independent sets of 32 seeds gave 0.458, 0.418 and 0.462 for one and 0.537, 0.502 and 0.455 for the other, so gaps of
+up to 0.08 between single runs are run-to-run noise and we draw conclusions only from larger ones. With a responsive listener and a learned speaker, the speaker encodes the goal in its answers
+($\MI(G;S)\approx1.2$ of $\log_2 3$ bits over the tuple of answers) and the listener reads them; the two rules then differ
+by less than that noise (64 seeds: $\DlgPoolAskSpk\pm\DlgPoolSEAskSpk$ against $\DlgPoolAskFull\pm\DlgPoolSEAskFull$). With
+the learned listener words, the listener's words became only weakly responsive (a flipped first answer changed its second
+word in about a quarter of dialogues), and again the rules are within noise. With a perfect speaker the answers alone
+say nothing about the goal ($\MI(G;S)=0$) and the information sits in question--answer pairs and in the listener's
+repeated word ($\MI(G;L_R)=\log_2 3$ at $K=3$); here TCHR-speaker is below standard relabeling and full regeneration is
+needed. With $K=8$ and a learned speaker every rule stays near $1/K$ within $10^7$ steps (the speaker reaches about one
+bit), as in the one-message task (\cref{sec:scaling}), and with own words and a learned speaker no rule learns to
+communicate, because the learned speaker carries the goal in answers the listener cannot see. In the interventions,
+communicating listeners follow a counterfactual dialogue and change course when it is swapped in at $T/2$; under
+standard relabeling they end at the counterfactual and the true goal equally often (\texttt{DIALOGUE\_NOTES.md}).
 
 \section{Grid-world pilot}\label{app:grid}
 

@@ -1,0 +1,61 @@
+### --k 3 --rounds 1 --lwords ask --seeds 32 --out results/dialogue/ask_K3_R1.json
+K=3 R=1 ask    none       success 0.577 ± 0.023 | msg-use 0.272 | I(G;S) 0.61 I(K;S) 0.61 I(G;L) 0.00 I(K;L) 0.00 incons 0.00 | AUC 0.282 | cf 0.579/0.177 mid 0.176/0.574 swap 0.472/0.183 | resp 0.00 (96s)
+K=3 R=1 ask    naive      success 0.338 ± 0.004 | msg-use 0.008 | I(G;S) 0.59 I(K;S) 0.05 I(G;L) 0.00 I(K;L) 0.42 incons 0.00 | AUC 0.235 | cf 0.346/0.327 mid 0.328/0.339 swap 0.335/0.332 | resp 0.00 (130s)
+K=3 R=1 ask    tchr_s     success 0.541 ± 0.024 | msg-use 0.203 | I(G;S) 0.60 I(K;S) 0.64 I(G;L) 0.00 I(K;L) 0.21 incons 0.00 | AUC 0.374 | cf 0.544/0.222 mid 0.224/0.544 swap 0.457/0.242 | resp 0.00 (184s)
+K=3 R=1 ask    tchr_full  success 0.519 ± 0.021 | msg-use 0.196 | I(G;S) 0.58 I(K;S) 0.61 I(G;L) 0.00 I(K;L) 0.19 incons 0.00 | AUC 0.353 | cf 0.525/0.231 mid 0.230/0.515 swap 0.434/0.260 | resp 0.00 (216s)
+K=3 R=1 ask    mask       success 0.035 ± 0.015 | msg-use 0.005 | I(G;S) 0.59 I(K;S) 0.44 I(G;L) 0.00 I(K;L) 0.01 incons 0.00 | AUC 0.019 | cf 0.032/0.027 mid 0.027/0.036 swap 0.030/0.027 | resp 0.00 (248s)
+### --k 3 --rounds 3 --lwords ask --seeds 32 --out results/dialogue/ask_K3_R3.json
+K=3 R=3 ask    all none       success 0.503 ± 0.037 | msg-use 0.192 | I(G;S) 1.20 I(K;S) 1.20 I(G;L) 0.07 I(K;L) 0.07 incons 0.00 | AUC 0.199 | cf 0.501/0.212 mid 0.462/0.239 swap 0.432/0.220 | resp 1.00 (89s)
+K=3 R=3 ask    all naive      success 0.340 ± 0.007 | msg-use 0.010 | I(G;S) 1.17 I(K;S) 0.18 I(G;L) 0.13 I(K;L) 0.05 incons 0.00 | AUC 0.222 | cf 0.342/0.330 mid 0.333/0.343 swap 0.337/0.331 | resp 1.00 (125s)
+K=3 R=3 ask    all tchr_s     success 0.440 ± 0.027 | msg-use 0.108 | I(G;S) 1.15 I(K;S) 0.97 I(G;L) 0.10 I(K;L) 0.04 incons 0.49 | AUC 0.265 | cf 0.448/0.274 mid 0.425/0.302 swap 0.391/0.299 | resp 1.00 (164s)
+K=3 R=3 ask    all tchr_full  success 0.518 ± 0.026 | msg-use 0.193 | I(G;S) 1.15 I(K;S) 1.01 I(G;L) 0.23 I(K;L) 0.27 incons 0.00 | AUC 0.326 | cf 0.520/0.231 mid 0.483/0.278 swap 0.450/0.256 | resp 1.00 (199s)
+K=3 R=3 ask    all mask       success 0.018 ± 0.010 | msg-use 0.001 | I(G;S) 0.96 I(K;S) 0.73 I(G;L) 0.03 I(K;L) 0.03 incons 0.00 | AUC 0.007 | cf 0.016/0.017 mid 0.016/0.017 swap 0.019/0.016 | resp 1.00 (232s)
+### --k 8 --rounds 1 --lwords ask --seeds 32 --out results/dialogue/ask_K8_R1.json
+K=8 R=1 ask    all none       success 0.173 ± 0.015 | msg-use 0.078 | I(G;S) 0.75 I(K;S) 0.75 I(G;L) 0.00 I(K;L) 0.00 incons 0.00 | AUC 0.064 | cf 0.176/0.083 mid 0.090/0.175 swap 0.158/0.092 | resp 0.00 (74s)
+K=8 R=1 ask    all naive      success 0.130 ± 0.003 | msg-use -0.000 | I(G;S) 0.74 I(K;S) 0.03 I(G;L) 0.00 I(K;L) 1.38 incons 0.00 | AUC 0.111 | cf 0.129/0.133 mid 0.132/0.128 swap 0.130/0.131 | resp 0.00 (107s)
+K=8 R=1 ask    all tchr_s     success 0.152 ± 0.005 | msg-use 0.020 | I(G;S) 0.74 I(K;S) 0.74 I(G;L) 0.00 I(K;L) 1.15 incons 0.00 | AUC 0.129 | cf 0.154/0.126 mid 0.129/0.151 swap 0.137/0.142 | resp 0.00 (142s)
+K=8 R=1 ask    all tchr_full  success 0.147 ± 0.003 | msg-use 0.016 | I(G;S) 0.75 I(K;S) 0.75 I(G;L) 0.00 I(K;L) 1.20 incons 0.00 | AUC 0.123 | cf 0.145/0.129 mid 0.132/0.146 swap 0.135/0.140 | resp 0.00 (176s)
+K=8 R=1 ask    all mask       success 0.017 ± 0.006 | msg-use -0.000 | I(G;S) 0.76 I(K;S) 0.50 I(G;L) 0.00 I(K;L) 0.01 incons 0.00 | AUC 0.014 | cf 0.017/0.018 mid 0.018/0.019 swap 0.018/0.017 | resp 0.00 (210s)
+### --k 8 --rounds 3 --lwords ask --seeds 32 --out results/dialogue/ask_K8_R3.json
+K=8 R=3 ask    all none       success 0.179 ± 0.011 | msg-use 0.072 | I(G;S) 1.00 I(K;S) 1.00 I(G;L) 0.00 I(K;L) 0.00 incons 0.00 | AUC 0.060 | cf 0.182/0.095 mid 0.180/0.099 swap 0.160/0.103 | resp 1.00 (84s)
+K=8 R=3 ask    all naive      success 0.132 ± 0.003 | msg-use 0.001 | I(G;S) 0.97 I(K;S) 0.04 I(G;L) 0.01 I(K;L) 0.32 incons 0.00 | AUC 0.110 | cf 0.128/0.131 mid 0.134/0.127 swap 0.132/0.130 | resp 1.00 (120s)
+K=8 R=3 ask    all tchr_s     success 0.146 ± 0.003 | msg-use 0.015 | I(G;S) 0.96 I(K;S) 0.96 I(G;L) 0.00 I(K;L) 0.31 incons 0.50 | AUC 0.119 | cf 0.144/0.126 mid 0.147/0.128 swap 0.130/0.137 | resp 1.00 (159s)
+K=8 R=3 ask    all tchr_full  success 0.152 ± 0.004 | msg-use 0.020 | I(G;S) 0.95 I(K;S) 0.94 I(G;L) 0.00 I(K;L) 0.45 incons 0.00 | AUC 0.123 | cf 0.151/0.129 mid 0.156/0.127 swap 0.136/0.138 | resp 1.00 (196s)
+K=8 R=3 ask    all mask       success 0.024 ± 0.007 | msg-use -0.001 | I(G;S) 1.00 I(K;S) 0.57 I(G;L) 0.00 I(K;L) 0.01 incons 0.00 | AUC 0.014 | cf 0.023/0.024 mid 0.024/0.023 swap 0.025/0.023 | resp 1.00 (233s)
+### --k 3 --rounds 3 --lwords list --seeds 32 --out results/dialogue/list_K3_R3.json
+K=3 R=3 list   all none       success 0.484 ± 0.031 | msg-use 0.172 | I(G;S) 1.19 I(K;S) 1.19 I(G;L) 0.00 I(K;L) 0.00 incons 0.00 | AUC 0.207 | cf 0.488/0.238 mid 0.480/0.239 swap 0.418/0.250 | resp 0.00 (77s)
+K=3 R=3 list   all naive      success 0.333 ± 0.004 | msg-use 0.000 | I(G;S) 1.12 I(K;S) 0.16 I(G;L) 0.00 I(K;L) 0.23 incons 0.00 | AUC 0.229 | cf 0.335/0.339 mid 0.337/0.338 swap 0.333/0.338 | resp 0.00 (109s)
+K=3 R=3 list   all tchr_s     success 0.458 ± 0.024 | msg-use 0.124 | I(G;S) 1.26 I(K;S) 1.06 I(G;L) 0.00 I(K;L) 0.11 incons 0.00 | AUC 0.284 | cf 0.454/0.272 mid 0.445/0.292 swap 0.406/0.288 | resp 0.00 (144s)
+K=3 R=3 list   all tchr_full  success 0.537 ± 0.028 | msg-use 0.206 | I(G;S) 1.27 I(K;S) 1.17 I(G;L) 0.00 I(K;L) 0.09 incons 0.00 | AUC 0.325 | cf 0.534/0.233 mid 0.519/0.256 swap 0.456/0.251 | resp 0.00 (178s)
+K=3 R=3 list   all mask       success 0.009 ± 0.003 | msg-use 0.000 | I(G;S) 0.90 I(K;S) 0.71 I(G;L) 0.00 I(K;L) 0.00 incons 0.00 | AUC 0.006 | cf 0.009/0.009 mid 0.008/0.010 swap 0.008/0.009 | resp 0.00 (211s)
+### --k 3 --rounds 3 --lwords ask --oracle 1.0 --seeds 32 --out results/dialogue/oracle_ask_K3_R3.json
+K=3 R=3 ask    all none       success 0.642 ± 0.033 | msg-use 0.348 | I(G;S) 0.00 I(K;S) 0.00 I(G;L) 1.58 I(K;L) 1.58 incons 0.00 | AUC 0.283 | cf 0.643/0.125 mid 0.261/0.424 swap 0.500/0.130 | resp 1.00 (82s)
+K=3 R=3 ask    all naive      success 0.334 ± 0.005 | msg-use -0.001 | I(G;S) 0.00 I(K;S) 0.00 I(G;L) 1.58 I(K;L) 0.08 incons 0.00 | AUC 0.221 | cf 0.335/0.340 mid 0.333/0.337 swap 0.328/0.334 | resp 1.00 (118s)
+K=3 R=3 ask    all tchr_s     success 0.192 ± 0.035 | msg-use 0.070 | I(G;S) 0.00 I(K;S) 0.03 I(G;L) 1.58 I(K;L) 0.95 incons 0.53 | AUC 0.107 | cf 0.194/0.090 mid 0.236/0.216 swap 0.147/0.103 | resp 1.00 (156s)
+K=3 R=3 ask    all tchr_full  success 0.640 ± 0.029 | msg-use 0.316 | I(G;S) 0.00 I(K;S) 0.02 I(G;L) 1.58 I(K;L) 1.40 incons 0.00 | AUC 0.423 | cf 0.639/0.168 mid 0.274/0.474 swap 0.529/0.178 | resp 1.00 (195s)
+K=3 R=3 ask    all mask       success 0.016 ± 0.006 | msg-use 0.000 | I(G;S) 0.00 I(K;S) 0.00 I(G;L) 1.58 I(K;L) 1.25 incons 0.00 | AUC 0.008 | cf 0.015/0.015 mid 0.110/0.116 swap 0.012/0.012 | resp 1.00 (233s)
+### --k 3 --rounds 3 --lwords learned --seeds 32 --out results/dialogue/learned_K3_R3.json
+K=3 R=3 learned all none       success 0.519 ± 0.032 | msg-use 0.207 | I(G;S) 1.15 I(K;S) 1.15 I(G;L) 0.08 I(K;L) 0.08 incons 0.00 | AUC 0.207 | cf 0.521/0.212 mid 0.495/0.210 swap 0.427/0.221 | resp 0.26 (84s)
+K=3 R=3 learned all naive      success 0.334 ± 0.004 | msg-use 0.002 | I(G;S) 1.20 I(K;S) 0.08 I(G;L) 0.00 I(K;L) 0.15 incons 0.18 | AUC 0.230 | cf 0.339/0.336 mid 0.344/0.333 swap 0.330/0.337 | resp 0.02 (122s)
+K=3 R=3 learned all tchr_s     success 0.476 ± 0.023 | msg-use 0.144 | I(G;S) 1.24 I(K;S) 1.14 I(G;L) 0.06 I(K;L) 0.13 incons 0.26 | AUC 0.309 | cf 0.477/0.257 mid 0.468/0.273 swap 0.418/0.279 | resp 0.23 (165s)
+K=3 R=3 learned all tchr_full  success 0.439 ± 0.025 | msg-use 0.108 | I(G;S) 1.26 I(K;S) 1.07 I(G;L) 0.08 I(K;L) 0.16 incons 0.10 | AUC 0.285 | cf 0.439/0.283 mid 0.439/0.284 swap 0.394/0.290 | resp 0.22 (207s)
+K=3 R=3 learned all mask       success 0.007 ± 0.001 | msg-use 0.000 | I(G;S) 0.89 I(K;S) 0.72 I(G;L) 0.00 I(K;L) 0.00 incons 0.24 | AUC 0.004 | cf 0.005/0.005 mid 0.006/0.006 swap 0.006/0.006 | resp 0.07 (245s)
+### --k 8 --rounds 3 --lwords list --seeds 32 --out results/dialogue/list_K8_R3.json
+K=8 R=3 list   all none       success 0.165 ± 0.016 | msg-use 0.064 | I(G;S) 0.99 I(K;S) 0.99 I(G;L) 0.00 I(K;L) 0.00 incons 0.00 | AUC 0.058 | cf 0.161/0.091 mid 0.166/0.087 swap 0.146/0.091 | resp 0.00 (85s)
+K=8 R=3 list   all naive      success 0.132 ± 0.003 | msg-use 0.000 | I(G;S) 0.95 I(K;S) 0.04 I(G;L) 0.00 I(K;L) 0.06 incons 0.00 | AUC 0.110 | cf 0.127/0.131 mid 0.134/0.126 swap 0.130/0.132 | resp 0.00 (121s)
+K=8 R=3 list   all tchr_s     success 0.155 ± 0.005 | msg-use 0.022 | I(G;S) 0.95 I(K;S) 0.94 I(G;L) 0.00 I(K;L) 0.05 incons 0.00 | AUC 0.122 | cf 0.149/0.128 mid 0.156/0.127 swap 0.136/0.138 | resp 0.00 (160s)
+K=8 R=3 list   all tchr_full  success 0.148 ± 0.004 | msg-use 0.018 | I(G;S) 0.95 I(K;S) 0.96 I(G;L) 0.00 I(K;L) 0.05 incons 0.00 | AUC 0.122 | cf 0.148/0.128 mid 0.151/0.125 swap 0.133/0.137 | resp 0.00 (197s)
+K=8 R=3 list   all mask       success 0.012 ± 0.004 | msg-use 0.000 | I(G;S) 0.95 I(K;S) 0.63 I(G;L) 0.00 I(K;L) 0.00 incons 0.00 | AUC 0.010 | cf 0.013/0.013 mid 0.011/0.013 swap 0.012/0.013 | resp 0.00 (234s)
+### --k 8 --rounds 3 --lwords ask --oracle 1.0 --seeds 32 --out results/dialogue/oracle_ask_K8_R3.json
+K=8 R=3 ask    all none       success 0.034 ± 0.007 | msg-use 0.027 | I(G;S) 0.00 I(K;S) 0.00 I(G;L) 0.30 I(K;L) 0.30 incons 0.00 | AUC 0.011 | cf 0.035/0.005 mid 0.009/0.024 swap 0.012/0.006 | resp 1.00 (79s)
+K=8 R=3 ask    all naive      success 0.131 ± 0.003 | msg-use -0.002 | I(G;S) 0.00 I(K;S) 0.00 I(G;L) 0.30 I(K;L) 0.02 incons 0.00 | AUC 0.110 | cf 0.127/0.133 mid 0.135/0.128 swap 0.129/0.132 | resp 1.00 (122s)
+K=8 R=3 ask    all tchr_s     success 0.085 ± 0.013 | msg-use 0.020 | I(G;S) 0.00 I(K;S) 0.01 I(G;L) 0.30 I(K;L) 0.17 incons 0.59 | AUC 0.049 | cf 0.082/0.057 mid 0.061/0.087 swap 0.064/0.060 | resp 1.00 (164s)
+K=8 R=3 ask    all tchr_full  success 0.214 ± 0.018 | msg-use 0.149 | I(G;S) 0.00 I(K;S) 0.01 I(G;L) 0.30 I(K;L) 0.62 incons 0.00 | AUC 0.127 | cf 0.211/0.041 mid 0.110/0.094 swap 0.119/0.065 | resp 1.00 (204s)
+K=8 R=3 ask    all mask       success 0.016 ± 0.006 | msg-use 0.003 | I(G;S) 0.00 I(K;S) 0.00 I(G;L) 0.30 I(K;L) 0.23 incons 0.00 | AUC 0.011 | cf 0.017/0.013 mid 0.011/0.012 swap 0.012/0.013 | resp 1.00 (244s)
+### --k 8 --rounds 3 --lwords learned --seeds 32 --out results/dialogue/learned_K8_R3.json
+K=8 R=3 learned all none       success 0.168 ± 0.013 | msg-use 0.055 | I(G;S) 0.94 I(K;S) 0.94 I(G;L) 0.01 I(K;L) 0.01 incons 0.00 | AUC 0.059 | cf 0.168/0.108 mid 0.168/0.103 swap 0.155/0.111 | resp 0.06 (96s)
+K=8 R=3 learned all naive      success 0.132 ± 0.003 | msg-use 0.000 | I(G;S) 0.98 I(K;S) 0.03 I(G;L) 0.01 I(K;L) 0.00 incons 0.60 | AUC 0.109 | cf 0.130/0.130 mid 0.134/0.130 swap 0.130/0.129 | resp 0.13 (138s)
+K=8 R=3 learned all tchr_s     success 0.148 ± 0.003 | msg-use 0.016 | I(G;S) 0.95 I(K;S) 0.93 I(G;L) 0.01 I(K;L) 0.00 incons 0.57 | AUC 0.121 | cf 0.146/0.127 mid 0.149/0.128 swap 0.131/0.139 | resp 0.11 (183s)
+K=8 R=3 learned all tchr_full  success 0.149 ± 0.004 | msg-use 0.019 | I(G;S) 0.95 I(K;S) 0.94 I(G;L) 0.01 I(K;L) 0.01 incons 0.15 | AUC 0.120 | cf 0.146/0.128 mid 0.152/0.125 swap 0.133/0.142 | resp 0.14 (230s)
+K=8 R=3 learned all mask       success 0.009 ± 0.004 | msg-use 0.000 | I(G;S) 0.95 I(K;S) 0.67 I(G;L) 0.01 I(K;L) 0.00 incons 0.51 | AUC 0.006 | cf 0.009/0.009 mid 0.009/0.009 swap 0.009/0.008 | resp 0.11 (274s)
+DONE
