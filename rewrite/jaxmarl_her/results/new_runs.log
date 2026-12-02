@@ -1,0 +1,36 @@
+### her_slk.py --k 3 --seeds 32 --reward sparse --out results/K3_sparse_all.json
+K=3 none         return  -85.95 ± 6.14 | success 0.253 ± 0.021 | msg-use 0.169 / 9.75 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.34 bits | AUC 0.059 (28s)
+K=3 naive        return  -47.79 ± 0.34 | success 0.330 ± 0.008 | msg-use 0.000 / 0.03 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.17 bits | AUC 0.155 (48s)
+K=3 consistent   return  -48.56 ± 3.75 | success 0.508 ± 0.023 | msg-use 0.307 / 14.59 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.29 bits | AUC 0.222 (73s)
+K=3 regen        return  -97.37 ± 9.09 | success 0.191 ± 0.022 | msg-use 0.116 / 7.06 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.34 bits | AUC 0.052 (94s)
+K=3 naive_regen  return  -47.28 ± 0.41 | success 0.330 ± 0.006 | msg-use 0.001 / 0.22 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.16 bits | AUC 0.159 (114s)
+### her_slk.py --k 3 --seeds 32 --reward dense --out results/K3_dense_all.json
+K=3 none         return  -17.27 ± 0.13 | success 0.149 ± 0.007 | msg-use 0.095 / 26.42 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.34 I(Z;M) 0.92 bits | AUC 0.064 (27s)
+K=3 naive        return  -38.17 ± 0.56 | success 0.021 ± 0.002 | msg-use 0.006 / 6.53 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.16 I(Z;M) 0.06 bits | AUC 0.013 (46s)
+K=3 consistent   return  -19.81 ± 0.19 | success 0.132 ± 0.007 | msg-use 0.083 / 25.91 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.34 I(Z;M) 0.83 bits | AUC 0.049 (67s)
+K=3 regen        return  -19.26 ± 0.24 | success 0.094 ± 0.007 | msg-use 0.057 / 24.48 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.34 I(Z;M) 0.75 bits | AUC 0.046 (87s)
+K=3 naive_regen  return  -39.49 ± 0.51 | success 0.016 ± 0.001 | msg-use 0.002 / 6.05 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.12 I(Z;M) 0.04 bits | AUC 0.012 (106s)
+### her_slk.py --k 5 --seeds 32 --reward sparse --methods none,naive,consistent,regen --out results/K5_sparse.json
+K=5 none         return  -99.35 ± 4.64 | success 0.007 ± 0.001 | msg-use 0.001 / 0.04 | distinct 5.0/5 | I(G;M) 2.00 I(K;M) 2.00 I(Z;M) 0.01 bits | AUC 0.004 (33s)
+K=5 naive        return  -61.15 ± 4.47 | success 0.045 ± 0.012 | msg-use 0.000 / -0.09 | distinct 5.0/5 | I(G;M) 2.00 I(K;M) 1.24 I(Z;M) 0.00 bits | AUC 0.014 (53s)
+K=5 consistent   return  -82.75 ± 8.43 | success 0.126 ± 0.012 | msg-use 0.095 / 8.47 | distinct 5.0/5 | I(G;M) 1.99 I(K;M) 1.99 I(Z;M) 0.40 bits | AUC 0.032 (75s)
+K=5 regen        return -106.70 ± 5.95 | success 0.007 ± 0.001 | msg-use 0.000 / 0.21 | distinct 5.0/5 | I(G;M) 2.00 I(K;M) 2.00 I(Z;M) 0.01 bits | AUC 0.004 (95s)
+### her_slk.py --k 8 --seeds 32 --reward sparse --methods none,naive,consistent,regen --out results/K8_sparse.json
+K=8 none         return -105.42 ± 7.23 | success 0.006 ± 0.001 | msg-use 0.000 / 0.21 | distinct 6.8/8 | I(G;M) 2.37 I(K;M) 2.37 I(Z;M) 0.02 bits | AUC 0.003 (34s)
+K=8 naive        return  -51.12 ± 2.15 | success 0.010 ± 0.001 | msg-use -0.001 / 0.13 | distinct 7.0/8 | I(G;M) 2.41 I(K;M) 1.60 I(Z;M) 0.01 bits | AUC 0.007 (52s)
+K=8 consistent   return -106.35 ± 11.94 | success 0.007 ± 0.001 | msg-use 0.000 / -0.15 | distinct 7.1/8 | I(G;M) 2.41 I(K;M) 2.41 I(Z;M) 0.02 bits | AUC 0.005 (72s)
+K=8 regen        return  -94.44 ± 6.17 | success 0.007 ± 0.001 | msg-use 0.000 / -0.06 | distinct 6.7/8 | I(G;M) 2.34 I(K;M) 2.33 I(Z;M) 0.02 bits | AUC 0.003 (91s)
+### her_slk.py --k 12 --seeds 32 --reward sparse --methods none,naive,consistent,regen --out results/K12_sparse.json
+K=12 none         return -118.51 ± 11.52 | success 0.005 ± 0.001 | msg-use 0.000 / 0.25 | distinct 8.5/12 | I(G;M) 2.68 I(K;M) 2.68 I(Z;M) 0.04 bits | AUC 0.002 (39s)
+K=12 naive        return  -49.59 ± 1.26 | success 0.010 ± 0.001 | msg-use 0.002 / -0.08 | distinct 8.9/12 | I(G;M) 2.73 I(K;M) 1.58 I(Z;M) 0.02 bits | AUC 0.006 (59s)
+K=12 consistent   return  -85.54 ± 8.53 | success 0.006 ± 0.001 | msg-use 0.000 / -0.09 | distinct 8.8/12 | I(G;M) 2.72 I(K;M) 2.72 I(Z;M) 0.04 bits | AUC 0.005 (81s)
+K=12 regen        return -112.50 ± 10.08 | success 0.005 ± 0.001 | msg-use 0.001 / 0.09 | distinct 8.4/12 | I(G;M) 2.64 I(K;M) 2.63 I(Z;M) 0.03 bits | AUC 0.002 (102s)
+### her_slk.py --k 5 --seeds 32 --reward dense --methods none,naive,consistent --out results/K5_dense.json
+K=5 none         return  -19.31 ± 0.19 | success 0.054 ± 0.003 | msg-use 0.038 / 26.86 | distinct 5.0/5 | I(G;M) 2.00 I(K;M) 2.00 I(Z;M) 0.80 bits | AUC 0.032 (28s)
+K=5 naive        return  -47.44 ± 0.46 | success 0.009 ± 0.001 | msg-use 0.000 / 3.21 | distinct 5.0/5 | I(G;M) 2.00 I(K;M) 0.11 I(Z;M) 0.00 bits | AUC 0.008 (48s)
+K=5 consistent   return  -22.23 ± 0.45 | success 0.080 ± 0.005 | msg-use 0.059 / 26.65 | distinct 5.0/5 | I(G;M) 1.99 I(K;M) 1.99 I(Z;M) 0.78 bits | AUC 0.031 (69s)
+### her_slk.py --k 8 --seeds 32 --reward dense --methods none,naive,consistent --out results/K8_dense.json
+K=8 none         return  -28.19 ± 0.36 | success 0.023 ± 0.001 | msg-use 0.012 / 16.10 | distinct 5.7/8 | I(G;M) 2.13 I(K;M) 2.13 I(Z;M) 0.19 bits | AUC 0.015 (27s)
+K=8 naive        return  -52.73 ± 0.51 | success 0.008 ± 0.001 | msg-use 0.000 / 0.56 | distinct 6.7/8 | I(G;M) 2.34 I(K;M) 0.12 I(Z;M) 0.00 bits | AUC 0.008 (45s)
+K=8 consistent   return  -38.07 ± 0.58 | success 0.015 ± 0.001 | msg-use 0.006 / 12.44 | distinct 6.6/8 | I(G;M) 2.32 I(K;M) 2.33 I(Z;M) 0.07 bits | AUC 0.009 (66s)
+DONE
