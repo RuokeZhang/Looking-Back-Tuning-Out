@@ -96,3 +96,11 @@ K=3 consistent   return  -53.57 ± 9.13 | success 0.605 ± 0.034 | msg-use 0.403
 K=3 naive        return  -47.09 ± 0.41 | success 0.343 ± 0.003 | msg-use 0.005 / 0.22 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 0.17 I(Z;M) 0.00 bits | AUC 0.170 (24s)
 K=3 consistent   return  -55.10 ± 10.77 | success 0.641 ± 0.041 | msg-use 0.429 / 20.85 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.58 I(Z;M) 0.94 bits | AUC 0.283 (41s)
 ### her_slk.py --k 3 --seeds 32 --reward sparse --timesteps 2e7 --methods none --switch_at 0.5 --after none --out results/trap/switch_none_to_none.json
+K=3 none         return -145.32 ± 14.97 | success 0.221 ± 0.024 | msg-use 0.148 / 5.54 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.34 I(Z;M) 0.18 bits | AUC 0.106 (40s)
+### her_slk.py --k 3 --seeds 32 --reward sparse --timesteps 2e7 --methods none --switch_at 0.5 --after naive --out results/trap/switch_none_to_naive.json
+K=3 none         return -107.14 ± 13.03 | success 0.236 ± 0.022 | msg-use 0.097 / 3.89 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.85 I(Z;M) 0.11 bits | AUC 0.106 (42s)
+### her_slk.py --k 3 --seeds 32 --reward sparse --timesteps 2e7 --methods none --switch_at 0.5 --after consistent --out results/trap/switch_none_to_consistent.json
+K=3 none         return -111.16 ± 13.42 | success 0.235 ± 0.024 | msg-use 0.128 / 5.33 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.30 I(Z;M) 0.14 bits | AUC 0.099 (43s)
+### her_slk.py --k 3 --seeds 32 --reward sparse --timesteps 2e7 --methods naive --switch_at 0.5 --after consistent --out results/trap/switch_naive_to_consistent.json
+K=3 naive        return  -65.79 ± 5.38 | success 0.351 ± 0.012 | msg-use 0.127 / 4.01 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.08 I(Z;M) 0.06 bits | AUC 0.234 (43s)
+DONE

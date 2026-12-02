@@ -20,3 +20,11 @@ Then: python make_trap_figures.py ../paper/figures
 Paper: Props 2/3 revised (channel consistency, stated assumptions), title changed, length ~9 pp.
 Not yet done: rewrite Sec. 3 around the trap results above, add the new figures/tables, move material to the
 appendix to stay at 9 pages, final AI-writing pass (triads, negative parallelisms, colons), commit + bundle.
+
+## Results that landed after the cutoff (32 seeds, 2e7 steps, switch at 1e7)
+- none -> none: success .221, msg use .148, I(K;M) 1.34
+- none -> standard HER: success .236, msg use .097, I(K;M) .85  (an existing protocol erodes, slowly and partly)
+- none -> TCHR: success .235, msg use .128, I(K;M) 1.30        (protocol preserved)
+- standard HER -> TCHR: success .351, msg use .127, I(K;M) 1.08 (communication recovers from ~0)
+- Phase cell q=1, rho=.8: standard .343 (msg use .005), TCHR .641 (msg use .429)
+Still pending: K3_sparse_mech.json (I(Z;M) curves, per-seed dictionaries), K8_sparse_long.json.
