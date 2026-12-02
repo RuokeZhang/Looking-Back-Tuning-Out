@@ -85,7 +85,7 @@ LEARN_START, TARGET_EVERY = 10000, 200
 DL = 2 + 3 * K                                   # listener observation length
 OBS, ACT = max(K, DL) + 2 + (1 if a.emb else 0), max(K, 5)   # emb: one extra column flags a goal input
 CODE = {"none": 0, "naive": 1, "consistent": 2, "regen": 3, "naive_regen": 4, "mask": 5, "masknull": 6, "maskdiff": 7, "reweight": 8,
-        "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "belief": 12, "emb": 13, "borrow": 14, "gated": 15, "borrow_gate": 16, "borrow_decay": 17, "belief_1pass": 18, "tchr_dec": 19}
+        "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "belief": 12, "emb": 13, "borrow": 14, "gated": 15, "borrow_gate": 16, "borrow_decay": 17, "belief_1pass": 18, "tchr_dec": 19, "canon": 20, "canon_rel": 21}
 NEVAL = 20
 
 
@@ -305,7 +305,7 @@ def make_train(code0, code1=None):
                 fp = pos[ar, fut]
                 ach = jnp.argmin(jnp.sum((fp[:, 2:] - fp[:, 1:2]) ** 2, -1), -1)
                 avail = jnp.ones(B, bool)
-            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5) | (code == 6) | (code == 7) | (code == 8) | (code == 9) | (code == 12) | (code == 13) | (code == 14) | (code == 18) | (code == 19))
+            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5) | (code == 6) | (code == 7) | (code == 8) | (code == 9) | (code == 12) | (code == 13) | (code == 14) | (code == 18) | (code == 19) | (code == 20) | (code == 21))
             # gated: standard relabeling with ratio rho * I(Z;M) / I(G;M) from decayed counts (how much the listener listens)
             gate = jnp.clip(mutual_info(dZM) / jnp.maximum(mutual_info(chan), 1e-3), 0.0, 1.0)
             rel_g = (jax.random.uniform(jax.random.fold_in(r4, 4), (B,)) < a.ratio * gate) & avail & (code == 15)
@@ -329,6 +329,10 @@ def make_train(code0, code1=None):
             m_bor = jnp.where(cand.max(-1) > 0, ep["msg"][jnp.argmax(cand, -1)], m_emp)
             msg = jnp.where(rel & ((code == 14) | (code == 16) | (code == 17)), m_bor, msg)
             msg = jnp.where((code == 3) | (code == 4), m_orig, msg)
+            # canon: every sample's message is the speaker's most likely message for its reward goal (clean channel);
+            # canon_rel: only relabeled samples. For the fixed channel (correct w.p. q, else uniform) the mode is the goal.
+            m_mode = goal if a.fixed_speaker >= 0 else speak(params, goal, r5, 0.0)
+            msg = jnp.where((code == 20) | (rel & (code == 21)), m_mode, msg)
             moh = jax.nn.one_hot(msg, K)
             moh = jnp.where((rel & (code == 5))[:, None], 0.0, moh)   # mask: relabeled samples carry no message
             moh = jnp.where((rel & (code == 6))[:, None], -1.0, moh)  # mask with a null token distinct from "no message yet"
