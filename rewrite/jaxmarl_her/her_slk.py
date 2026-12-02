@@ -51,6 +51,8 @@ p.add_argument("--listener", default="mlp", choices=["mlp", "attn"],
                help="attn: listener attends over landmarks with a message-derived query (speaker keeps the MLP)")
 p.add_argument("--gamma", type=float, default=0.9, help="discount")
 p.add_argument("--batch", type=int, default=32, help="listener minibatch size")
+p.add_argument("--emb", type=int, default=0, help="1: listener reads messages and goals through separate embeddings (rule emb)")
+p.add_argument("--align", type=float, default=1.0, help="weight of the message-to-goal alignment loss (rule emb)")
 p.add_argument("--ne", type=int, default=20, help="episodes collected per update (fewer = more updates per env step)")
 a = p.parse_args()
 K = a.k
@@ -80,9 +82,9 @@ NU = int(a.timesteps // (NE * T))
 BUF_EP = int(1e5 // T)
 LEARN_START, TARGET_EVERY = 10000, 200
 DL = 2 + 3 * K                                   # listener observation length
-OBS, ACT = max(K, DL) + 2, max(K, 5)
+OBS, ACT = max(K, DL) + 2 + (1 if a.emb else 0), max(K, 5)   # emb: one extra column flags a goal input
 CODE = {"none": 0, "naive": 1, "consistent": 2, "regen": 3, "naive_regen": 4, "mask": 5, "masknull": 6, "maskdiff": 7, "reweight": 8,
-        "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "belief": 12}
+        "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "belief": 12, "emb": 13}
 NEVAL = 20
 
 
@@ -124,7 +126,32 @@ class AttnNet(nn.Module):
         return jnp.where(x[..., -1:] > 0.5, lis, spk)
 
 
-net = AttnNet(a.hidden) if a.listener == "attn" else QNetwork(ACT, a.hidden, a.layers)
+class EmbNet(nn.Module):
+    """Listener reads its comm slot through a message embedding, or (goal flag set) through a goal embedding.
+    Relabeled samples train navigation through the goal path; the message path is trained on original pairs only."""
+
+    def setup(self):
+        self.em = nn.Dense(K, name="emb_msg")
+        self.eg = nn.Dense(K, name="emb_goal")
+        self.core = AttnNet(a.hidden) if a.listener == "attn" else QNetwork(ACT, a.hidden, a.layers)
+
+    def __call__(self, x):
+        comm = x[..., 2 + 2 * K:2 + 3 * K]
+        e = jnp.where(x[..., DL:DL + 1] > 0.5, self.eg(comm), self.em(comm))
+        e = jnp.where(x[..., -1:] > 0.5, e, comm)          # the speaker's input is untouched
+        return self.core(x.at[..., 2 + 2 * K:2 + 3 * K].set(e))
+
+    def embed_msg(self, m):
+        return self.em(m)
+
+    def embed_goal(self, g):
+        return self.eg(g)
+
+
+if a.emb:
+    net = EmbNet()
+else:
+    net = AttnNet(a.hidden) if a.listener == "attn" else QNetwork(ACT, a.hidden, a.layers)
 PADL = OBS - 2 - DL
 
 
@@ -140,6 +167,11 @@ def listener_obs(pos, vel, comm):
     return jnp.concatenate([vel, (pos[2:] - pos[1]).ravel(), comm, jnp.zeros(PADL), jnp.array([0.0, 1.0])])
 
 
+def listener_obs_goal(pos, vel, goal_oh):
+    """Listener observation with the goal in the comm slot and the goal flag set (rule emb)."""
+    return listener_obs(pos, vel, goal_oh).at[DL].set(1.0)
+
+
 def reward(pos, goal):
     d2 = jnp.sum((pos[1] - pos[2 + goal]) ** 2)
     return -d2 if a.reward == "dense" else (d2 < a.radius ** 2).astype(jnp.float32)
@@ -153,6 +185,8 @@ def mutual_info(counts):
 
 def make_train(code0, code1=None):
     BELIEF = code0 == CODE["belief"] and code1 is None
+    EMB = code0 == CODE["emb"] and code1 is None
+    assert not EMB or a.emb, "rule emb needs --emb 1"
 
     def train(rng):
         rng, r0 = jax.random.split(rng)
@@ -257,7 +291,7 @@ def make_train(code0, code1=None):
                 fp = pos[ar, fut]
                 ach = jnp.argmin(jnp.sum((fp[:, 2:] - fp[:, 1:2]) ** 2, -1), -1)
                 avail = jnp.ones(B, bool)
-            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5) | (code == 6) | (code == 7) | (code == 8) | (code == 9) | (code == 12))
+            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5) | (code == 6) | (code == 7) | (code == 8) | (code == 9) | (code == 12) | (code == 13))
             goal = jnp.where(rel, ach, g0)
             rel_any = (jax.random.uniform(jax.random.fold_in(r4, 1), (B,)) < a.ratio) & (code == 10)
             goal = jnp.where(rel_any, jax.random.randint(jax.random.fold_in(r4, 2), (B,), 0, K), goal)
@@ -288,6 +322,17 @@ def make_train(code0, code1=None):
             r = jax.vmap(reward)(pos[ar, t + 1], goal)
             done = (t + 1 == T).astype(jnp.float32)
             y = r + (1 - done) * GAMMA * net.apply(tparams, o1)[:, :5].max(-1)
+            if EMB:   # goal path: every sample, reward goal shown with the goal flag; message path: unrelabeled samples
+                goh = jax.nn.one_hot(goal, K)
+                og0 = jax.vmap(listener_obs_goal)(pos[ar, t], vel[ar, t], goh)
+                og1 = jax.vmap(listener_obs_goal)(pos[ar, t + 1], vel[ar, t + 1], goh)
+                yg = r + (1 - done) * GAMMA * net.apply(tparams, og1)[:, :5].max(-1)
+                mo = jax.nn.one_hot(m0, K)
+                om0 = jax.vmap(listener_obs)(pos[ar, t], vel[ar, t], jnp.where(t[:, None] > 0, mo, 0.0))
+                om1 = jax.vmap(listener_obs)(pos[ar, t + 1], vel[ar, t + 1], mo)
+                rm = jax.vmap(reward)(pos[ar, t + 1], g0)
+                ym = rm + (1 - done) * GAMMA * net.apply(tparams, om1)[:, :5].max(-1)
+                keep = (~rel).astype(jnp.float32)
             # grounded speaker hindsight on the goal-blind listener: any landmark kk, logged message m0
             kk = jax.random.randint(r7, (B,), 0, K)
             dk = jnp.sum((pos[:, 1:, 1] - pos[ar, 1:, 2 + kk]) ** 2, -1)
@@ -301,6 +346,14 @@ def make_train(code0, code1=None):
                 ps = -(H(pi.mean(0)) - H(pi).mean())
                 td = jnp.where(code == 8, jnp.sum(wis * (ql - y) ** 2) / jnp.maximum(wis.sum(), 1e-6), jnp.mean((ql - y) ** 2))
                 loss = td + jnp.mean((qs - ys) ** 2) + a.ps * ps
+                if EMB:
+                    qg = jnp.take_along_axis(net.apply(pp, og0)[:, :5], mv[:, None], -1)[:, 0]
+                    qm = jnp.take_along_axis(net.apply(pp, om0)[:, :5], mv[:, None], -1)[:, 0]
+                    lg = net.apply(pp, jax.nn.one_hot(m0, K), method=EmbNet.embed_msg) @ \
+                        net.apply(pp, jnp.eye(K), method=EmbNet.embed_goal).T              # B x K: message -> goal logits
+                    align = -jnp.mean(jnp.take_along_axis(jax.nn.log_softmax(lg, -1), g0[:, None], -1))
+                    loss = (jnp.mean((qg - yg) ** 2) + jnp.sum(keep * (qm - ym) ** 2) / jnp.maximum(keep.sum(), 1.0)
+                            + jnp.mean((qs - ys) ** 2) + a.ps * ps + a.align * align)
                 if a.pl > 0:   # positive listening: actions should depend on which word is heard
                     oall = jax.vmap(lambda m: jax.vmap(listener_obs)(pos[ar, t], vel[ar, t],
                                                                     jnp.broadcast_to(m, (B, K))))(jnp.eye(K))

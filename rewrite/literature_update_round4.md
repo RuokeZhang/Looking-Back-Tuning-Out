@@ -426,3 +426,36 @@ co-learner's message, or that reports listeners learning to ignore messages beca
    remains.
 6. **Related work: add** HiLL, SOAR and SAGE (LLM hint paragraph), Fu et al. 2025 and Ferbach et al. 2024 (one sentence
    after Lemma 1 or in related work), Hindsight Policy Gradients, and optionally SHER and ECHO.
+
+## Addendum (Dec 2026): factored "belief" listeners — prior work, checked by web search
+
+The belief (QMDP) listener beat TCHR in every round-4 run. Is factoring "decode the goal, then navigate" known?
+
+- **QMDP** — Littman, Cassandra & Kaelbling, *Learning Policies for Partially Observable Environments: Scaling Up*,
+  ICML 1995 ✔ (title/venue verified; the QMDP name itself is from the POMDP literature, check the text before citing
+  the exact page). Acting rule of the count-based belief listener.
+- **Self Other-Modeling** — Raileanu, Denton, Szlam & Fergus, ICML 2018, arXiv:1802.09640 ✔. Infers another agent's hidden
+  goal with one's own goal-conditioned policy and acts on the estimate. Goal inference from behaviour, not messages; no
+  relabeling.
+- **Bayesian Action Decoder** — Foerster et al., ICML 2019, arXiv:1811.01458 ✔. Public beliefs over private information in
+  Hanabi from teammates' actions. Belief-based acting under communication, no hindsight.
+- **AGILE** — Bahdanau et al., *Learning to Understand Goal Specifications by Modelling Reward*, ICLR 2019,
+  arXiv:1806.01946 ✔. Separates "what" (instruction-conditioned reward model) from "how" (policy).
+- **GRIF** — Myers et al., *Goal Representations for Instruction Following*, 2023, arXiv:2307.00117 ✔. **Closest
+  precedent for the merged design**: one policy conditioned on either an instruction or a goal, with a contrastive loss
+  aligning instruction embeddings to goal (state-change) embeddings, and hindsight-relabeled goals training the goal path
+  from unlabeled data. Single agent, fixed human-language labels, no co-learning speaker, and not framed as avoiding a
+  relabeling failure.
+- **MCIL** — Lynch & Sermanet, *Language Conditioned Imitation Learning over Unstructured Data*, 2020,
+  arXiv:2005.07648 ✔. Shared latent goal space for hindsight goal images and instructions. Earlier precedent of the same
+  idea in imitation learning.
+- **ETHER** (already cited) and **Ahilan & Dayan** (already cited) remain the only hindsight + emergent-communication
+  works found. Cope & McBurney 2025, *Decoding Communications with Partial Information* ✔ (snippet): listener-side
+  decoding of a speaker's grid-location message, no hindsight.
+
+**Assessment.** No paper found that (i) identifies the communication trap or (ii) uses goal-space routing to protect a
+message-conditioned learner from hindsight relabeling with a co-learning speaker. The *architecture* of a merged
+listener (shared message/goal embedding with alignment, goal path trained with HER) is close to GRIF/MCIL and must be
+cited as such; our contribution would be the reason it works here (relabeled samples never pass through the message
+path, so Lemma 1's dilution cannot reach the message embedding) and its use with a learned, non-stationary speaker.
+QMDP, SOM, BAD, AGILE, GRIF and MCIL should all be cited if the belief/embedding listener enters the paper.
