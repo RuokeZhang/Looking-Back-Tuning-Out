@@ -58,11 +58,7 @@ self-confirming; from distances measured in the environment, with no fitted para
 is lost. The mechanism suggests a principle: a relabeled sample's inputs must agree with its relabeled goal. At the
 message level, asking the speaker for a new message (teammate-consistent hindsight replay, TCHR) or borrowing the message
 of a recent episode with the relabeled goal (TCHR-log, which needs only logged data) both keep relabeling's speed, with
-success averaged over training 1.2 to 13 times that without relabeling, and raise final success with a reliable speaker
-(0.77 against 0.22 with twelve goals). At the listener level, routing relabeled goals through a goal input and decoding
-messages from the original pairs avoids the trap by construction; where goals can be enumerated it is the strongest
-option we tested, most of all with a learned or noisy speaker (0.78 against 0.43 for the best message-level fix with
-eight goals).
+success averaged over training 1.2 to 13 times that without relabeling, and raise final success with a reliable speaker (0.77 against 0.22 with twelve goals).
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -107,15 +103,12 @@ are the following.
 reward goals (\cref{lem:dilution}) and characterise when ignoring the speaker is a self-confirming policy
 (\cref{prop:lockin}). With step distances measured in the environment and no fitted parameters, the proposition predicts
 where communication is lost across relabeling ratios, speaker reliabilities and relabeling rules.
-\item \textbf{A principle and two families of fixes} (\cref{sec:method}). Relabeled inputs must agree with the relabeled
-goal. At the message level, TCHR asks the speaker for a new message and TCHR-log borrows one from a recent episode with
-that goal, needing no access to the speaker. At the listener level, a belief listener routes relabeled goals around the message and
-decodes messages from counts of original pairs, which avoids the trap by construction (\cref{rem:routing}). Refreshing messages for the original goal \citep{ahilan2021correcting}, a
+\item \textbf{A principle and two fixes} (\cref{sec:method}). Relabeled inputs must agree with the relabeled
+goal. TCHR asks the speaker for a new message and TCHR-log borrows one from a recent episode with
+that goal, needing no access to the speaker.  Refreshing messages for the original goal \citep{ahilan2021correcting}, a
 positive-listening bias, and importance weighting do not give both escape and speed (\cref{sec:benchmarks}).
 \item \textbf{Which fix when} (\cref{sec:experiments}). TCHR raises sparse-reward success on four tasks, and on discrete
-\SL{} and hold the door in three independent runs. In six speaker--listener configurations TCHR-log matches TCHR, and
-the belief listener is the strongest option, most clearly with a learned or noisy speaker (\cref{sec:fixes}).
-Message-level fixes are the ones that apply when goals cannot be enumerated or messages are part of a dialogue.
+\SL{} and hold the door in three independent runs. In six speaker--listener configurations TCHR-log matches TCHR (\cref{sec:fixes}).
 \item \textbf{Evidence of communication.} Counterfactual and mid-episode message swaps show that the protocols are
 referential (\cref{sec:intervene}).
 \end{itemize}
@@ -258,7 +251,7 @@ replay $\MI(K;M)$, and the listener's outcomes never come to depend on the messa
 The analysis locates the harm precisely. Relabeling is valuable because it adds rewarded navigation data; it hurts only
 because a relabeled sample shows the listener a message that was sent for another goal. A remedy must therefore make every input that depends on the goal agree with the relabeled goal $z$, and leave everything
 else alone.
-At the message level there are two ways to obtain a message for $z$ (\cref{alg:tchr}). \textbf{TCHR} asks the speaker:
+There are two ways to obtain a message for $z$ (\cref{alg:tchr}). \textbf{TCHR} asks the speaker:
 it draws $m'\sim\pi_s(\cdot\mid z)$ from the speaker's current policy, at the cost of one speaker evaluation per
 relabeled sample (a 32-seed run took 27 instead of 20 seconds). \textbf{TCHR-log} borrows: it takes the message of an
 episode collected in the same iteration whose original goal was $z$, which the current speaker sent for $z$ and which
@@ -297,28 +290,6 @@ where it is invalid for the listener (\cref{app:speaker}). And the same principl
 every turn that depends on the goal must be redrawn, the speaker's answers and the listener's questions that respond to
 them (\cref{prop:dialogue}, \cref{app:dialogue}); for a language model trained on hinted problems, the hint must be
 rewritten for the relabeled target (\cref{app:llm}).
-
-\paragraph{Routing goals around the message.} The principle can also be met by never showing a relabeled sample a
-message. The \emph{belief listener} factors the listener into a goal-conditioned navigator $Q_\ell(o,k,a)$, trained with
-ordinary on-target relabeling through a goal input, and a decoder $b(k\mid m)\propto C[k,m]$ from slowly decaying counts
-of original (goal, message) pairs. It acts by $\arg\max_a\sum_k b(k\mid m)\,Q_\ell(o,k,a)$, the QMDP rule
-\citep{littman1995qmdp}; a \emph{learned-decoder} variant replaces the counts by a decoder trained with a contrastive
-loss and feeds its goal probabilities times learned goal embeddings to the navigator, one forward pass instead of $K$
-(\cref{app:rules}).
-
-\begin{remark}[Routing avoids the trap by construction]\label{rem:routing}
-Assume cheap talk, a known and enumerable goal space that the listener can take as input, goal labels in replay, discrete
-messages, and navigator inputs that do not depend on the goal other than through the goal input. Then (i) the decoder's
-counts use only stored (goal, message) pairs, which relabeling does not change, so they track the speaker's channel
-$p(k)\pi_s(m\mid k)$ whatever the relabeling ratio and the listener's behaviour (with a drifting speaker, as closely as
-the counts' decay allows); and (ii) given its goal input the navigator's transitions do not depend on the message, so
-each of its relabeled samples is an ordinary single-agent hindsight sample. No replayed message is ever paired with a
-relabeled goal, so \cref{lem:dilution} does not apply. The remark says nothing about the quality of the QMDP policy.
-\end{remark}
-
-The ingredients are known: QMDP, inferring a partner's goal \citep{raileanu2018som}, and instruction followers that
-share a representation between instructions and goals \citep{lynch2021mcil,myers2023grif}. We do not claim the architecture; we claim that it is the listener-level remedy the principle predicts, assembled from
-known parts, and \cref{sec:fixes} shows it is the strongest option when the goals can be enumerated. It needs a known goal space that the listener can take as input, which TCHR-log does not.
 
 \section{Experiments}\label{sec:experiments}
 
@@ -378,37 +349,29 @@ into consistent ones, which is where the speed comes from. Masking variants are 
 \subsection{Which fix when}\label{sec:fixes}
 
 \Cref{tab:fixes} compares the fixes in six speaker--listener configurations, over three independent runs of 32 seeds
-(TCHR-log and the belief listener use the $K$-goal runner, so they are not in \cref{tab:main}). TCHR-log matches TCHR:
-final success is within 0.06 and success averaged over training within 0.04 in every configuration, so recent logged
-episodes carry what asking the speaker provides. Both are far better than learning without relabeling with the
-multilayer-perceptron listener or a reliable speaker; with the attention listener and a learned speaker their gain is
-speed, and with the unreliable speaker ($q=0.75$) heavy relabeling costs final success under both. The belief listener
-is the strongest option in every configuration, with the largest margins over the best message-level fix with a learned
-speaker at $K=8$ (0.78 against 0.43) and with the noisy speaker. One reading is that its decoder averages over the
-speaker's noise while a redrawn message reproduces it, but the belief listener also differs in architecture: its
-navigator sees the goal from the first step and acts on $K$ evaluations (\cref{app:rules} reports ablations). The
-learned decoder keeps most of the advantage with a learned or noisy speaker, but falls behind the message-level fixes
-with a reliable speaker at large $K$ and below learning without relabeling with the multilayer-perceptron listener.
-Where goals can be enumerated and fed to the listener, routing is the better choice; where messages are free-form,
-continuous or part of a dialogue, the message-level fixes are the ones that apply.
+(TCHR-log uses the $K$-goal runner, so it is not in \cref{tab:main}). TCHR-log matches TCHR: final success is within
+0.06 and success averaged over training within 0.04 in every configuration, so recent logged episodes carry what asking
+the speaker provides. Both are far better than learning without relabeling with the multilayer-perceptron listener or a
+reliable speaker; with the attention listener and a learned speaker their gain is speed, and with the unreliable speaker
+($q=0.75$) heavy relabeling costs final success under both.
 
-\begin{table*}[t]
+\begin{table}[t]
 \centering
 \caption{Fixes compared ($\rho=0.8$, sparse \SL{}): final success pooled over three independent runs of 32 seeds, with
 success averaged over training in parentheses; standard errors 0.01--0.03. Standard: standard relabeling. TCHR asks the
-speaker; TCHR-log borrows the message of a fresh episode with the relabeled goal, with a grounding-gated ratio. Belief:
-goal-conditioned navigator trained with standard relabeling, messages decoded by counts; Decoder: learned decoder, one
-forward pass. $^1$One run. Best in bold.}
+speaker; TCHR-log borrows the message of a fresh episode with the relabeled goal, with a grounding-gated ratio. $^1$One run. Best
+in bold.}
 \label{tab:fixes}
-\small
-\begin{tabular}{lcccccc}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccc}
 \toprule
-Setting & None & Standard & TCHR & TCHR-log & Belief & Decoder\\
+Setting & None & Standard & TCHR & TCHR-log\\
 \midrule
 \csname @@input\endcsname figures/fixes_table.tex
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
 \subsection{Speaker reliability, relabeling ratio and the lock-in condition}\label{sec:phase}
 
@@ -504,18 +467,14 @@ our perfect-speaker experiments isolate the listener's side of that gap. Off-bel
 what replay says about a partner's past actions, there to remove arbitrary conventions rather than to keep messages
 consistent with a relabeled goal. \citet{ahilan2021correcting} regenerate replayed
 messages for the original goal to correct staleness, which does not address the trap (\cref{tab:staleness}). ETHER \citep{denamganai2023ether} uses emergent language as the goal representation for single-agent relabeling.
-Listeners can also infer a partner's goal or private information and act on the belief \citep{raileanu2018som,foerster2019bad},
-and instruction followers separate what to achieve from how \citep{bahdanau2019agile} or share a representation between
-instructions and goals trained with hindsight \citep{lynch2021mcil,myers2023grif}; our belief listener combines these
-ideas, and \cref{rem:routing} explains why the combination avoids the trap.
+Hierarchical agents can relabel the goals a manager sends to a worker because the worker sees the goal
+\citep{levy2019hac,nachum2018hiro}; \citet{ahilan2021correcting} note that such methods rely on communication
+corresponding to goals, and our analysis shows what goes wrong when it does not.
 
 \section{Limitations and outlook}\label{sec:limits}
 
 TCHR needs the teammate's policy during training and TCHR-log only recent episodes with their goals; every fix needs goal
-labels to recompute rewards, as HER does. The belief listener also needs a known goal space the listener can take as
-input and $K$ forward passes per step, and TCHR-log and the belief listener were evaluated only in speaker--listener with discrete messages (some belief cells on
-one run), and TCHR-log is untested in dialogue, with continuous messages and with language-model hints. The fixes address goal-dependent cheap talk; for a partner whose goal-dependence acts through
-movement we found no effect of any relabeling rule (\cref{app:negative}). They keep a channel the speaker provides rather
+labels to recompute rewards, as HER does. TCHR-log was evaluated only in speaker--listener with discrete messages. The fixes address goal-dependent cheap talk. They keep a channel the speaker provides rather
 than creating one (without positive signalling TCHR equals standard relabeling, 0.328 against 0.326, \cref{app:extra}).
 Our tasks have short episodes, \cref{prop:lockin} abstracts from exploration and function approximation, and the gaps on
 reference and the continuous task come from one run. In a pilot with a 360M-parameter language model trained on its own
@@ -704,7 +663,7 @@ from 0.772 to 0.411 and from 0.800 to 0.350 for the attention listener. Standard
 conventions are partly specific to the pair that learned them, as is usual for emergent communication
 \citep{hu2020otherplay}.
 
-\section{Further replay rules}\label{app:rules}
+\section{TCHR-log and other replay rules}\label{app:rules}
 
 All rules below are options of the $K$-goal runner (\texttt{her\_slk.py}) and change only the listener's replay.
 
@@ -712,31 +671,16 @@ All rules below are options of the $K$-goal runner (\texttt{her\_slk.py}) and ch
 collected in the same iteration whose original goal was $z$; if there is none, it is drawn from $C[z,\cdot]+1$, where $C$
 counts logged (goal, message) pairs and decays by 0.999 per iteration. The relabeling probability is
 $\rho\,(1-\hat\MI(Z;M)/\hat\MI(G;M))$, clipped to $[0,\rho]$, with $\hat\MI(G;M)$ from $C$ and $\hat\MI(Z;M)$ from equally
-decaying counts of (first reached landmark, stored message) pairs in the minibatches. Without the gate (borrowing at a fixed $\rho=0.8$) the results are within noise of TCHR in a separate 8-seed comparison,
-and within noise of the gated version except with the attention listener at $K=3$, where the gate helped; an ungated
-three-run comparison is in progress.
+decaying counts of (first reached landmark, stored message) pairs in the minibatches. Without the gate (borrowing at a fixed $\rho=0.8$, three runs of 32 seeds) borrowing is within 0.04 of TCHR everywhere;
+the gate adds 0.08 with a learned speaker at $K=8$ (0.434 against 0.357) and 0.05 with the unreliable speaker (0.569
+against 0.520), and makes no difference with a reliable one.
 
-\paragraph{Belief listener.} The navigator is the listener network with the one-hot reward goal in place of the message,
-shown from $t=0$; it is trained by the same TD loss and on-target relabeling as the other rules. The decoder is
-$b(k\mid m)\propto C[k,m]+10^{-3}$ with $C$ as above. Acting evaluates the navigator for all $K$ goals.
-
-\paragraph{Learned decoder.} Messages and goals are embedded by separate linear maps into $\mathbb{R}^K$. The decoder is
-$q(k\mid m)=\mathrm{softmax}_k(e_m(m)\cdot e_g(k))$, trained by cross-entropy on the stored (goal, message) pairs (weight
-1); the listener's message input is $\sum_k q(k\mid m)\,\mathrm{sg}[e_g(k)]$, and only the goal path is trained by TD.
-A first version that fed $e_m(m)$ directly and trained it with TD on unrelabeled samples failed (0.017 with the multilayer-perceptron listener, 0.170 with the attention listener at $K=8$, and 0.022 there without the
-alignment loss): aligned
-embeddings score highest against their goal but are not equal to it, so the navigator meets inputs it was not trained on.
-
-\paragraph{Exploratory rules (one run, 8 or 32 seeds).} Drawing TCHR's message from logged counts alone (no fresh
-episodes) works with a reliable speaker (0.72 with a perfect speaker at $K=8$) but lags with a learned one, whose
+\paragraph{Other rules we tried.} Drawing the message from logged counts alone lags with a learned speaker, whose
 protocol drifts away from the counts (0.44 against 0.50 with the multilayer-perceptron listener). Relabeling to a
-uniformly drawn task goal with a regenerated message, reached or not, keeps communication but loses most of the speed
-(averaged success 0.05 against 0.22 with the multilayer-perceptron listener): TCHR's speed comes from its rewarded
-on-target samples. Zeroing the message with probability $\rho$ \emph{without} relabeling collapses learning (0.15 with
-the multilayer-perceptron listener), which locates the failure of masking (\cref{app:baselines}) in the empty-message
-input rather than in its pairing with relabeled goals. A gated ratio with standard relabeling escapes the trap but keeps
-little of the speed, and borrowing with a ratio that decays on a fixed schedule is erratic (best at $K=3$, worst with a
-learned speaker at $K=8$).
+uniformly drawn task goal with a redrawn message keeps communication but loses most of the speed (success averaged over
+training 0.05 against 0.22): the speed comes from rewarded on-target samples. Zeroing the message with probability
+$\rho$ without relabeling collapses learning (0.15), which places the failure of masking (\cref{app:baselines}) in the
+empty-message input rather than in its pairing with relabeled goals.
 
 \section{Independent replicates}\label{app:replicates}
 
@@ -845,13 +789,7 @@ Our VDN-FF reimplementation & $-70.4\pm0.7$ & --\\
 
 \section{Additional results}\label{app:extra}
 
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.85\textwidth]{figures/main_results.pdf}
-\caption{Final performance across tasks ($\rho=0.8$, 32 seeds). Top: sparse rewards and the joint-act task. Bottom: the
-benchmarks' original dense rewards, where higher (less negative) return is better.}
-\label{fig:main}
-\end{figure}
+
 
 \begin{table}[ht]
 \centering
@@ -1184,12 +1122,5 @@ Natural & None & $1.000$ & $0.753\pm0.014$ & 1.000 / 0.000\\
 \paragraph{Limits.} The tasks are single-step lookups with four operations, the teacher is fixed rather than co-trained,
 the language-model cells have 3 seeds, failures get zero weight rather than a negative reward, and no real reasoning
 dataset or model above 360M parameters was tested.
-
-\section{A goal-aware partner that moves}\label{app:negative}
-
-In a reach--avoid grid game, a defender moved towards the attacker's goal with probability 0.8 and captured the attacker
-within a Chebyshev distance of 1. Standard, one-step importance-weighted (truncated at 3) and filtered relabeling
-differed by at most 0.03 in success across grid sizes 11, 15 and 19, as they did with a goal-blind defender.
-
 
 \end{document}

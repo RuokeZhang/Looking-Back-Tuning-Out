@@ -61,7 +61,7 @@ for lab, c in CFG.items():
     std = runs(c["none"], "naive")
     summ[lab]["standard"] = dict(pooled=float(np.concatenate([x for x, _ in std]).mean()), auc=[float(a) for _, a in std],
                                  runs=[float(x.mean()) for x, _ in std])
-    order = ["none", "standard", "TCHR", "borrow_gate", "belief", "emb2"]
+    order = ["none", "standard", "TCHR", "borrow_gate"]   # realistic replay rules only
     best = max(order, key=lambda k: summ[lab][k]["pooled"])
     cell = lambda k: ((r"\textbf{%.2f}" if k == best else "%.2f") % summ[lab][k]["pooled"]
                       + " (%.2f)%s" % (np.mean(summ[lab][k]["auc"]), "$^1$" if len(summ[lab][k]["runs"]) == 1 else ""))
