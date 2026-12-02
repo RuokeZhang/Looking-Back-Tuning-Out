@@ -1,6 +1,6 @@
 # Looking Back, Tuning Out
 
-Research code for *Looking Back, Tuning Out: How Hindsight Relabeling Suppresses Emergent Communication*. (Repository name kept from the project's earlier title, *Walking With Others*; that version's code is in the git history before this commit.)
+Research code for *Looking Back, Tuning Out: How Hindsight Relabeling Suppresses Emergent Communication*. The code of the project's earlier version (*Walking With Others*) is in the git history before the commit that removed `legacy/`.
 
 | Folder | Contents |
 |---|---|
