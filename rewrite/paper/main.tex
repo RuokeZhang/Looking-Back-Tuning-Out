@@ -51,12 +51,14 @@ Hindsight relabeling lets a goal-conditioned agent learn from failure by pretend
 asked to reach whatever it reached. We show that when a learning teammate observes the goal and tells a goal-blind
 learner about it, relabeling keeps the learner from ever learning what the teammate says. The learner's replay pairs
 each message with whatever it happened to reach, and because it starts out ignoring messages, those pairings carry no
-information and the replay confirms that messages can be ignored. We characterise when this message-blind policy is
-self-confirming. Using step distances measured in the environment and no fitted parameters, the condition predicts where
-communication is lost in a sweep over relabeling ratio and speaker reliability, including where the fix itself fails. On JaxMARL's speaker--listener task, the information that replayed messages carry about reward goals
-drains from 1.34 to 0.17 bits while the speaker's channel is untouched, and the listener settles at the $1/K$ success of
+information and the replay confirms that messages can be ignored. Ignoring a word is self-confirming exactly when the landmark the listener already reaches is at least $s^*$ steps
+closer than the one the word names, where $s^*$ depends only on the relabeling ratio, the speaker's reliability and the
+discount. Using step distances measured in the environment and no fitted parameters, this condition predicts where
+communication is lost in a sweep over relabeling ratio and speaker reliability, including where our fix fails with an
+unreliable speaker. On JaxMARL's speaker--listener task, the information that replayed messages carry about reward
+goals peaks at 1.20 bits and drains to 0.17 while the speaker's channel stays at 1.34, and the listener settles at the $1/K$ success of
 ignoring the speaker. The trap is silent: return rises, so it looks like progress. Regenerating the message for the
-relabeled goal with the speaker's current policy (teammate-consistent hindsight replay, TCHR) removes it. On sparse rewards TCHR learns faster than learning without relabeling and, in gaps that hold across independent runs,
+relabeled goal with the speaker's current policy (teammate-consistent hindsight replay, TCHR) removes it. On sparse rewards TCHR's success averaged over training is 1.5 to 9 times that of learning without relabeling and, in gaps that hold across independent runs,
 raises final success with a learned speaker (0.50 against 0.24 on speaker--listener) and with a reliable one: with a
 fixed perfect speaker and twelve goals it reaches 0.77, against 0.22 without relabeling and 0.09 with standard
 relabeling. With an attention listener and a learned speaker its advantage is speed alone. Message interventions show that its listeners go where the message points.
@@ -83,7 +85,8 @@ for reaching $z$.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.72\textwidth]{figures/dictionary.pdf}
-\caption{What the listener's replay says each message means: $p(K\mid M)$, the probability of each reward goal given
+\caption{Standard relabeling raises success to the $1/K$ level of ignoring the speaker while erasing what messages
+mean. Shown is what the listener's replay says each message means: $p(K\mid M)$, the probability of each reward goal given
 the message, in the samples the listener trains on (speaker--listener, three goals, $\rho=0.8$, 32 seeds, messages
 aligned to the goals they name). Under standard relabeling the mapping is sharp a quarter of the way through training
 and blurred by the end. With teammate-consistent hindsight replay (TCHR) it stays sharp.}
@@ -108,15 +111,13 @@ measurements show the speaker's channel intact while the listener's replay drain
 for the new goal from the speaker's current policy. Refreshing messages for the \emph{original} goal, the correction
 \citet{ahilan2021correcting} proposed for stale messages, does not help, which separates the problem from staleness, and
 neither does a positive-listening bias that rewards message-dependent actions.
-\item \textbf{When it helps} (\cref{sec:experiments}). TCHR keeps communication alive where standard relabeling loses it, learns faster than learning without relabeling, and
-raises final success on discrete \SL{}, hold the door and with a reliable speaker, gaps that hold across three
-independent runs. Weighting relabeled samples by the speaker's likelihood also avoids the trap but loses relabeling's
-speed. Scaling to
-many goals is limited by the listener's network, not by communication: with a listener that attends over landmarks, the
-trap appears at every $K$ from 3 to 12, and with a reliable speaker TCHR's advantage grows with $K$; with the attention listener and a learned speaker its final success is within run-to-run noise of learning without
-relabeling,
-and TCHR's advantage there is speed. Counterfactual and mid-episode message
-swaps show that the protocols are referential.
+\item \textbf{When it helps} (\cref{sec:experiments}). TCHR keeps communication alive where standard relabeling loses
+it, and with a learned or perfect speaker its success averaged over training is 1.5 to 9 times that of learning without
+relabeling. It raises final
+success on discrete \SL{}, on hold the door and with a perfect speaker at $K=8$ and 12, in all of three independent runs.
+With an attention listener and a learned speaker only the speed gain remains. With a listener that attends over
+landmarks the trap appears at every $K$ from 3 to 12, and counterfactual and mid-episode message swaps show that the
+protocols are referential.
 \end{itemize}
 
 \section{Setting and measurements}\label{sec:prelim}
@@ -187,8 +188,10 @@ listener's observation, relabeled samples do worse than dilute the channel, sinc
 landmark the listener already reaches from $o$. Whether the listener ever starts listening depends on
 how the remaining information competes with the relabeled samples, which we characterise next.
 
-\paragraph{When ignoring the speaker is self-confirming.}
-We analyse the listener at the level of commitments. After hearing $m$ in state $o$ it commits to a landmark $\ell$,
+\paragraph{When ignoring the speaker is self-confirming.} Intuitively, each relabeled sample is evidence that word
+$m_j$ means ``go where you already go''; listening wins only if the speaker's unrelabeled evidence for $j$, discounted by
+the extra distance to $j$, outweighs it. We analyse the listener at the level of commitments, that is, of whole
+navigations to one landmark rather than single moves. After hearing $m$ in state $o$ it commits to a landmark $\ell$,
 which under the sparse reward is worth $V_k(o,\ell)=c\,\gamma^{d_\ell(o)}[k=\ell]$ for goal $k$, where $d_\ell(o)$ is the
 number of steps needed to reach $\ell$ and $c$ the value of standing on it. A listener that has learned to reach
 landmarks but not to listen commits to the nearest one, $n=n(o)$, whatever it hears, so on-target relabeling assigns
@@ -348,13 +351,11 @@ replay teaches: with standard relabeling the listener stays message-blind, and t
 standard relabeling the bias raises $\MI(K;M)$ to 0.82 bits while success falls to 0.111. The listener's outcomes still do not depend on the word ($\MI(Z;M)=0.01$ bits), so this is not the $\rho\MI(Z;M)$ term of
 \cref{lem:dilution}. Rather, the bias disrupts navigation, fewer samples reach a landmark and are relabeled, and replay
 keeps more of the speaker's pairs; by the lemma, 0.82 bits implies a realised relabeled fraction of at most 0.39 against
-the nominal 0.8. More information in replay is not enough when the listener cannot act on it. With the
+the nominal 0.8.  With the
 attention listener a ten times stronger bias lets standard relabeling partly escape at $K=3$ (message use 0.165) but not
-at $K=8$, and it costs TCHR a quarter of its success at $K=3$ (\cref{app:baselines}). Importance weighting separates TCHR's two effects. Keeping the stored message and weighting each relabeled sample
-by $\pi_s(m\mid z)/\pi_s(m\mid g)$ (clipped at 10) escapes the trap but adds nothing over learning without
-relabeling: with the multilayer-perceptron listener it reaches 0.213 against 0.239 (three runs each), with success
-averaged over training of 0.054 against 0.059, while TCHR reaches 0.504 and 0.227; with the attention listener at $K=3$
-it reaches 0.748 against 0.825, and 0.314 against 0.381 averaged over training, while TCHR averages 0.578. Our speakers are greedy except for 5\% exploration, so the weight of a changed goal is near zero and weighting mostly
+at $K=8$, and it costs TCHR a quarter of its success at $K=3$ (\cref{app:baselines}). Importance weighting separates TCHR's two effects. Weighting each relabeled sample by $\pi_s(m\mid z)/\pi_s(m\mid g)$ (clipped at 10) escapes the trap but adds nothing
+over learning without relabeling: with the multilayer-perceptron listener it reaches 0.213 against 0.239, and 0.054
+against 0.059 averaged over training, while TCHR reaches 0.504 and 0.227 (three runs each). Our speakers are greedy except for 5\% exploration, so the weight of a changed goal is near zero and weighting mostly
 drops the relabeled samples that would mislead; regeneration replaces them with consistent ones. With a perfect speaker
 the difference shows in final success: weighting matches TCHR and no relabeling at $K=3$ (0.855 against 0.846 and
 0.856) but reaches only 0.392 at $K=8$, against 0.732 for TCHR and 0.512 without relabeling (one run each). Removing the message from relabeled samples instead performed far below learning without relabeling in all our variants; we report them in \cref{app:baselines}
@@ -381,7 +382,10 @@ cells) has message use of at least 0.023 (most above 0.07). It also predicts TCH
 (message use 0.015) and success at $\rho=0.6$ (0.075), which the bound cannot, since it gives TCHR the speaker's full
 channel at every ratio. Cells with $q\le0.5$ fail even where
 listening is not locked in, which shows the second condition the proposition does not cover: the channel must carry
-enough information for listening to be learned at all. (\texttt{prop1\_baselines.py} computes these comparisons.)
+enough information for listening to be learned at all.  The
+threshold is calibrated to this listener: the attention listener of \cref{sec:scaling} keeps a message use of 0.26 under
+TCHR at $q=0.75,\rho=0.8$, where the proposition predicts lock-in, though it still does worse than without relabeling
+(\cref{app:replicates}).
 
 \begin{figure*}[t]
 \centering
@@ -515,19 +519,14 @@ messages for the original goal to correct staleness, which does not address the 
 TCHR needs the teammate's current policy during training, which holds for agents trained together but not for human
 partners. It addresses goal-dependent cheap talk; for a partner whose goal-dependence acts through movement, a pilot found
 no effect of standard, importance-weighted or filtered relabeling (\cref{app:negative}). It keeps a channel the speaker
-provides rather than creating one: without positive signalling our speaker uses fewer distinct words and TCHR's advantage
-vanishes (0.328 against 0.326, \cref{app:extra}), and with the attention listener and a learned speaker its final success is within run-to-run noise of learning without
+provides rather than creating one: without positive signalling our speaker uses fewer distinct words and TCHR is no better than standard relabeling (0.328
+against 0.326), though both beat learning without relabeling (0.057; \cref{app:extra}), and with the attention listener and a learned speaker its final success is within run-to-run noise of learning without
 relabeling (\cref{sec:scaling}). Our tasks have short episodes; our dialogues precede movement, use a two-word speaker and a scripted
-question policy, and full regeneration relies on talk not changing the physical state (with words interleaved with
-moves, regenerated listener words could imply different moves). \Cref{prop:lockin} abstracts from exploration and function approximation. We replicated six main comparisons with two further independent sets of 32 seeds (\cref{app:replicates}). The standard deviation of run means was close to the within-run standard errors, and every gap we claim held in all three runs; the
-final-success gain of TCHR with a learned speaker and the attention listener did not, and we do not claim it. Reference
-and the continuous task were not replicated, and their gaps (0.06 and 0.14 over no relabeling) should be read with that
-in mind. We expect the same loop wherever learned instructors and followers are trained with hindsight,
-including language-model students trained with hints from a co-trained teacher. In a pilot with a 360M-parameter
-language model trained on its own answers to hinted arithmetic problems (\cref{app:llm}), standard relabeling
+question policy, and full regeneration relies on talk not changing the physical state. \Cref{prop:lockin} abstracts from exploration and function approximation. Every gap we claim held in three independent runs (\cref{app:replicates}), except on reference and the continuous
+task, which we ran once. The same loop should arise wherever learned instructors and followers are trained with hindsight. In a pilot with a
+360M-parameter language model trained on its own answers to hinted arithmetic (\cref{app:llm}), standard relabeling
 suppresses hints whose meaning must be learned (hint use 0.20 against 0.73 with TCHR) but only slows the use of
-natural-language hints (0.68 against 0.75), in line with the trap preventing a protocol from forming rather than
-destroying one. Real reasoning datasets, learned hint writers and larger models remain to be tested.
+natural-language hints (0.68 against 0.75); real reasoning datasets and learned hint writers remain to be tested.
 
 \section*{Software and Data}
 \begin{flushleft}
