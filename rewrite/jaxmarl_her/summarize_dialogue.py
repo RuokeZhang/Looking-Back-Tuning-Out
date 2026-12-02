@@ -73,6 +73,8 @@ for cfg in ["ask_K3_R3", "list_K3_R3"]:
                    f"\\newcommand{{\\DlgPoolSE{key}{mk}}}{{{se(f[:, 1]):.3f}}}",
                    f"\\newcommand{{\\DlgPoolUse{key}{mk}}}{{{u.mean():.3f}}}"]
 
+NOISE = 0.08  # gap between independent 32-seed runs of one algorithm (DIALOGUE_NOTES.md); bold all within it of the best
+
 if a.tex:
     def cell(cfg, m, best):
         d = load(cfg)
@@ -91,7 +93,7 @@ if a.tex:
         ms = ["none", "naive", "tchr_s", "tchr_full", "mask"]
         succ = {m: stats(d["methods"][m])["succ"] for m in ms if m in d["methods"]}
         b = max(succ, key=succ.get)
-        tex.append(f"{lab[kind]} & {K[1:]} & {Rr[1:]} & " + " & ".join(cell(cfg, m, m == b) for m in ms) + r"\\")
+        tex.append(f"{lab[kind]} & {K[1:]} & {Rr[1:]} & " + " & ".join(cell(cfg, m, succ.get(m, -1) >= succ[b] - NOISE) for m in ms) + r"\\")
     open(os.path.join(a.tex, "dialogue_table.tex"), "w").write("\n".join(tex) + "\n")
     main = [("ask_K3_R1", "Learned, whole, $R{=}1$", 3), ("ask_K3_R3", "Learned, whole", 3),
             ("oracle_ask_K3_R3", "Perfect, whole", 3), ("own_oracle_ask_K3_R3", "Perfect, own words", 3),
@@ -104,7 +106,7 @@ if a.tex:
         ms = ["none", "naive", "tchr_s", "tchr_full"]
         st = {m: stats(d["methods"][m]) for m in ms}
         b = max(ms, key=lambda m: st[m]["succ"])
-        fmt = lambda m: (f"\\textbf{{{st[m]['succ']:.2f}}}" if m == b else f"{st[m]['succ']:.2f}")
+        fmt = lambda m: (f"\\textbf{{{st[m]['succ']:.2f}}}" if st[m]["succ"] >= st[b]["succ"] - NOISE else f"{st[m]['succ']:.2f}")
         rows.append(f"{lab} & {K} & " + " & ".join(fmt(m) for m in ms) + r"\\")
     open(os.path.join(a.tex, "dialogue_main_table.tex"), "w").write("\n".join(rows) + "\n")
     open(os.path.join(a.tex, "dialogue_numbers.tex"), "w").write("\n".join(macros) + "\n")

@@ -113,7 +113,8 @@ neither does a positive-listening bias that rewards message-dependent actions.
 communication alive where standard relabeling loses it, and with sparse rewards matches or beats learning without
 relabeling. Scaling to
 many goals is limited by the listener's network, not by communication: with a listener that attends over landmarks, the
-trap appears at every $K$ from 3 to 12 and TCHR's advantage grows with $K$. Counterfactual and mid-episode message
+trap appears at every $K$ from 3 to 12, and with a reliable speaker TCHR's advantage grows with $K$; with a learned
+speaker its gain in final success is small and it mainly speeds learning. Counterfactual and mid-episode message
 swaps show that the protocols are referential.
 \end{itemize}
 
@@ -128,7 +129,8 @@ achieved later in the episode, and recomputes the reward for $z$ \citep{andrycho
 \paragraph{A team in which one agent knows the goal.}
 A \emph{speaker} observes $g$ and sends $m\sim\pi_s(\cdot\mid g)$. A \emph{listener} that does not observe $g$ acts from its
 own observation $o_t$ and the message, and the team receives $r(s_{t+1},g)$. A goal-dependent output is \emph{cheap talk}
-if it changes what others observe but not the physical state, as messages and written instructions do.
+if it changes what others observe but not the physical state \citep{crawford1982cheaptalk}, as messages and written
+instructions do.
 
 \paragraph{Tasks and learners.}
 We use the communication tasks of JaxMARL's particle environments \citep{rutherford2024jaxmarl}. In
@@ -157,25 +159,32 @@ the landmark the listener reached and the stored message (whether its behaviour 
 \section{The communication trap}\label{sec:trap}
 
 \paragraph{What a goal-blind listener learns.}
-The listener's value depends on the goal only through the message. Temporal-difference learning on replay with a
-goal-dependent reward drives it towards
+The listener's value depends on the goal only through the message. Consider temporal-difference evaluation of a fixed
+listener policy $\pi$ on a fixed replay distribution in which, given $(o,m)$, a sample's reward goal is independent of
+the action and of how the episode continues. Its fixed point is
 \begin{equation}\label{eq:listener}
 Q_\ell(o,m,a)\;=\;\sum_k p_{\text{train}}(k\mid m,o)\,Q^{\pi}_k(o,a),
 \end{equation}
 where $Q^\pi_k$ is the value for goal $k$ of taking $a$ and then following the listener's own policy, and
 $p_{\text{train}}(k\mid m,o)$ is how often message $m$ appears with reward goal $k$ in its training samples
 (\cref{fig:dictionary}). At deployment the goal behind $m$ has posterior $p(k)\,\pi_s(m\mid k)$, so the listener acts well
-when its replay reproduces the speaker's channel. Relabeling changes the reward goal of a sample and keeps its message.
+when its replay reproduces the speaker's channel. Q-learning's maximisation and on-target relabeling, which picks the
+reward goal from what happened later, violate these conditions, so we use \cref{eq:listener} as the idealisation behind
+the analysis rather than as an exact description of training. Relabeling changes the reward goal of a sample and keeps
+its message.
 
 \begin{lemma}[Dilution]\label{lem:dilution}
 Let $B$ indicate that a sample was relabeled, with $\Pr(B=1)=\rho$, and let $G,Z,K,M$ be the original, hindsight and
-reward goals and the stored message. If relabeled samples keep their message and $B$ is independent of $(G,Z,M)$, then
+reward goals and the stored message. If relabeled samples keep their message and $B$ is independent of $(G,Z,M)$ (on-target relabeling violates this weakly,
+\cref{app:proofs}), then
 $\MI_{\text{train}}(K;M)\le(1-\rho)\,\MI(G;M)+\rho\,\MI(Z;M)$, and $\MI(Z;M)=0$ if the listener's behaviour does not depend
 on the message.
 \end{lemma}
 
 The proof is the chain rule (\cref{app:proofs}). Every listener starts out ignoring messages, so at first
-$\MI(Z;M)=0$ and the relabeled fraction of replay carries nothing. Whether the listener ever starts listening depends on
+$\MI(Z;M)=0$ and the relabeled fraction of replay carries nothing. The lemma concerns marginal information; given the
+listener's observation, relabeled samples do worse than dilute the channel, since they pair every word with the
+landmark the listener already reaches from $o$. Whether the listener ever starts listening depends on
 how the remaining information competes with the relabeled samples, which we characterise next.
 
 \paragraph{When ignoring the speaker is self-confirming.}
@@ -205,11 +214,16 @@ goal $n$, with the word sent for the original goal under standard relabeling ($m
 drawn for $n$ under TCHR ($m_j$ with probability $(1-q)/K$). Full proof in \cref{app:proofs}.
 \end{proof}
 
-The proposition turns the trap into a geometric question: ignoring a word is self-confirming in the states where the
+The proposition compares replay values at a fixed listener policy: it says when the message-blind policy is a fixed
+point of greedy improvement on its own replay, in the sense of a self-confirming equilibrium
+\citep{fudenberg1993selfconfirming}, not whether learning reaches or leaves that point. Here $\rho$ is the relabeled
+fraction among samples from which a landmark is later reached, which equals the nominal ratio once the listener reaches
+landmarks reliably, and distances are taken from the episode's initial state. It turns the trap into a geometric
+question: ignoring a word is self-confirming in the states where the
 landmark the listener already reaches is at least $s^*$ steps closer than the named one. Three consequences follow.
 Because $s^*$ falls as $\rho$ grows and distances vary across states, the fraction of locked-in states grows
-continuously, so there is no sharp critical ratio; message use under standard relabeling halves with each 0.1 of $\rho$
-and is gone by $\rho=0.4$ (\cref{app:ratio}). With $\gamma=0.9$ and a perfect speaker, standard relabeling locks in a state
+continuously, so there is no sharp critical ratio; message use under standard relabeling roughly halves with each 0.1 of $\rho$
+and is indistinguishable from zero from $\rho=0.5$ (\cref{app:ratio}). With $\gamma=0.9$ and a perfect speaker, standard relabeling locks in a state
 once $\rho\ge1/(1+\gamma^{d_n-d_j})$, which for a typical advantage of four steps is about 0.4. And TCHR can lock in too,
 but only when the speaker is unreliable \emph{and} relabeling is heavy. The model abstracts from exploration, which is
 what lets a listener that is not locked in discover the named landmark, and from function approximation;
@@ -221,9 +235,8 @@ reward. The speaker's channel $\MI(G;M)$ reaches 1.34 bits early and is the same
 what fails. Under standard relabeling the replay information $\MI(K;M)$ starts near the speaker's value and drains to
 0.17 bits as the listener learns to reach landmarks, which is when on-target relabeling starts to apply to most samples.
 Grounding $\MI(Z;M)$ and message use stay at zero. Without relabeling the replay keeps its 1.34 bits and the listener
-eventually listens (grounding 0.29 bits, message use 0.169). Standard relabeling still raises success, from
-$\SLsparseNone$ to $\SLsparseNaive$, because reaching the nearest landmark succeeds one time in three; its standard error
-of 0.008 shows the same message-blind policy being learned on every seed. The trap mainly prevents a protocol from
+eventually listens (grounding 0.29 bits, message use $\MUSLsparseNone$). Standard relabeling still raises success, from
+$\SLsparseNone$ to $\SLsparseNaive$, because reaching the nearest landmark succeeds one time in three; its standard error of $\SESLsparseNaive$ shows the same message-blind policy being learned on every seed. The trap mainly prevents a protocol from
 forming: switching a communicating listener to standard relabeling for $10^7$ steps lowers message use only from 0.148 to
 0.097, while switching a trapped listener to TCHR raises it from zero to 0.127 (\cref{app:switch}).
 
@@ -271,7 +284,9 @@ messages \citep{ahilan2021correcting}.
 Two design points matter. Relabeled goals must be goals the speaker can name, which is why we relabel on target; a
 regenerated message for an arbitrary state is uninformative. And the speaker's own training needs no correction: the
 agent it influences is goal-blind, so the outcome of a message is the same whatever the goal, and hindsight is valid
-for the speaker exactly where it is invalid for the listener (\cref{app:speaker}).
+for the speaker exactly where it is invalid for the listener (\cref{app:speaker}). For discrete messages, weighting a
+relabeled sample by $\pi_s(m\mid z)/\pi_s(m\mid g)$ instead of regenerating its message is an alternative we have not
+tested; it fails where the speaker is deterministic, since the weight is then zero for every changed goal.
 
 \section{Experiments}\label{sec:experiments}
 
@@ -317,7 +332,7 @@ against $\CONTsparseNaive$ and $\CONTsparseNone$), reference ($\REFsparseCons$ a
 $\REFsparseNone$) and hold the door ($\DOORCons$ against $\DOORNaive$ and $\DOORNone$). Standard relabeling's message use is
 near zero on the first three. The continuous task is where it does most damage, because there the listener learns to
 communicate well on its own and standard relabeling prevents it. Comparing each rule at its best ratio does not change
-the picture (standard 0.344 at $\rho=0.8$, TCHR 0.536 at $\rho=0.6$; \cref{app:ratio}). With dense rewards, standard
+the picture (16-seed ratio sweep: standard 0.344 at $\rho=0.8$, TCHR 0.536 at $\rho=0.6$; \cref{app:ratio}). With dense rewards, standard
 relabeling lowers return on all three tasks and TCHR recovers it, giving the best return on continuous \SL{} and
 reference; on reference the baseline without relabeling falls below even a scripted listener that ignores messages
 ($-35.0$), so we read that gain cautiously.
@@ -326,9 +341,12 @@ reference; on reference the baseline without relabeling falls below even a scrip
 the replay's information at the speaker's level, but combined with relabeling it leaves the trap exactly as it was
 ($\MI(K;M)$ of 0.16 bits, message use 0.001), so the problem is the pairing of messages with relabeled goals, not their
 age. A positive-listening bias that rewards message-dependent actions \citep{eccles2019biases} does not undo what the
-replay teaches: with standard relabeling the listener stays message-blind, and the bias leaves TCHR unchanged. With the
+replay teaches: with standard relabeling the listener stays message-blind, and the bias leaves TCHR unchanged. Under
+standard relabeling the bias raises $\MI(K;M)$ to 0.82 bits while success falls to 0.111. This is the $\rho\MI(Z;M)$ term
+of \cref{lem:dilution}: the bias makes the listener's moves depend on the word, so relabeled samples pair words with
+wherever those moves led, which carries information about the reward goal without the words referring to it. With the
 attention listener a ten times stronger bias lets standard relabeling partly escape at $K=3$ (message use 0.165) but not
-at $K=8$, and it costs TCHR a quarter of its success (\cref{app:baselines}). Removing the message from relabeled samples
+at $K=8$, and it costs TCHR a quarter of its success at $K=3$ (\cref{app:baselines}). Removing the message from relabeled samples
 instead performed far below learning without relabeling in all our variants; we report them in \cref{app:baselines}
 but do not draw conclusions from them.
 
@@ -344,14 +362,16 @@ collapses from $\rho=0.4$.
 \Cref{prop:lockin} predicts this boundary without fitted parameters. We measure the step distances $d_\ell(o)$ from the
 initial states of 4{,}096 episodes with a scripted navigator in the same physics (\cref{fig:phase}, middle; median
 advantage of the nearest landmark four steps). For each of the 40 cells (five reliabilities, four ratios, two rules) the
-proposition then gives the fraction of (state, word) pairs in which ignoring the word is \emph{not} self-confirming. That
-fraction orders the cells by final message use (\cref{fig:phase}, right; Spearman 0.85 over all cells and 0.94 over the
-cells with $q\ge0.75$). Every cell predicted to be locked in on a majority of states has message use at most 0.016, and
-every cell with $q\ge0.75$ predicted to be free on a majority has message use of at least 0.023 (most above 0.07). The prediction covers both rules with one
-formula, including TCHR's failure at $q=0.75,\rho=0.8$ and success at $\rho=0.6$. Cells with $q\le0.5$ fail even where
+proposition then gives the fraction of (state, word) pairs in which ignoring the word is \emph{not} self-confirming. That fraction orders the cells by final message use (\cref{fig:phase}, right; Spearman 0.79 over all cells and 0.94 over
+the cells with $q\ge0.75$). The ordering alone is not distinctive: \cref{lem:dilution}'s bound, $(1-\rho)\MI(G;M)$ for
+standard relabeling and $\MI(G;M)$ for TCHR, orders the cells as well (0.87 and 0.92), while $\rho$ alone does not (0.20
+and 0.31). What the proposition adds is an absolute threshold. Every cell predicted to be locked in on a majority of
+states (29 cells) has message use at most 0.016, and every cell with $q\ge0.75$ predicted to be free on a majority (9
+cells) has message use of at least 0.023 (most above 0.07). It also predicts TCHR's failure at $q=0.75,\rho=0.8$
+(message use 0.015) and success at $\rho=0.6$ (0.075), which the bound cannot, since it gives TCHR the speaker's full
+channel at every ratio. Cells with $q\le0.5$ fail even where
 listening is not locked in, which shows the second condition the proposition does not cover: the channel must carry
-enough information for listening to be learned at all. Replay information measured at the end of training orders the
-cells about as well (0.87 and 0.92), but it is an outcome of training rather than a prediction of it.
+enough information for listening to be learned at all. (\texttt{prop1\_baselines.py} computes these comparisons.)
 
 \begin{figure*}[t]
 \centering
@@ -431,49 +451,19 @@ Listener & Rule & Success & Counterf. & Swap\\
 
 \subsection{Dialogue: which turns to ask again}\label{sec:dialogue}
 
-So far the speaker sends one message. In a dialogue the listener speaks too, and its words may respond to what the
-speaker said, so a relabeled goal can make more of the stored exchange counterfactual than the speaker's turns. Before
-the listener moves, the agents now exchange $R$ rounds: the listener names a landmark (``is it $\ell$?'') and the
-speaker, who sees the goal and the dialogue so far, answers with one of two words, so for $K>2$ the goal cannot be named
-in one turn. A \emph{responsive} listener asks about its nearest landmarks in turn and repeats the one that received
-word 1; a \emph{non-responsive} one asks about them in turn whatever it hears. We compare keeping every turn (standard),
-regenerating the speaker's turns for $z$ while keeping the listener's (TCHR-speaker), and regenerating the whole dialogue
-by alternating the current listener and the current speaker under $z$ (full; \cref{app:dialogue}).
-
-The answer follows from the dialogue's causal graph. The stored turns that depend on the goal are the speaker's turns
-and the listener turns that respond to them, and the dilution lemma applies to every such turn the listener reads. So
-TCHR-speaker is exact when the listener does not respond to the speaker, which includes every one-round dialogue; with a
-responsive listener its later words become stale messages about the original goal (\cref{prop:dialogue}).
-\Cref{tab:dialogue} tests this. With one round the two rules are equivalent. With three rounds and a learned speaker, the
-speaker learns to carry the goal in its own answers, and the two rules are within run-to-run noise (over 64 seeds
-$\DlgPoolAskSpk$ against $\DlgPoolAskFull$, while one algorithm run on three independent sets of 32 seeds gave 0.42 to
-0.54). With a perfect speaker that answers the listener's questions truthfully,
-the goal is carried by question--answer pairs and the listener's last word repeats the confirmed landmark. TCHR-speaker
-then falls \emph{below} standard relabeling ($\DlgOracleAskThreeThreeSpk$ against $\DlgOracleAskThreeThreeNaive$ at
-$K=3$): its samples pair truthful answers about $z$ with questions asked about $g$, a combination the listener never
-meets. Full regeneration matches learning without relabeling at $K=3$ and is best at $K=8$. When the listener's moves read
-only its own words, TCHR-speaker changes nothing the listener sees and reproduces standard relabeling to the last digit,
-while full regeneration reaches $\DlgOwnOracleAskThreeThreeFull$, above learning without relabeling
-($\DlgOwnOracleAskThreeThreeNone$). Consistent replay therefore has to regenerate every turn from the first speaker turn
-on, unless the listener's words provably ignore the speaker.
-
-\begin{table}[t]
-\centering
-\caption{Multi-turn dialogue ($R=3$ unless stated, $\rho=0.8$, 32 seeds): success. Speaker: learned, or perfect (answers
-1 iff asked about the goal). The listener's moves read the whole dialogue or only its own words; the listener is
-responsive. TCHR-spk.: regenerate the speaker's turns only; Full: regenerate the whole dialogue. Message use, the other
-settings and intervention tests in \cref{app:dialogue}.}
-\label{tab:dialogue}
-\scriptsize
-\setlength{\tabcolsep}{2.2pt}
-\begin{tabular}{lccccc}
-\toprule
-Speaker, listener reads & $K$ & None & Standard & TCHR-spk. & Full\\
-\midrule
-\csname @@input\endcsname figures/dialogue_main_table.tex
-\bottomrule
-\end{tabular}
-\end{table}
+In a dialogue the listener speaks too, so a relabeled goal can make more of the stored exchange counterfactual than the
+speaker's turns. We let the agents exchange $R$ rounds before the listener moves: the listener asks about a landmark and
+the speaker, who sees the goal, answers with one of two words (\cref{app:dialogue}). The trap carries over: standard
+relabeling leaves the dialogue unused in every setting we ran (\cref{tab:dialogue_full}). Which turns TCHR must
+regenerate follows from the dialogue's causal graph (\cref{prop:dialogue}): the speaker's turns, and every listener turn
+that responds to them. Regenerating only the speaker's turns is therefore exact when the listener's words ignore the
+speaker, but with a responsive listener it pairs truthful answers about $z$ with questions asked about $g$. With a scripted
+responsive listener and a perfect speaker, where the goal is carried by question--answer pairs, this falls below standard
+relabeling ($\DlgOracleAskThreeThreeSpk$ against $\DlgOracleAskThreeThreeNaive$ at $K=3$), while regenerating the whole
+dialogue matches learning without relabeling ($\DlgOracleAskThreeThreeFull$ against $\DlgOracleAskThreeThreeNone$) and is
+best at $K=8$. With a learned speaker, which carries the goal in its answers alone, the two rules are within run-to-run
+noise (\cref{app:dialogue}). Regenerating the whole dialogue is the safe choice; we have not found a learned setting in
+which it is necessary.
 
 \section{Related work}\label{sec:related}
 
@@ -488,9 +478,12 @@ already visits, a single-agent analogue of our self-confirming loop. Independent
 teams whose members all see the goal \citep{nimonkar2025icrl,eysenbach2022contrastive}.
 
 \paragraph{Relabeling instructions and privileged teachers.}
-Language-model followers are trained by rewriting instructions to match outputs \citep{zhang2023hir}, by asking a
+Instruction followers are trained by relabeling with instructions that describe what was achieved, given by a teacher
+\citep{chan2019actrce,roder2022grounding} or a learned instruction generator \citep{cideron2020higher}, and
+language-model followers by rewriting instructions to match outputs \citep{zhang2023hir}, by asking a
 pretrained model to describe trajectories \citep{zhang2025openended}, or by rewriting instructions to the constraints a
-response satisfied \citep{zhang2025hindsightreplay}; there the relabeler is fixed. Students are also trained with
+response satisfied \citep{zhang2025hindsightreplay}; there the instruction is the goal itself, and the relabeler serves the agent being trained rather than being a
+co-learning teammate whose message the follower must interpret. Students are also trained with
 teachers that see a reference solution; such teachers bias the student's targets \citep{harne2026privileged}, and
 \citet{sun2026selfevolution} train a model to write problems and privileged hints rewarded by the student's outcomes. A
 co-trained hint writer is a speaker in our sense, so relabeling the student's target while keeping the hint is exposed to
@@ -498,11 +491,13 @@ the same trap.
 
 \paragraph{Emergent communication.}
 Agents learn to communicate by differentiating through the channel \citep{foerster2016dial} or by reinforcement learning
-on messages \citep{lowe2017maddpg,mordatch2018emergence,lazaridou2020survey}. Inductive biases help protocols form
+on messages \citep{lowe2017maddpg,mordatch2018emergence,kottur2017natural,lazaridou2020survey}. Inductive biases help protocols form
 \citep{eccles2019biases}, and influence should be measured by intervention \citep{lowe2019pitfalls,jaques2019social}.
 Self-play protocols are often partner-specific \citep{hu2020otherplay,cope2020strangers}, and
 \citet{chauhan2026emergence} find that learned senders fail where engineered ones with the same alphabet succeed;
-our perfect-speaker experiments isolate the listener's side of that gap. \citet{ahilan2021correcting} regenerate replayed
+our perfect-speaker experiments isolate the listener's side of that gap. Off-belief learning \citep{hu2021obl} also changes
+what replay says about a partner's past actions, there to remove arbitrary conventions rather than to keep messages
+consistent with a relabeled goal. \citet{ahilan2021correcting} regenerate replayed
 messages for the original goal to correct staleness, which does not address the trap (\cref{tab:staleness}). ETHER
 \citep{denamganai2023ether} uses emergent language as the goal representation for single-agent relabeling.
 
@@ -515,8 +510,10 @@ provides rather than creating one: without positive signalling our speaker uses 
 vanishes (0.328 against 0.326, \cref{app:extra}), and with a learned speaker at $K\ge8$ it speeds learning without raising
 final success. Our tasks have short episodes; our dialogues precede movement, use a two-word speaker and a scripted
 question policy, and full regeneration relies on talk not changing the physical state (with words interleaved with
-moves, regenerated listener words could imply different moves). \Cref{prop:lockin} abstracts from exploration and
-function approximation. We expect the same loop wherever learned instructors and followers are trained with hindsight,
+moves, regenerated listener words could imply different moves). \Cref{prop:lockin} abstracts from exploration and function approximation. Our standard errors are over the seeds of one
+vectorised run; in the dialogue study two runs of one algorithm with different keys differed by up to 0.08
+(\cref{app:dialogue}), so single 32-seed gaps of that size, such as hold the door or the attention listener at $K=3$,
+are uncertain, while the gaps between standard relabeling and the other rules are several times larger. We expect the same loop wherever learned instructors and followers are trained with hindsight,
 including language-model students trained with hints from a co-trained teacher. In a pilot with a 360M-parameter
 language model trained on its own answers to hinted arithmetic problems (\cref{app:llm}), standard relabeling
 suppresses hints whose meaning must be learned (hint use 0.20 against 0.73 with TCHR) but only slows the use of
@@ -598,8 +595,10 @@ One NVIDIA RTX 5090, with seeds vectorised by \texttt{jax.vmap}.
 By the chain rule $\MI(K;M)\le\MI(K,B;M)=\MI(B;M)+\MI(K;M\mid B)$. If $B$ is independent of $(G,Z,M)$, then $\MI(B;M)=0$,
 and conditioning on $B$ leaves the joint laws of $(G,M)$ and $(Z,M)$ unchanged, so $\MI(K;M\mid B)=(1-\rho)\MI(G;M)+\rho\MI(Z;M)$.
 A listener whose behaviour does not depend on the message reaches outcomes independent of it, so $\MI(Z;M)=0$. On-target
-relabeling makes $B$ depend weakly on the trajectory (a sample is relabeled only if some landmark is reached later), which
-can correlate with the message once the listener listens; the lemma then holds approximately.
+relabeling makes $B$ depend on the trajectory (a sample is relabeled only if some landmark is reached later), which can
+correlate with the message once the listener listens. Then $\MI(B;M)>0$ and the conditional laws given $B$ differ from
+the marginal ones, so the bound holds only up to these terms. While the listener ignores messages, whether a sample is relabeled depends on
+neither the goal nor the message, and the bound is exact.
 \end{proof}
 
 \begin{proof}[Proof of \cref{prop:lockin}]
@@ -661,7 +660,7 @@ standard relabeling rises over the same range towards the one-in-three level of 
 \end{figure}
 
 
-Comparing each rule at its best ratio: standard relabeling peaks at 0.344 (at $\rho=0.8$) and TCHR at 0.536 (at $\rho=0.6$),
+Comparing each rule at its best ratio in this 16-seed sweep: standard relabeling peaks at 0.344 (at $\rho=0.8$) and TCHR at 0.536 (at $\rho=0.6$),
 against 0.253 without relabeling.
 
 \paragraph{Varying the discount.}
@@ -800,7 +799,7 @@ landmark is the original goal.
 \begin{table}[ht]
 \centering
 \caption{Final performance (mean $\pm$ standard error, $\rho=0.8$). The best value in each row is in bold.}
-\label{tab:main}
+\label{tab:main_full}
 \small
 \begin{tabular}{lcccc}
 \toprule
@@ -933,16 +932,19 @@ in.
 \begin{proposition}[Which turns to regenerate]\label{prop:dialogue}
 Let $l_r\sim\pi_\ell(\cdot\mid o,h_r)$ and $s_r\sim\pi_s(\cdot\mid g,h_r,l_r)$ with $h_r=(l_{<r},s_{<r})$, and relabel a
 stored dialogue to $z$. (i) If $\pi_\ell(\cdot\mid o,h_r)$ depends on $h_r$ only through $l_{<r}$, the stored listener
-words with speaker turns redrawn under $z$ have the law of a dialogue under goal $z$. (ii) Otherwise, the stored $l_r$ for
-$r\ge2$ is distributed as $\pi_\ell(\cdot\mid o,l_{<r},s_{<r})$ with $s_{<r}$ drawn under $g$, and the sample has the law
-of a dialogue under $z$ only if the listener words are redrawn too.
+words with speaker turns redrawn under $z$ have the law of a dialogue under goal $z$. (ii) Otherwise, the stored $l_r$ for $r\ge2$ is distributed as $\pi_\ell(\cdot\mid o,l_{<r},s_{<r})$ with $s_{<r}$ drawn
+under $g$. The sample then generally lacks the law of a dialogue under $z$: the two laws differ whenever $\pi_\ell$
+depends on an earlier answer $s_r$ and $\pi_s(\cdot\mid g,h_r,l_r)\neq\pi_s(\cdot\mid z,h_r,l_r)$ on a history of positive
+probability. Redrawing listener words and answers alternately always gives the law under $z$. Both parts take the
+stored dialogue to come from the current policies; otherwise stored words are also stale, as single messages are.
 \end{proposition}
 
 \begin{proof}
 (i) The stored words have law $\prod_r\pi_\ell(l_r\mid o,l_{<r})$, which does not depend on the goal, and the redrawn
 answers have the speaker's conditional law under $z$ given those words. (ii) Under $z$, $l_2$ is drawn after $s'_1$ drawn
-under $z$; the stored $l_2$ was drawn after $s_1$ drawn under $g$. The two laws differ whenever $\pi_\ell$ depends on
-$s_1$ and $\pi_s(\cdot\mid g,l_1)\neq\pi_s(\cdot\mid z,l_1)$. Redrawing $l'_r$ and $s'_r$ alternately gives the law under
+under $z$; the stored $l_2$ was drawn after $s_1$ drawn under $g$. The two laws differ whenever $\pi_\ell$ depends on $s_1$ and $\pi_s(\cdot\mid g,l_1)\neq\pi_s(\cdot\mid z,l_1)$, and
+the same argument applies at the first round where these conditions hold. (A perfect speaker asked about a landmark that
+is neither $g$ nor $z$ answers alike under both, so such histories do not separate the laws.) Redrawing $l'_r$ and $s'_r$ alternately gives the law under
 $z$ by construction.
 \end{proof}
 
@@ -953,7 +955,27 @@ later words, which on policy summarise the dialogue (after a 1 the last word \em
 \Cref{lem:dilution} applies to those words with $M$ the listener's own turns. How much this costs depends on where the
 listener reads the goal: not at all if its own words are ignored, entirely if they are all it reads. The fraction of
 relabeled TCHR-speaker samples whose listener words differ from what the listener would say after the answers in the
-sample is 0.49 to 0.86 for the responsive listener and zero under full regeneration and for the non-responsive one.
+sample is 0.49 to 0.86 for the scripted responsive listener and 0.26 to 0.57 with learned words; it is zero for the
+non-responsive listener and for full regeneration with scripted words, and 0.10 to 0.15 for full regeneration with
+learned words, whose stored words come from an older, stochastic listener.
+
+\begin{table}[ht]
+\centering
+\caption{Multi-turn dialogue ($R=3$ unless stated, $\rho=0.8$, 32 seeds): success. Speaker: learned, or perfect (answers
+1 iff asked about the goal). The listener's moves read the whole dialogue or only its own words; the listener is
+responsive. TCHR-spk.: regenerate the speaker's turns only; Full: regenerate the whole dialogue. Message use, the other
+settings and intervention tests in the table below.}
+\label{tab:dialogue}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{lccccc}
+\toprule
+Speaker, listener reads & $K$ & None & Standard & TCHR-spk. & Full\\
+\midrule
+\csname @@input\endcsname figures/dialogue_main_table.tex
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{table}[ht]
 \centering
@@ -982,8 +1004,10 @@ whole dialogue, learned speaker. Right: they read only its own words, with a lea
 TCHR-speaker and full regeneration are equivalent where \cref{prop:dialogue}(i) applies: with one round
 ($\DlgAskThreeOneSpk$ and $\DlgAskThreeOneFull$ at $K=3$) and with the non-responsive listener, where the two rules are
 the same algorithm. With a shared random key the two give bitwise-identical runs there; with separate keys, three
-independent sets of 32 seeds gave 0.458, 0.418 and 0.462 for one and 0.537, 0.502 and 0.455 for the other, so gaps of
-up to 0.08 between single runs are run-to-run noise and we draw conclusions only from larger ones. With a responsive listener and a learned speaker, the speaker encodes the goal in its answers
+independent sets of 32 seeds gave 0.458, 0.418 and 0.462 for one and 0.537, 0.502 and 0.455 for the other, so gaps of up to 0.08 between single runs are run-to-run noise and we draw conclusions only from larger ones.
+Pooled over 96 seeds, the two give $\DlgPoolListSpk\pm\DlgPoolSEListSpk$ and $\DlgPoolListFull\pm\DlgPoolSEListFull$, a
+gap of about 2.6 standard errors between identical algorithms: standard errors over the seeds of one vectorised run
+understate the variation between independent runs. With a responsive listener and a learned speaker, the speaker encodes the goal in its answers
 ($\MI(G;S)\approx1.2$ of $\log_2 3$ bits over the tuple of answers) and the listener reads them; the two rules then differ
 by less than that noise (64 seeds: $\DlgPoolAskSpk\pm\DlgPoolSEAskSpk$ against $\DlgPoolAskFull\pm\DlgPoolSEAskFull$). With
 the learned listener words, the listener's words became only weakly responsive (a flipped first answer changed its second
@@ -1000,8 +1024,8 @@ standard relabeling they end at the counterfactual and the true goal equally oft
 
 \paragraph{Mapping.} A teacher sees which of $K=4$ operations $\{x,\ y,\ x+y,\ xy\}$ a problem asks for (the goal) and
 writes a hint; a student sees the operands and the hint, not the goal, and answers one number. Reward is 1 if the answer
-equals the requested operation's value. Training is iterated filtered self-training (STaR/RAFT-style supervised learning on
-the student's own sampled answers with weight equal to the reward). On-target relabeling sets $z$ to an operation whose
+equals the requested operation's value. Training is iterated filtered self-training \citep{zelikman2022star,dong2023raft}: supervised learning on the student's
+own sampled answers, weighted by the reward. On-target relabeling sets $z$ to an operation whose
 value equals the student's answer (a random one if several, no relabel if none); a goal is an operation index, so the
 teacher can always write a hint for it. Standard relabeling keeps the stored hint; TCHR draws a new hint for $z$. The copy
 operations $x$ and $y$ play the role of nearby landmarks. Hints are arbitrary codewords (a per-seed random map, so a
@@ -1017,9 +1041,10 @@ sends; with TCHR $0.813$ and $0.550$ (8 of 8 seeds), with 1.97 bits in replay. T
 $x+y$ and $xy$ correctly 5\% and 12\% of the time given a perfect hint, against 58\% and 67\% under TCHR: ignoring the
 hint also stops it from practising the harder skills. The effect grows with $\rho$ without a sharp threshold (standard
 hint use 0.32, 0.28, 0.20, 0.008 at $\rho=0.2,\dots,0.8$; TCHR 0.49--0.55) and holds for a noisy teacher ($q=0.75$:
-0.003 against 0.230, none 0.257) and temperatures 0.5 and 2. For a cross-entropy learner the argument of
-\cref{prop:lockin} weakens: standard relabeling multiplies the odds of following a hint by only $1/\rho$ per generation
-of self-training, so the trap is a strong slowdown rather than an absorbing state (at $\rho=0.6$ hint use climbs from
+0.003 against 0.230, none 0.257) and temperatures 0.5 and 2. For a cross-entropy learner the argument of \cref{prop:lockin} weakens. If a student that ignores hints answers
+$\mathrm{op}_k$ with probability $p_k$, then after the hint for $j$ under a perfect teacher its weighted targets are
+$\mathrm{op}_j$ with weight $p_j$ (a success) and each $\mathrm{op}_k$, $k\neq j$, with weight $\rho p_k$ (a relabeled
+failure). Fitting them multiplies the odds of following the hint by $1/\rho$ per generation of self-training, so the trap is a strong slowdown rather than an absorbing state (at $\rho=0.6$ hint use climbs from
 0.02 to 0.20 over training; at $\rho=0.8$ from 0.001 to 0.008).
 
 \begin{figure}[ht]
@@ -1030,7 +1055,7 @@ $\rho$ (dashed: no relabeling). Right: $\MI(K;M)$ between reward goal and hint i
 \label{fig:llm_synth}
 \end{figure}
 
-\paragraph{Pretrained language model.} SmolLM2-360M-Instruct with LoRA (rank 16) answers ``$x = 7$, $y = 12$.
+\paragraph{Pretrained language model.} SmolLM2-360M-Instruct \citep{allal2025smollm2} with LoRA \citep{hu2022lora} (rank 16) answers ``$x = 7$, $y = 12$.
 \textless hint\textgreater{} Answer:'' in free text, $x,y\in\{2,\dots,12\}$, $\rho=0.8$, 400 iterations of 128 sampled
 answers, 3 seeds, greedy evaluation on 512 problems (\cref{tab:llm}). With codeword hints standard relabeling leaves the
 model answering $x$ or $y$ whatever the hint says (69\% and 31\% of shuffled-hint answers, never $x+y$ or $xy$), while
