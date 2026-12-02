@@ -1,4 +1,4 @@
-# Paper: Walking With Others — Hindsight Relabeling When Your Teammates Know the Goal
+# Paper: Looking Back, Tuning Out: How Hindsight Relabeling Suppresses Emergent Communication
 
 Build: `latexmk -pdf main.tex` (ICML 2026 style files and the `forloop`/`cleveref` packages that the local TeX
 Live lacks are vendored in this folder).

@@ -227,7 +227,9 @@ def fig_scaling():
 
 def tables():
     out = []
-    for f, rw, col in (("K3_sparse_all.json", "sparse", 1), ("K3_dense_all.json", "original reward", 0)):
+    SHORT = {"none": "None", "regen": "A\\&D refresh", "naive": "Standard", "naive_regen": "Standard + A\\&D",
+             "consistent": "TCHR"}
+    for f, rw, col in (("K3_sparse_all.json", "sparse", 1), ("K3_dense_all.json", "dense", 0)):
         d = load(f)
         if not d:
             continue
@@ -237,7 +239,9 @@ def tables():
             F = np.array(d["methods"][m]["final"]); MI = np.array(d["methods"][m]["mi"])
             mu, se = mse(F[:, col]); u = (F[:, col] - F[:, col + 2]).mean()
             fmt = (lambda x: f"{x:.3f}") if col == 1 else (lambda x: f"{x:.1f}")
-            out.append(f"{rw} & {LABEL[m]} & ${fmt(mu)} \\pm {fmt(se)}$ & ${fmt(u)}$ & ${MI[:, -1, 1].mean():.2f}$ \\\\")
+            first = m == "none"
+            out.append(f"{rw if first else ''} & {SHORT[m]} & ${fmt(mu)} \\pm {fmt(se)}$ & ${fmt(u)}$ & "
+                       f"${MI[:, -1, 1].mean():.2f}$ \\\\")
         out.append("\\midrule")
     if out:
         open(os.path.join(OUT, "staleness_table.tex"), "w").write("\n".join(out[:-1]) + "\n")

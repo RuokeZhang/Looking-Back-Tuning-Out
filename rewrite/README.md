@@ -1,4 +1,4 @@
-# Rewrite: Walking With Others — Hindsight Relabeling When Your Teammates Know the Goal
+# Rewrite: Looking Back, Tuning Out: How Hindsight Relabeling Suppresses Emergent Communication
 
 | Path | Contents |
 |---|---|

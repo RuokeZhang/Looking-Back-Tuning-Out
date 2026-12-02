@@ -1,0 +1,5 @@
+### K=8 sparse, 3e7 steps
+K=8 none         return  -72.66 ± 5.51 | success 0.007 ± 0.001 | msg-use -0.000 / 0.03 | distinct 7.1/8 | I(G;M) 2.42 I(K;M) 2.42 I(Z;M) 0.01 bits | AUC 0.004 (50s)
+K=8 naive        return  -76.61 ± 7.82 | success 0.007 ± 0.001 | msg-use 0.000 / -0.10 | distinct 7.4/8 | I(G;M) 2.49 I(K;M) 1.99 I(Z;M) 0.01 bits | AUC 0.005 (90s)
+K=8 consistent   return -165.92 ± 16.98 | success 0.014 ± 0.004 | msg-use 0.009 / 2.09 | distinct 7.6/8 | I(G;M) 2.53 I(K;M) 2.53 I(Z;M) 0.06 bits | AUC 0.007 (133s)
+DONE
