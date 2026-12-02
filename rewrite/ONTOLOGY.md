@@ -105,18 +105,21 @@ averaged over training, a speed measure). Data: `jaxmarl_her/results/`; paper: `
 | **TCHR-log** (borrow) | borrow for K | recent episodes + goals | ✓ | ✓ | escapes | ≈ TCHR | ≈ TCHR | R | new (small) |
 | borrow + gate | borrow + gate | + I estimates (counts) | ✓ | ✗ (counts) | escapes | ≥ TCHR on noisy | ≈ TCHR | R | new (small); gate ~ Bonin 2026 motivation |
 | **canonical (canon / canon_rel)** | canonicalise for K | speaker policy (mode / noiseless) | ✓ | ✓ | escapes | **> TCHR everywhere screened so far** | **> TCHR** | **8s** | variant of A&D + TCHR (deliberately off-policy, noiseless) |
-| belief / goal-trained (reference) | route goal | goal input + decoder | ✗ | ✗ (counts) | avoids by construction | best (R) | best | R | QMDP, SOM, HRL workers (HAC/HIRO), MCIL/GRIF |
-| learned decoder | route goal | goal embeddings + decoder | ✗ | (possible) | avoids | mixed | mixed | R | GRIF/MCIL |
+| belief / goal-trained | route goal | **privileged** goal input + decoder | ✗ | ✗ (counts) | avoids by construction | n/a | n/a | R | QMDP, SOM, HRL workers (HAC/HIRO), MCIL/GRIF |
+
+Out of scope as a competitor: the goal-trained (belief) listener uses privileged goal inputs and a separate decoder, so it is
+neither architecture-blind nor a realistic replay method; it is kept only as a diagnostic of mechanism M5. Realistic
+candidates: TCHR, TCHR-log, canonical replay.
 
 Exploratory, discarded: count-only TCHR (drifts with learned speaker), any-goal TCHR (no speed), dropmsg (collapse), fixed-schedule decay (erratic), embedding listener v1 (fails), count-based canonical (not continuous-ready).
 
 ### 5.1 Canonical-message screen so far (8 seeds, same seeds per row)
-| Setting | none | TCHR | canon | canon_rel | goal-trained ref. |
-|---|---|---|---|---|---|
-| MLP, K=3 | 0.199 | 0.391 | 0.556 | 0.547 | 0.580 |
-| Attn, learned, K=3 | 0.808 | 0.803 | **0.946** | 0.826 | 0.789 |
-| Attn, learned, K=8 | 0.523 | 0.423 | 0.594 | 0.572 | 0.751 |
-| Attn, q=0.5, K=3 | 0.495 | 0.345 | 0.580 | **0.616** | 0.540 |
+| Setting | none | TCHR | canon | canon_rel |
+|---|---|---|---|---|
+| MLP, K=3 | 0.199 | 0.391 | 0.556 | 0.547 |
+| Attn, learned, K=3 | 0.808 | 0.803 | **0.946** | 0.826 |
+| Attn, learned, K=8 | 0.523 | 0.423 | 0.594 | 0.572 |
+| Attn, q=0.5, K=3 | 0.495 | 0.345 | 0.580 | **0.616** |
 
 AUC moves the same way (e.g. attn K=3: canon 0.707 vs TCHR 0.552). Pending: q=0.75, 0.9, perfect K=8/12, continuous messages.
 
@@ -158,7 +161,7 @@ Not found anywhere: the communication trap itself, its lock-in condition, the ch
 ## 8. Open questions
 
 1. Does canonical replay hold up in the remaining settings and with continuous messages? (screen running)
-2. Replicate canonical replay (3 × 32 seeds) if the screen holds; compare to goal-trained reference.
+2. Replicate canonical replay (3 × 32 seeds) if the screen holds, against none, standard, TCHR and TCHR-log.
 3. Why does canonicalising **all** samples help much more than relabeled-only at attn K=3 (0.946 vs 0.826) but not elsewhere?
 4. Does canonical replay remove the q=0.75 heavy-relabeling penalty (P9)?
 5. Formalise M5: a bound on the value error from training on noisy messages vs their mode.
