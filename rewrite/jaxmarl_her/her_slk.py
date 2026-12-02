@@ -84,7 +84,7 @@ LEARN_START, TARGET_EVERY = 10000, 200
 DL = 2 + 3 * K                                   # listener observation length
 OBS, ACT = max(K, DL) + 2 + (1 if a.emb else 0), max(K, 5)   # emb: one extra column flags a goal input
 CODE = {"none": 0, "naive": 1, "consistent": 2, "regen": 3, "naive_regen": 4, "mask": 5, "masknull": 6, "maskdiff": 7, "reweight": 8,
-        "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "belief": 12, "emb": 13, "borrow": 14, "gated": 15}
+        "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "belief": 12, "emb": 13, "borrow": 14, "gated": 15, "borrow_gate": 16, "borrow_decay": 17}
 NEVAL = 20
 
 
@@ -300,6 +300,11 @@ def make_train(code0, code1=None):
             gate = jnp.clip(mutual_info(dZM) / jnp.maximum(mutual_info(chan), 1e-3), 0.0, 1.0)
             rel_g = (jax.random.uniform(jax.random.fold_in(r4, 4), (B,)) < a.ratio * gate) & avail & (code == 15)
             rel = rel | rel_g
+            # borrow_gate: borrowed messages, ratio rho * (1 - gate): relabel heavily while the listener ignores words,
+            # back off to original data once it listens. borrow_decay: borrowed messages, rho decays linearly to rho/4.
+            rho_m = jnp.where(code == 16, a.ratio * (1.0 - gate), a.ratio * (1.0 - 0.75 * it / NU))
+            rel_m = (jax.random.uniform(jax.random.fold_in(r4, 5), (B,)) < rho_m) & avail & ((code == 16) | (code == 17))
+            rel = rel | rel_m
             goal = jnp.where(rel, ach, g0)
             rel_any = (jax.random.uniform(jax.random.fold_in(r4, 1), (B,)) < a.ratio) & (code == 10)
             goal = jnp.where(rel_any, jax.random.randint(jax.random.fold_in(r4, 2), (B,), 0, K), goal)
@@ -312,7 +317,7 @@ def make_train(code0, code1=None):
             # borrow: the message of a fresh episode (this iteration, current speaker) whose original goal is z
             cand = (ep["goal"][None, :] == goal[:, None]) * (1.0 + jax.random.uniform(jax.random.fold_in(r5, 2), (B, NE)))
             m_bor = jnp.where(cand.max(-1) > 0, ep["msg"][jnp.argmax(cand, -1)], m_emp)
-            msg = jnp.where(rel & (code == 14), m_bor, msg)
+            msg = jnp.where(rel & ((code == 14) | (code == 16) | (code == 17)), m_bor, msg)
             msg = jnp.where((code == 3) | (code == 4), m_orig, msg)
             moh = jax.nn.one_hot(msg, K)
             moh = jnp.where((rel & (code == 5))[:, None], 0.0, moh)   # mask: relabeled samples carry no message
