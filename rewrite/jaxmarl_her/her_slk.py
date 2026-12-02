@@ -45,6 +45,10 @@ p.add_argument("--switch_at", type=float, default=-1.0, help="fraction of traini
 p.add_argument("--after", default="", help="method used after --switch_at")
 p.add_argument("--out", default="results/slk.json")
 p.add_argument("--seed", type=int, default=0)
+p.add_argument("--listener", default="mlp", choices=["mlp", "attn"],
+               help="attn: listener attends over landmarks with a message-derived query (speaker keeps the MLP)")
+p.add_argument("--batch", type=int, default=32, help="listener minibatch size")
+p.add_argument("--ne", type=int, default=20, help="episodes collected per update (fewer = more updates per env step)")
 a = p.parse_args()
 K = a.k
 
@@ -68,7 +72,7 @@ class SpeakerListenerK(SimpleSpeakerListenerMPE):
 
 env = SpeakerListenerK(K)
 T = env.max_steps
-NE, B, GAMMA, LR = 20, 32, 0.9, 0.005
+NE, B, GAMMA, LR = a.ne, a.batch, 0.9, 0.005
 NU = int(a.timesteps // (NE * T))
 BUF_EP = int(1e5 // T)
 LEARN_START, TARGET_EVERY = 10000, 200
@@ -90,7 +94,33 @@ class QNetwork(nn.Module):
         return nn.Dense(self.action_dim)(x)
 
 
-net = QNetwork(ACT, a.hidden, a.layers)
+class AttnNet(nn.Module):
+    """Speaker: the usual MLP. Listener: query from the message, keys from (relative position, landmark id),
+    attention-pooled landmark features feed a Q head shared across landmarks."""
+    hidden_size: int
+
+    @nn.compact
+    def __call__(self, x):
+        h = self.hidden_size
+        spk = QNetwork(ACT, h, a.layers, name="speaker")(x)
+        vel = x[..., :2]
+        rel = x[..., 2:2 + 2 * K].reshape(x.shape[:-1] + (K, 2))
+        comm = x[..., 2 + 2 * K:2 + 3 * K]
+        ids = jnp.broadcast_to(jnp.eye(K), x.shape[:-1] + (K, K))
+        ent = jnp.concatenate([rel, ids], -1)
+        q = nn.Dense(h)(nn.relu(nn.Dense(h)(comm)))
+        kf = nn.Dense(h)(nn.relu(nn.Dense(h)(ent)))
+        vf = nn.Dense(h)(nn.relu(nn.Dense(h)(jnp.concatenate([rel], -1))))
+        att = jax.nn.softmax(jnp.einsum("...h,...kh->...k", q, kf) / jnp.sqrt(h), -1)
+        pooled = jnp.einsum("...k,...kh->...h", att, vf)
+        prel = jnp.einsum("...k,...kd->...d", att, rel)
+        z = jnp.concatenate([vel, prel, pooled], -1)
+        lis = nn.Dense(5)(nn.relu(nn.Dense(h)(nn.relu(nn.Dense(h)(z)))))
+        lis = jnp.concatenate([lis, jnp.zeros(lis.shape[:-1] + (ACT - 5,))], -1)
+        return jnp.where(x[..., -1:] > 0.5, lis, spk)
+
+
+net = AttnNet(a.hidden) if a.listener == "attn" else QNetwork(ACT, a.hidden, a.layers)
 PADL = OBS - 2 - DL
 
 
@@ -136,13 +166,16 @@ def make_train(code0, code1=None):
             m = jnp.argmax(net.apply(params, jax.vmap(speaker_obs)(goal))[:, :K], -1)
             return jnp.where(jax.random.uniform(r1, m.shape) < eps, jax.random.randint(r2, m.shape, 0, K), m)
 
-        def rollout(params, rng, eps, n, greedy_only=False, shuffle=False):
+        def rollout(params, rng, eps, n, greedy_only=False, shuffle=False, alt=None, swap_at=0):
+            """alt: if given, from step swap_at on the speaker sends its message for goal alt instead of the true goal."""
             rng, rr, rm = jax.random.split(rng, 3)
             _, st = jax.vmap(env.reset)(jax.random.split(rr, n))
             msg = speak(params, st.goal, rm, 0.0 if greedy_only else eps)
+            msg_alt = msg if alt is None else speak(params, alt, rm, 0.0)
 
-            def step(carry, _):
+            def step(carry, tt):
                 st, rng = carry
+                sent = jnp.where(tt >= swap_at, msg_alt, msg)
                 rng, ra, re, rs = jax.random.split(rng, 4)
                 cm = jnp.roll(st.c[:, 0], 1, 0) if shuffle else st.c[:, 0]
                 o = jax.vmap(listener_obs)(st.p_pos, st.p_vel[:, 1], cm)
@@ -150,10 +183,10 @@ def make_train(code0, code1=None):
                 if not greedy_only:
                     mv = jnp.where(jax.random.uniform(re, mv.shape) < eps, jax.random.randint(ra, mv.shape, 0, 5), mv)
                 _, st2, _, _, _ = jax.vmap(env.step_env)(jax.random.split(rs, n), st,
-                                                         {"speaker_0": msg, "listener_0": mv})
+                                                         {"speaker_0": sent, "listener_0": mv})
                 return (st2, rng), ((st.p_pos, st.p_vel[:, 1], st.c[:, 0], mv), (st2.p_pos, st2.p_vel[:, 1], st2.c[:, 0]))
 
-            (_, rng), (rec, nxt) = jax.lax.scan(step, (st, rng), None, T)
+            (_, rng), (rec, nxt) = jax.lax.scan(step, (st, rng), jnp.arange(T))
             cat = lambda x, y: jnp.concatenate([x, y[-1:]], 0).swapaxes(0, 1)
             return dict(pos=cat(rec[0], nxt[0]), vel=cat(rec[1], nxt[1]), comm=cat(rec[2], nxt[2]),
                         mv=rec[3].swapaxes(0, 1), msg=msg, goal=st.goal), rng
@@ -168,6 +201,22 @@ def make_train(code0, code1=None):
             ms = jnp.argmax(net.apply(params, jax.vmap(speaker_obs)(jnp.arange(K)))[:, :K], -1)
             distinct = (jax.nn.one_hot(ms, K).sum(0) > 0).sum().astype(jnp.float32)
             return jnp.concatenate([evaluate1(params, rng, False), evaluate1(params, rng, True), distinct[None]])
+
+        def intervene(params, rng, swap_at):
+            """Send the speaker's message for a different goal j != g from step swap_at on (0: whole episode).
+            Returns the fraction of episodes ending within radius of j (follows) and of g (stays)."""
+            n = 512
+            r1, r2 = jax.random.split(rng)
+            _, st = jax.vmap(env.reset)(jax.random.split(jax.random.split(r1, 3)[1], n))   # same reset key as rollout
+            alt = (st.goal + jax.random.randint(r2, (n,), 1, K)) % K
+            ep, _ = rollout(params, r1, 0.0, n, True, False, alt, swap_at)
+            fin = ep["pos"][:, -1]
+            near = lambda g: (jnp.linalg.norm(fin[:, 1] - fin[jnp.arange(n), 2 + g], axis=-1) < a.radius).mean()
+            return jnp.stack([near(alt), near(ep["goal"])])
+
+        def evaluate_final(params, rng):
+            r1, r2, r3 = jax.random.split(rng, 3)
+            return jnp.concatenate([evaluate(params, r1), intervene(params, r2, 0), intervene(params, r3, T // 2)])
 
         def update(carry, it):
             params, tparams, opt, buf, rng, cKM, cGM, cZM = carry
@@ -242,7 +291,7 @@ def make_train(code0, code1=None):
         (params, *_), (evs, mis, snaps) = jax.lax.scan(update, (params, params, opt, buf, rng, z, z, z), jnp.arange(NU))
         sel = jnp.arange(NU // NEVAL - 1, NU, NU // NEVAL)[:NEVAL]
         rng, re = jax.random.split(rng)
-        return evs[sel], mis[sel], snaps[sel], evaluate(params, re)
+        return evs[sel], mis[sel], snaps[sel], evaluate_final(params, re)
 
     return train
 
@@ -258,11 +307,14 @@ if __name__ == "__main__":
         res["methods"][m] = dict(curve=curve.tolist(), mi=mi.tolist(), final=final.tolist(),
                                  cooc=snaps.tolist(), cooc_cols=["(G,M) logged", "(K,M) trained"],
                                  cols=["return", "success", "return_shuffled", "success_shuffled", "distinct_msgs"],
+                                 final_cols=["return", "success", "return_shuffled", "success_shuffled", "distinct_msgs",
+                                             "cf_follow", "cf_stay", "swap_follow", "swap_stay"],
                                  mi_cols=["I(G;M)", "I(K;M)", "I(Z;M)"])
         se = lambda x: x.std() / a.seeds ** .5
         fr, fs = final[:, 0], final[:, 1]
         print(f"K={K} {m:12s} return {fr.mean():7.2f} ± {se(fr):.2f} | success {fs.mean():.3f} ± {se(fs):.3f} | "
               f"msg-use {(fs - final[:, 3]).mean():.3f} / {(fr - final[:, 2]).mean():.2f} | distinct "
               f"{final[:, 4].mean():.1f}/{K} | I(G;M) {mi[:, -1, 0].mean():.2f} I(K;M) {mi[:, -1, 1].mean():.2f} I(Z;M) {mi[:, -1, 2].mean():.2f} bits "
-              f"| AUC {curve[..., 1].mean():.3f} ({time.time() - t0:.0f}s)", flush=True)
+              f"| AUC {curve[..., 1].mean():.3f} | counterfactual follow {final[:, 5].mean():.3f} stay {final[:, 6].mean():.3f} "
+              f"| mid-swap follow {final[:, 7].mean():.3f} stay {final[:, 8].mean():.3f} ({time.time() - t0:.0f}s)", flush=True)
     json.dump(res, open(a.out, "w"))

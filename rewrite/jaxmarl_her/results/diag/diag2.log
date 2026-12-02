@@ -1,0 +1,25 @@
+### --k 3 --seeds 16 --listener attn --fixed_speaker 1.0 --methods none,naive,consistent --out results/diag/attn_oracle_K3.json
+K=3 none         return  -20.93 ± 1.62 | success 0.903 ± 0.034 | msg-use 0.576 / 25.77 | distinct 2.9/3 | I(G;M) 1.58 I(K;M) 1.58 I(Z;M) 1.14 bits | AUC 0.418 (67s)
+K=3 naive        return  -48.74 ± 0.87 | success 0.322 ± 0.022 | msg-use -0.017 / -0.85 | distinct 2.9/3 | I(G;M) 1.58 I(K;M) 0.10 I(Z;M) 0.08 bits | AUC 0.225 (97s)
+K=3 consistent   return  -21.71 ± 1.85 | success 0.914 ± 0.034 | msg-use 0.593 / 26.08 | distinct 3.0/3 | I(G;M) 1.58 I(K;M) 1.54 I(Z;M) 1.20 bits | AUC 0.645 (128s)
+### --k 8 --seeds 16 --listener attn --fixed_speaker 1.0 --methods none,naive,consistent --out results/diag/attn_oracle_K8.json
+K=8 none         return  -79.29 ± 18.85 | success 0.527 ± 0.062 | msg-use 0.452 / 19.14 | distinct 6.7/8 | I(G;M) 3.00 I(K;M) 3.00 I(Z;M) 1.36 bits | AUC 0.170 (74s)
+K=8 naive        return  -58.98 ± 0.48 | success 0.129 ± 0.003 | msg-use 0.000 / -0.06 | distinct 6.0/8 | I(G;M) 3.00 I(K;M) 0.16 I(Z;M) 0.00 bits | AUC 0.106 (108s)
+K=8 consistent   return  -34.69 ± 2.77 | success 0.765 ± 0.037 | msg-use 0.646 / 26.33 | distinct 7.5/8 | I(G;M) 3.00 I(K;M) 2.89 I(Z;M) 1.76 bits | AUC 0.566 (142s)
+### --k 12 --seeds 16 --listener attn --fixed_speaker 1.0 --methods none,naive,consistent --out results/diag/attn_oracle_K12.json
+K=12 none         return  -95.29 ± 15.04 | success 0.245 ± 0.049 | msg-use 0.218 / 10.08 | distinct 8.2/12 | I(G;M) 3.58 I(K;M) 3.58 I(Z;M) 0.88 bits | AUC 0.054 (75s)
+K=12 naive        return  -61.19 ± 0.51 | success 0.087 ± 0.002 | msg-use 0.000 / 0.07 | distinct 7.6/12 | I(G;M) 3.58 I(K;M) 0.22 I(Z;M) 0.01 bits | AUC 0.077 (107s)
+K=12 consistent   return  -30.19 ± 2.03 | success 0.805 ± 0.029 | msg-use 0.718 / 28.51 | distinct 11.2/12 | I(G;M) 3.58 I(K;M) 3.53 I(Z;M) 1.96 bits | AUC 0.578 (140s)
+### --k 3 --seeds 16 --listener attn --methods none,naive,consistent --out results/diag/attn_K3.json
+K=3 none         return  -25.00 ± 1.75 | success 0.820 ± 0.039 | msg-use 0.504 / 22.46 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.34 I(Z;M) 1.04 bits | AUC 0.380 (66s)
+K=3 naive        return  -47.93 ± 0.66 | success 0.355 ± 0.015 | msg-use 0.018 / 0.63 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 0.09 I(Z;M) 0.03 bits | AUC 0.245 (95s)
+K=3 consistent   return  -31.43 ± 2.66 | success 0.871 ± 0.032 | msg-use 0.554 / 23.04 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.29 I(Z;M) 1.15 bits | AUC 0.600 (126s)
+### --k 8 --seeds 16 --listener attn --methods none,naive,consistent --out results/diag/attn_K8.json
+K=8 none         return  -65.91 ± 10.60 | success 0.401 ± 0.067 | msg-use 0.332 / 14.51 | distinct 7.1/8 | I(G;M) 2.41 I(K;M) 2.41 I(Z;M) 1.06 bits | AUC 0.126 (75s)
+K=8 naive        return  -59.06 ± 0.45 | success 0.126 ± 0.002 | msg-use -0.001 / 0.05 | distinct 7.1/8 | I(G;M) 2.41 I(K;M) 0.13 I(Z;M) 0.00 bits | AUC 0.108 (109s)
+K=8 consistent   return  -50.81 ± 2.08 | success 0.393 ± 0.047 | msg-use 0.266 / 8.50 | distinct 7.3/8 | I(G;M) 2.47 I(K;M) 2.39 I(Z;M) 0.63 bits | AUC 0.275 (143s)
+### --k 12 --seeds 16 --listener attn --methods none,naive,consistent --out results/diag/attn_K12.json
+K=12 none         return  -85.29 ± 9.02 | success 0.239 ± 0.050 | msg-use 0.205 / 8.14 | distinct 8.6/12 | I(G;M) 2.67 I(K;M) 2.67 I(Z;M) 0.85 bits | AUC 0.047 (86s)
+K=12 naive        return  -61.29 ± 0.45 | success 0.087 ± 0.003 | msg-use -0.001 / -0.00 | distinct 8.8/12 | I(G;M) 2.68 I(K;M) 0.15 I(Z;M) 0.01 bits | AUC 0.076 (135s)
+K=12 consistent   return  -53.39 ± 2.90 | success 0.349 ± 0.063 | msg-use 0.261 / 7.99 | distinct 9.0/12 | I(G;M) 2.74 I(K;M) 2.68 I(Z;M) 0.73 bits | AUC 0.220 (170s)
+DONE
