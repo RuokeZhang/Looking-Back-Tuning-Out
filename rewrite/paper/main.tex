@@ -95,7 +95,7 @@ to only from how often they co-occur in replay. Under standard relabeling that c
 own mapping and degrades until replayed messages say little about the reward goal. The degradation follows the
 listener's behaviour. A listener that does not yet attend to messages walks to whichever landmark it can reach,
 relabeling pairs every message with that landmark, and the replay gives it no reason to start attending. We call this
-loop the \emph{communication trap}. It is silent: standard relabeling raises success to exactly the level of a policy
+loop the \emph{communication trap}. It is silent: standard relabeling raises success to the level of a policy
 that ignores the speaker, with very little variance across seeds, so the return curve shows progress. Our contributions
 are the following.
 \begin{itemize}
@@ -346,7 +346,7 @@ advantage of the nearest landmark four steps). For each of the 40 cells (five re
 proposition then gives the fraction of (state, word) pairs in which ignoring the word is \emph{not} self-confirming. That
 fraction orders the cells by final message use (\cref{fig:phase}, right; Spearman 0.85 over all cells and 0.94 over the
 cells with $q\ge0.75$). Every cell predicted to be locked in on a majority of states has message use at most 0.016, and
-every cell with $q\ge0.75$ predicted to be free on a majority communicates. The prediction covers both rules with one
+every cell with $q\ge0.75$ predicted to be free on a majority has message use of at least 0.023 (most above 0.07). The prediction covers both rules with one
 formula, including TCHR's failure at $q=0.75,\rho=0.8$ and success at $\rho=0.6$. Cells with $q\le0.5$ fail even where
 listening is not locked in, which shows the second condition the proposition does not cover: the channel must carry
 enough information for listening to be learned at all. Replay information measured at the end of training orders the
