@@ -39,3 +39,5 @@ The appendix gives exact predictions for the policy updates and for coverage of 
 ## Learning which hindsight goals to batch
 
 The [rotated docking experiment](meta_pairing/README.md) trains a teacher on the student's return after one replay update. The [transfer experiments](meta_pairing_transfer/README.md) vary socket spacing, feedback budget and pendulum reset distribution. Both directories include the CUDA programs, commands and results from each seed.
+
+[Whole-batch, near-stationary, Adam and direct-search controls](whole_batch_audit/README.md) report the actual displacement after the optimizer step.
