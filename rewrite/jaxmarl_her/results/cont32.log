@@ -1,0 +1,9 @@
+### continuous 32 seeds, sparse
+none        return  -20.11 ± 2.03 | success 0.850 ± 0.035 | msg-use: return gap  28.41 ± 1.29, success gap 0.561 | msg spread 1.38 | AUC -34.84 (96s)
+naive       return  -45.36 ± 0.32 | success 0.356 ± 0.006 | msg-use: return gap   0.43 ± 0.19, success gap 0.014 | msg spread 1.39 | AUC -48.98 (175s)
+consistent  return  -12.40 ± 0.08 | success 0.989 ± 0.002 | msg-use: return gap  33.33 ± 0.30, success gap 0.656 | msg spread 1.39 | AUC -19.92 (247s)
+### continuous 32 seeds, dense
+none        return  -14.92 ± 0.29 | success 0.177 ± 0.025 | msg-use: return gap  30.72 ± 0.41, success gap 0.115 | msg spread 1.38 | AUC -18.95 (74s)
+naive       return  -35.12 ± 0.62 | success 0.052 ± 0.005 | msg-use: return gap  11.79 ± 0.52, success gap -0.003 | msg spread 1.39 | AUC -36.81 (122s)
+consistent  return  -13.51 ± 0.12 | success 0.159 ± 0.026 | msg-use: return gap  32.32 ± 0.36, success gap 0.100 | msg spread 1.39 | AUC -17.65 (172s)
+DONE

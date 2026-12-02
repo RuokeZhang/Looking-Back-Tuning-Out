@@ -1,0 +1,455 @@
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage[preprint]{icml2026}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage[capitalize,noabbrev]{cleveref}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\input{figures/numbers.tex}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\MI}{I}
+
+\icmltitlerunning{Hindsight Relabeling When Your Teammates Know the Goal}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{Walking With Others:\\ Hindsight Relabeling When Your Teammates Know the Goal}
+  \begin{icmlauthorlist}
+    \icmlauthor{Ming Yan}{uw}
+  \end{icmlauthorlist}
+  \icmlaffiliation{uw}{University of Washington, Seattle, WA, USA}
+  \icmlcorrespondingauthor{Ming Yan}{project repository}
+  \icmlkeywords{hindsight relabeling, multi-agent reinforcement learning, emergent communication, goal-conditioned RL}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+Hindsight relabeling turns failed goal-reaching attempts into successes for the goals that were actually reached.
+It is justified only when nothing in the world depends on the goal except the reward. In multi-agent systems this
+assumption fails whenever a teammate observes the goal: a speaker tells a listener where to go, an instructor
+writes an instruction, a partner reads the shared target. Relabeling the goal while keeping what the teammate said
+for the \emph{original} goal garbles the teammate's channel in the replay buffer. We show that this collapses
+learned communication: on JaxMARL's speaker--listener task, standard hindsight relabeling drives the listener's
+use of the message to zero ($\MUSLsparseNaive$ vs.\ $\MUSLsparseNone$ without relabeling). We propose
+\emph{teammate-consistent hindsight replay}: relabel only to goals the teammate can express, and re-ask the teammate
+what it would have said for the relabeled goal. For communication (``cheap talk'') this correction is exact and
+needs no importance weights. Across discrete and continuous speaker--listener tasks, the two-way reference task and
+a new task whose reward requires a joint physical act, the correction turns hindsight from harmful into helpful:
+for example, continuous speaker--listener success rises from $\CONTsparseNaive$ (naive) and $\CONTsparseNone$ (no
+relabeling) to $\CONTsparseCons$, and joint-act success from $\DOORNaive$ and $\DOORNone$ to $\DOORCons$.
+\end{abstract}
+
+\section{Introduction}
+
+\begin{quote}\small\itshape
+When I walk along with two others, they may serve me as my teachers.\\
+\upshape --- Confucius, \emph{Analects} VII (Legge translation)
+\end{quote}
+
+Goal-conditioned agents learn slowly when success is rare. Hindsight experience replay (HER) fixes this by
+pretending, after the fact, that the goal was whatever the agent achieved \citep{kaelbling1993goals,andrychowicz2017her}.
+The trick is sound because the environment does not care which goal the agent was pursuing: the same actions lead to
+the same states under every goal, so a trajectory that reached $z$ is a valid demonstration of reaching $z$.
+Refinements correct the remaining bias when the \emph{environment} is stochastic \citep{schramm2023usher} and choose
+which goals to relabel with \citep{fang2019cher,ren2019hgg,eysenbach2020rewriting,li2020generalized,chuck2025hint}.
+
+In multi-agent systems the environment includes other learners, and they often \emph{do} care about the goal.
+A speaker sees the target and tells a listener where to go; an instructor writes an instruction for a follower;
+every member of a goal-conditioned team receives the shared goal
+\citep{lowe2017maddpg,mordatch2018emergence,nimonkar2025icrl}. When the follower's goal is relabeled from $g$ to $z$,
+the replay buffer still contains what the speaker said \emph{for $g$}. The relabeled sample then claims that the
+message for $g$ is good evidence for going to $z$. Do this for most of the replay and messages stop carrying
+information about goals at all.
+
+We make three contributions.
+\begin{enumerate}
+\item \textbf{A failure mode.} Standard hindsight relabeling silently destroys learned communication
+(\cref{sec:theory}). We bound the information the message carries about the goal in relabeled replay
+(\cref{prop:collapse}) and measure the collapse on JaxMARL benchmarks \citep{rutherford2024jaxmarl}: with relabeling
+ratio $0.8$, the listener's use of the message falls to near zero in four of seven task--reward settings and
+drops in all seven (\cref{tab:msguse}).
+\item \textbf{A correction.} \emph{Teammate-consistent hindsight replay} (TCHR) relabels only to goals the teammate
+can express and regenerates the teammate's goal-dependent outputs under the relabeled goal with the teammate's current
+policy. For communication channels this is exact (\cref{prop:exact}); the teammate's own hindsight, by contrast, is
+valid without correction because its partner never sees the goal (\cref{prop:speaker}).
+\item \textbf{Evidence across tasks.} On discrete and continuous speaker--listener, the two-way reference task, and a
+new ``hold the door'' task whose reward requires a joint physical act, TCHR beats both standard relabeling and no
+relabeling on every sparse-reward variant and on two of three original-reward variants (\cref{fig:main},
+\cref{tab:main}). It also increases how often agents perform the act that only works together.
+\end{enumerate}
+
+\section{Related work}
+
+\textbf{Hindsight relabeling.} HER \citep{andrychowicz2017her} builds on universal value functions
+\citep{schaul2015uvfa}. Later work chooses relabel goals by curriculum or diversity \citep{fang2019cher}, generates
+intermediate goals \citep{ren2019hgg}, casts relabeling as inverse RL \citep{eysenbach2020rewriting,li2020generalized},
+corrects bias in stochastic environments \citep{schramm2023usher}, explains its sample-efficiency gains
+\citep{zheng2024relabeling}, and relabels with goals tied to objects the agent interacted with \citep{chuck2025hint}.
+All of these treat everything except the reward as goal-independent.
+
+\textbf{Instruction relabeling.} Language-model followers are trained by relabeling instructions to match what the
+model did \citep{zhang2023hir,zhang2025openended,zhang2025hindsightreplay}. The relabeler there is an external
+procedure for a single policy. In our setting the instruction comes from a \emph{learning teammate}, and the
+consistent relabel comes from that teammate's own current policy.
+
+\textbf{Emergent communication and replay.} Agents can learn to communicate by backpropagating through the channel
+\citep{foerster2016dial} or by RL on discrete messages \citep{lowe2017maddpg,mordatch2018emergence}; see
+\citet{lazaridou2020survey}. Inductive biases such as positive signalling help protocols form
+\citep{eccles2019biases}, and message use should be measured by intervention rather than inferred from reward
+\citep{lowe2019pitfalls}. Closest to us, \citet{ahilan2021correcting} regenerate replayed messages with the speaker's
+current policy to correct for \emph{staleness}; HER appears only in their related work. ETHER
+\citep{denamganai2023ether} goes the other way, using emergent language as the goal representation for a single
+agent's HER.
+
+\textbf{Goal-conditioned MARL and learning from teammates.} Independent contrastive RL reaches shared goals with
+future-state relabeling \citep{nimonkar2025icrl,eysenbach2022contrastive,cppo2026}. Agents also learn from teammates
+by sharing selected experience \citep{gerstgrasser2023super}, relabeling each other's outcomes \citep{liu2019cer},
+learning to teach \citep{omidshafiei2019lectr}, or shaping each other's updates
+\citep{foerster2018lola,duque2025advantage}. To our knowledge, no prior work asks what relabeling does when a
+teammate's behaviour depends on the relabeled goal.
+
+\section{When teammates know the goal}\label{sec:theory}
+
+\textbf{Setting.} A team has a \emph{speaker} that observes the goal $g\sim p(g)$ and a \emph{listener} that does
+not. The speaker sends a message $m\sim\pi_s(\cdot\mid g)$; the listener acts on its observation $o_t$ and $m$.
+The team reward $r(s_{t+1},g)$ depends on the goal. We call a goal-dependent output \emph{cheap talk} if it affects
+only other agents' observations and not the physical dynamics. Messages and instructions are cheap talk; holding a
+door is not. The listener never sees $g$, so its value function $Q_\ell(o,m,a)$ can depend on the goal only through
+the message. Training it on replay estimates
+\begin{equation}\label{eq:listener}
+Q_\ell(o,m,a)\;=\;\sum_k p_{\text{train}}(k\mid m)\,Q_k(o,a),
+\end{equation}
+where $Q_k$ is the value of pursuing goal $k$ and $p_{\text{train}}(k\mid m)$ is how often message $m$ co-occurs
+with reward goal $k$ in the replay the listener trains on. At deployment the relevant quantity is the speaker's
+posterior $p(g=k\mid m)\propto p(k)\pi_s(m\mid k)$. So relabeling has to preserve the speaker's channel
+$\pi_s(m\mid k)$.
+
+\textbf{Naive relabeling garbles the channel.} With probability $\rho$ a replayed sample's goal is replaced by a
+hindsight goal $z$ (for example, the landmark the listener reached), and the logged message is kept. Let $B$ indicate
+whether the sample was relabeled, and let $K$ be the goal used for the reward.
+
+\begin{proposition}[Collapse]\label{prop:collapse}
+Under naive relabeling, the information the message carries about the reward goal in training data satisfies
+\[
+\MI_{\text{train}}(K;M)\;\le\;(1-\rho)\,\MI(G;M)+\rho\,\MI(Z;M).
+\]
+If the listener's behaviour does not yet depend on the message, then $\MI(Z;M)=0$ and
+$\MI_{\text{train}}(K;M)\le(1-\rho)\MI(G;M)$.
+\end{proposition}
+\begin{proof}
+By the chain rule, $\MI(K;M)\le \MI(K,B;M)=\MI(B;M)+\MI(K;M\mid B)$. Relabeled and original samples are drawn from
+the same episodes and keep the logged message; if the decision to relabel does not depend on the message (a fixed
+relabel probability; with on-target relabeling this holds approximately, since availability depends on the
+trajectory), $M$ has the same distribution in both branches and $\MI(B;M)=0$. Then $\MI(K;M\mid B)=(1-\rho)\MI(G;M)+\rho\MI(Z;M)$. If the listener ignores the message, its
+achieved outcome $Z$ is independent of $M$.
+\end{proof}
+
+The second part describes a trap. Early in training listeners ignore messages, so the relabeled fraction of
+replay carries \emph{no} information about which message goes with which goal. The more one relabels, the weaker
+the listener's incentive to start listening, and an unused message stays unused. \Cref{tab:msguse} shows the
+corresponding drop in message use in every setting we ran.
+
+\textbf{Re-asking the teammate restores the channel.} Teammate-consistent relabeling replaces the logged message with
+$m'\sim\pi_s(\cdot\mid z)$, a draw from the speaker's current behaviour policy for the relabeled goal.
+
+\begin{proposition}[Exact correction for cheap talk]\label{prop:exact}
+Suppose the goal-dependent output is cheap talk and the listener is trained by one-step off-policy TD. Then a
+consistently relabeled sample $\big((o_t,m'),a_t,(o_{t+1},m'),r(s_{t+1},z)\big)$ is distributed as a transition of the
+listener's decision problem under goal $z$ and message $m'\sim\pi_s(\cdot\mid z)$. In particular, the relabeled
+replay has channel $p_{\text{train}}(m\mid k)=\pi_s(m\mid k)$ for every $k$, and
+$\MI(Z;M')=\MI(Z;\pi_s(Z))$ regardless of whether the listener currently uses the message.
+\end{proposition}
+\begin{proof}
+Cheap talk does not enter the dynamics, so $s_{t+1}\sim P(\cdot\mid s_t,a_t)$ is the same whichever message was sent.
+The action $a_t$ is the learner's own, which one-step off-policy TD conditions on. The only goal-dependent quantities
+are the reward, recomputed for $z$, and the message, redrawn from $\pi_s(\cdot\mid z)$. The channel statement follows
+because $m'$ is drawn from $\pi_s(\cdot\mid z)$ for every relabeled $z$.
+\end{proof}
+
+Two conditions are needed. First, the hindsight goal must be one the speaker can express, otherwise $\pi_s(\cdot\mid z)$
+is uninformative. We therefore relabel only to task goals the listener actually reached (\emph{on-target} relabeling).
+Second, $\MI(Z;\pi_s(Z))$ is large only if the speaker's map from goals to messages is close to one-to-one. TCHR
+preserves and exploits a protocol; it does not create one (\cref{sec:ablation}).
+
+\textbf{The speaker's own hindsight is already valid.} The speaker needs to learn which message makes the listener
+reach which goal.
+
+\begin{proposition}[Speaker hindsight]\label{prop:speaker}
+If the listener does not observe $g$, then for any goal $k$, the logged pair $(m,\mathbf{1}[\text{listener reached }k])$
+is an unbiased sample of $Q_s(k,m)=\Pr(\text{listener reaches }k\mid m)$, whatever goal $g$ was pursued.
+\end{proposition}
+\begin{proof}
+Given $m$, the listener's trajectory does not depend on $g$, so the outcome for $k$ has the same law as if the goal had
+been $k$.
+\end{proof}
+
+So relabeling the \emph{speaker} needs no correction. The asymmetry is the point of this paper: whether relabeling is
+valid for an agent depends on whether the \emph{other} agents condition on the goal. Physical goal-dependent outputs
+(holding a door) cannot be regenerated without a model. On-target relabeling sidesteps this by choosing only keys
+whose physical act was actually performed.
+
+\begin{algorithm}[t]
+\caption{Teammate-consistent hindsight replay (listener update)}\label{alg:tchr}
+\begin{algorithmic}
+\STATE Sample transition $t$ of episode $(\tau,g,m)$ from replay
+\STATE With prob.\ $\rho$: pick $z$ among \emph{task goals reached} in $\tau$ after $t$ (on-target); else $z\gets g$
+\IF{relabeled}
+\STATE $m'\sim\pi_s(\cdot\mid z)$ \COMMENT{re-ask the teammate, behaviour policy}
+\ELSE
+\STATE $m'\gets m$
+\ENDIF
+\STATE Rebuild $o_t,o_{t+1}$ with $m'$; recompute $r(s_{t+1},z)$
+\STATE TD update of $Q_\ell$ on $\big((o_t,m'),a_t,(o_{t+1},m'),r\big)$
+\STATE Speaker: regress $Q_s(k,m)$ on whether the listener reached $k$, for random $k$ (\cref{prop:speaker})
+\end{algorithmic}
+\end{algorithm}
+
+\section{Experiments}
+
+\textbf{Benchmarks.} We use JaxMARL's MPE communication tasks \citep{rutherford2024jaxmarl}.
+\emph{Speaker--listener} (S--L): a static speaker sees the goal landmark's colour and the listener must navigate to it
+(discrete actions, and the continuous-action variant where the message is a vector in $[0,1]^3$).
+\emph{Reference}: two agents each see the \emph{other's} goal and must both speak and move, so every message
+is relabeled by a goal-aware partner in both directions. \emph{Hold the door} (ours, built on S--L): the speaker also
+chooses each step which of three doors to hold, and the team is rewarded only while the listener is on goal landmark
+$k$ \emph{and} the speaker holds door $k$, a joint physical act neither agent can perform alone. Each task is run with
+its original dense reward (JaxMARL's return convention) and with a sparse reward (within $0.1$ of the goal), the
+regime hindsight is designed for.
+
+\textbf{Learners.} All discrete experiments use JaxMARL's Q-learning hyperparameters (RAdam, learning rate $0.005$
+with linear decay, $\gamma=0.9$, $10^5$-transition buffer, batch 32, hard target updates every 200 updates,
+$10^7$ environment steps) with a two-hidden-layer network. Listeners use IQL \citep{tan1993iql} in S--L and VDN
+\citep{sunehag2018vdn} for the team-rewarded movement of the reference task. The speaker sends one message per
+episode, learned by the hindsight regression of \cref{prop:speaker} with the positive-signalling bias of
+\citet{eccles2019biases}. The continuous listener is TD3 \citep{fujimoto2018td3}; the continuous speaker is a
+deterministic message actor trained through the same message critic. Only the relabeling rule differs within a
+comparison: \emph{none}, \emph{naive} (relabel, keep the logged message) and \emph{TCHR} (relabel, regenerate the
+message). The relabel ratio is $\rho=0.8$ unless stated. We report 32 seeds with standard errors.
+
+\textbf{Measuring communication.} Following \citet{lowe2019pitfalls}, \emph{message use} is the drop in performance
+when each listener hears a message from a different episode instead of its own.
+
+\textbf{Reproduction.} Running JaxMARL's official code unchanged gives S--L returns of $-71.4\pm1.9$ (VDN-FF) and
+$-33.5\pm0.3$ (PQN-VDN, its strongest baseline), and reference returns of $-54.5\pm0.4$ and $-41.8\pm1.2$. For scale, a
+scripted oracle listener scores $-14.9$ on S--L, a listener that ignores the message and heads to the centroid of the
+landmarks scores $-31.0$, and standing still scores $-67.2$; on reference the same policies score $-16.0$, $-35.0$
+and $-52.2$. Neither official baseline learns to communicate. Our episode-buffer reimplementation of VDN-FF with no
+relabeling reproduces the official S--L number ($-70.4\pm0.7$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/main_results.pdf}
+\caption{Final performance (mean $\pm$ s.e.) with no relabeling, naive hindsight relabeling and teammate-consistent
+relabeling (TCHR), $\rho=0.8$. Top row: sparse rewards and the joint-act task; bottom row: the benchmarks' original
+dense rewards (higher is better). Seeds per task are listed in \cref{tab:main}.}
+\label{fig:main}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Final performance (mean $\pm$ s.e.). Best per row in bold.}
+\label{tab:main}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Task & No relabeling & Naive HER & TCHR (ours) & seeds\\
+\midrule
+\csname @@input\endcsname figures/main_table.tex 
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Results}
+
+\textbf{Naive relabeling destroys message use; TCHR keeps it.} \Cref{tab:msguse} reports message use.
+At $\rho=0.8$, naive relabeling reduces it to near zero on S--L (sparse $\MUSLsparseNaive$), continuous S--L
+(sparse $\MUCONTsparseNaive$) and the reference task (sparse $\MUREFsparseNaive$, original reward
+$\MUREFdenseNaive$), and lowers it in the remaining three settings, as \cref{prop:collapse} predicts. TCHR keeps
+message use at or above the no-relabeling level everywhere except discrete S--L with the original reward, where it is
+within one percent of it.
+
+\begin{table}[t]
+\centering
+\caption{Message use: performance with the true message minus performance with a message from another episode.}
+\label{tab:msguse}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Task & None & Naive & TCHR\\
+\midrule
+\csname @@input\endcsname figures/msguse_table.tex 
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Hindsight helps once the channel is preserved.} On sparse tasks the effect of naive relabeling is mixed: it
+helps on discrete S--L and the reference task, does nothing on hold-the-door, and badly hurts continuous S--L. TCHR is
+best on every sparse task (\cref{fig:main}): S--L success
+$\SLsparseNone\to\SLsparseNaive\to\SLsparseCons$, continuous S--L $\CONTsparseNone\to\CONTsparseNaive\to\CONTsparseCons$,
+reference $\REFsparseNone\to\REFsparseNaive\to\REFsparseCons$. With the original dense rewards, where hindsight is not
+needed for signal, naive relabeling is harmful on all three tasks (e.g.\ S--L $\SLdenseNone$ vs.\ $\SLdenseNaive$),
+while TCHR is best on the reference task ($\REFdenseCons$ vs.\ $\REFdenseNone$ without relabeling) and on continuous
+S--L ($\CONTdenseCons$ vs.\ $\CONTdenseNone$). On discrete S--L with the original reward, no relabeling already comes
+close to the oracle and TCHR only avoids most of the damage ($\SLdenseCons$ vs.\ $\SLdenseNaive$); we count this as a
+case where TCHR does not help.
+
+\textbf{Learning speed and relabel ratio.} TCHR learns fastest (\cref{fig:curves}). The gap grows with $\rho$
+(\cref{fig:ratio}): naive relabeling's damage is largest when most replay is relabeled, while TCHR is best at every
+ratio tested on the two tasks shown.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/curves.pdf}
+\caption{Learning curves (mean $\pm$ s.e. over seeds).}
+\label{fig:curves}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/ratio.pdf}
+\caption{Final performance as a function of the relabel ratio $\rho$ (32 seeds each).}
+\label{fig:ratio}
+\end{figure}
+
+\textbf{Acts that only work together.} In hold-the-door, success requires the speaker to hold the right door while the
+listener stands on the right landmark. TCHR raises joint-act success from $\DOORNone$ (none) and $\DOORNaive$ (naive)
+to $\DOORCons$, and the number of steps per episode spent in the joint act from $2.10$ and $1.86$ to $3.27$. During
+training, the fraction of episodes containing the joint act for the commanded key rises from $0.062$ (none) and
+$0.069$ (naive) to $0.099$. Relabeling with consistent messages therefore increases how often the team actually
+performs the collaborative act, not only its final success. The door actions themselves are never regenerated; the
+on-target rule relabels only to keys whose door was actually held.
+
+\subsection{When does TCHR help? A precondition}\label{sec:ablation}
+
+\Cref{prop:exact} preserves the information in the speaker's channel, so it cannot help if that channel carries none.
+\Cref{tab:ablation} removes parts of our speaker design on sparse S--L. Without positive signalling, or with a speaker
+trained only through the joint TD target as in JaxMARL's baselines, the speaker maps the three goals to fewer than two
+distinct messages on average, and TCHR's advantage in success disappears (it still retains more message use than
+naive relabeling). The gains over JaxMARL's published numbers therefore come from two sources: a speaker design under
+which a protocol can form, and TCHR, which keeps hindsight relabeling from destroying that protocol and turns it into
+performance. Within each row of \cref{tab:main}, only the second differs.
+
+\begin{table}[t]
+\centering
+\caption{Speaker-design ablation, sparse S--L, $\rho=0.8$, 32 seeds. Entries: success (message use). PS: positive signalling.
+Last column: distinct greedy messages for the 3 goals under TCHR.}
+\label{tab:ablation}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccc}
+\toprule
+Speaker & None & Naive & TCHR & distinct\\
+\midrule
+\csname @@input\endcsname figures/ablation_table.tex 
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Limitations}
+
+TCHR needs the teammate's current policy at training time, which holds for agents trained together but not for human
+partners or fixed black-box instructors. The correction is exact only for cheap talk. For goal-dependent
+\emph{physical} behaviour, regeneration needs a model or importance weights. In a pilot with a goal-aware defender
+whose goal-dependence acted only through physical moves, naive, importance-weighted and filtered relabeling were
+within $\pm0.03$ of each other, so we do not claim a benefit there. TCHR assumes a protocol can form; under JaxMARL's
+default speaker it does not, and TCHR's performance advantage vanishes (\cref{tab:ablation}). Our tasks have three
+goals and short horizons. Scaling to large vocabularies, multi-step dialogue and language-model instructors is left
+for future work.
+
+\section{Conclusion}
+
+Hindsight relabeling assumes that the rest of the world ignores your goal. Teammates who speak, instruct or read a
+shared target do not. Relabeling the goal while keeping what the teammate said for the old goal garbles the teammate's
+channel and, at the relabel ratios used in practice, makes listeners stop listening. Re-asking the teammate what it
+would have said for the hindsight goal repairs the channel exactly for communication, and turns hindsight relabeling
+into a consistent improvement across discrete, continuous, two-way and joint-act tasks.
+
+\section*{Code and data}
+Code, per-seed results and reproduction commands are available at
+\url{https://github.com/myan266/Walking-With-Others}.
+
+\section*{Impact Statement}
+This work studies learning algorithms for cooperative agents in simulation. It does not involve human data. A method
+that makes learned communication more reliable could be used in multi-robot or human-facing systems; such deployments
+would need independent evaluation of the learned protocols.
+
+\section*{AI Disclosure Statement}
+The author used Claude Code (Anthropic) to survey the literature, implement and run experiments, analyse results,
+produce figures, and draft and edit the manuscript. All results were generated by the released code.
+
+\bibliography{refs}
+\bibliographystyle{icml2026}
+
+\newpage
+\appendix
+\onecolumn
+
+\section{Experimental details}\label{app:details}
+
+\textbf{Environments.} JaxMARL 0.2.0, \texttt{MPE\_simple\_speaker\_listener\_v4} (discrete and
+\texttt{action\_type="Continuous"}) and \texttt{MPE\_simple\_reference\_v3}, 25 steps per episode. Sparse reward:
+1 at every step on which the agent is within $0.1$ of its goal landmark (in reference, the env's per-agent mixture of
+own and global terms with \texttt{local\_ratio}$=0.5$ is kept). Success: within $0.1$ at the final step (S--L, both
+agents for reference); for hold-the-door, the joint act for the commanded key at any step.
+
+\textbf{Discrete learners.} Shared Q network with agent one-hot (JaxMARL \texttt{QNetwork}, \texttt{NUM\_LAYERS}=4,
+hidden 64; JaxMARL's MPE config uses \texttt{NUM\_LAYERS}=2, which builds a linear network). RAdam, learning rate
+$0.005$ decayed linearly, gradient clip 25, $\gamma=0.9$, $\epsilon$ from 1 to 0.05 over the first 10\% of updates,
+hard target update every 200 updates, learning starts after $10^4$ steps, buffer $10^5$ transitions stored as 4,000
+episodes, batch 32, 20 parallel episodes (500 steps) per update, $10^7$ steps. Positive signalling weight $0.1$ with
+softmax temperature $0.1$. Hindsight goals: on-target (first landmark reached after $t$) for sparse rewards; nearest
+landmark at a uniformly drawn future step for dense rewards.
+
+\textbf{Continuous learners.} TD3 listener (two 128-unit hidden layers, Adam $10^{-3}$, $\tau=0.005$, policy noise
+0.1 clipped at 0.25, exploration noise 0.1, actor delay 2, batch 128, 8 gradient steps per 500 environment steps).
+Message actor and critic with 64-unit layers; message exploration noise decays from 0.3 to 0.05 over the first 10\%
+of training; positive signalling is the mean pairwise distance between the three goal messages (weight 0.1). Sanity
+check: with the speaker replaced by a one-hot goal message, the TD3 listener reaches a return of $-14.5$ in $3\times10^6$
+steps (scripted oracle $-14.9$).
+
+\textbf{Official baselines.} JaxMARL's \texttt{vdn\_ff.py} and \texttt{pqn\_vdn\_ff.py} with their MPE configurations,
+8 seeds, unchanged except that the training scan returns its metrics instead of \texttt{None} so they can be saved
+(no effect on training).
+
+\textbf{Hardware.} One NVIDIA RTX 5090; all seeds of a configuration are vectorised with \texttt{jax.vmap}.
+A 32-seed discrete run of three methods takes about two minutes.
+
+\section{A first pilot on a grid}\label{app:grid}
+
+Before the JaxMARL experiments we ran a one-token speaker--listener game on grid mazes (the listener sees only the
+token; DQN listener, bandit speaker). Naive relabeling to arbitrary reached cells reduced success AUC to
+$0.03$--$0.07$ (no relabeling: $0.25$--$0.65$). Regeneration alone, relabeling to arbitrary cells the speaker cannot
+name, failed as well ($0.06$--$0.14$), and so did on-target relabeling without regeneration ($0.16$--$0.43$). Only
+their combination worked ($0.51$--$0.70$, the largest gain on the largest maze). This motivated the two conditions
+in \cref{sec:theory}.
+
+\section{Negative results}\label{app:negative}
+
+\textbf{Physical goal-aware partner.} A reach--avoid game with a defender that heads for the attacker's goal: naive,
+one-step importance-weighted and filtered relabeling differed by at most $0.03$ in success across three grid sizes.
+
+\textbf{An abandoned custom environment.} We first built a joint-act task in a standalone point-mass simulator. Scripted
+agents solve it, but our learner learned nothing goal-directed there even with per-agent rewards, and we did not find
+the cause. We replaced it with hold-the-door, built on the verified JaxMARL speaker--listener, and report no results
+from the abandoned environment.
+
+\textbf{Dense-reward relabeling without on-target restriction} hurt all methods on discrete S--L; with JaxMARL's
+default TD-trained speaker, all relabeling variants lost message use. These motivated the speaker design and the
+on-target rule.
+
+\end{document}
