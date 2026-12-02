@@ -85,7 +85,7 @@ LEARN_START, TARGET_EVERY = 10000, 200
 DL = 2 + 3 * K                                   # listener observation length
 OBS, ACT = max(K, DL) + 2 + (1 if a.emb else 0), max(K, 5)   # emb: one extra column flags a goal input
 CODE = {"none": 0, "naive": 1, "consistent": 2, "regen": 3, "naive_regen": 4, "mask": 5, "masknull": 6, "maskdiff": 7, "reweight": 8,
-        "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "belief": 12, "emb": 13, "borrow": 14, "gated": 15, "borrow_gate": 16, "borrow_decay": 17}
+        "tchr_emp": 9, "tchr_any": 10, "dropmsg": 11, "belief": 12, "emb": 13, "borrow": 14, "gated": 15, "borrow_gate": 16, "borrow_decay": 17, "belief_1pass": 18, "tchr_dec": 19}
 NEVAL = 20
 
 
@@ -190,6 +190,8 @@ def mutual_info(counts):
 
 def make_train(code0, code1=None):
     BELIEF = code0 == CODE["belief"] and code1 is None
+    BELIEF1 = code0 == CODE["belief_1pass"] and code1 is None   # belief training, act on b(.|m) in one pass
+    DEC = code0 == CODE["tchr_dec"] and code1 is None           # TCHR with the count posterior b(.|m) as input
     EMB = code0 == CODE["emb"] and code1 is None
     assert not EMB or a.emb, "rule emb needs --emb 1"
 
@@ -233,6 +235,10 @@ def make_train(code0, code1=None):
                     qk = jax.vmap(lambda e: net.apply(params, jax.vmap(listener_obs)(
                         st.p_pos, st.p_vel[:, 1], jnp.broadcast_to(e, cm.shape)))[:, :5])(jnp.eye(K))
                     mv = jnp.argmax(jnp.einsum("nk,kna->na", b, qk), -1)
+                elif BELIEF1 or DEC:   # feed the decoded goal distribution b(. | heard word) instead of the word
+                    b = cm @ chan.T + 1e-3
+                    b = jnp.where(cm.sum(-1, keepdims=True) > 0, b / b.sum(-1, keepdims=True), 0.0)
+                    mv = jnp.argmax(net.apply(params, jax.vmap(listener_obs)(st.p_pos, st.p_vel[:, 1], b))[:, :5], -1)
                 else:
                     mv = jnp.argmax(net.apply(params, o)[:, :5], -1)
                 if not greedy_only:
@@ -299,7 +305,7 @@ def make_train(code0, code1=None):
                 fp = pos[ar, fut]
                 ach = jnp.argmin(jnp.sum((fp[:, 2:] - fp[:, 1:2]) ** 2, -1), -1)
                 avail = jnp.ones(B, bool)
-            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5) | (code == 6) | (code == 7) | (code == 8) | (code == 9) | (code == 12) | (code == 13) | (code == 14))
+            rel = (jax.random.uniform(r4, (B,)) < a.ratio) & avail & ((code == 1) | (code == 2) | (code == 4) | (code == 5) | (code == 6) | (code == 7) | (code == 8) | (code == 9) | (code == 12) | (code == 13) | (code == 14) | (code == 18) | (code == 19))
             # gated: standard relabeling with ratio rho * I(Z;M) / I(G;M) from decayed counts (how much the listener listens)
             gate = jnp.clip(mutual_info(dZM) / jnp.maximum(mutual_info(chan), 1e-3), 0.0, 1.0)
             rel_g = (jax.random.uniform(jax.random.fold_in(r4, 4), (B,)) < a.ratio * gate) & avail & (code == 15)
@@ -315,7 +321,7 @@ def make_train(code0, code1=None):
             rel = rel | rel_any
             m_goal = speak(params, goal, r5, eps)          # under the (possibly relabeled) reward goal
             m_orig = speak(params, g0, r6, eps)            # under the original goal
-            msg = jnp.where(rel & ((code == 2) | (code == 10)), m_goal, m0)
+            msg = jnp.where(rel & ((code == 2) | (code == 10) | (code == 19)), m_goal, m0)
             m_emp = jax.random.categorical(jax.random.fold_in(r5, 1), jnp.log(chan[goal] + 1.0))   # draw from logged channel
             msg = jnp.where(rel & (code == 9), m_emp, msg)
             # borrow: the message of a fresh episode (this iteration, current speaker) whose original goal is z
@@ -330,7 +336,9 @@ def make_train(code0, code1=None):
             drop = (jax.random.uniform(jax.random.fold_in(r4, 3), (B,)) < a.ratio) & (code == 11)
             moh = jnp.where(drop[:, None], 0.0, moh)          # dropmsg: zero the message without relabeling
             masked = (rel & ((code == 5) | (code == 6))) | (rel & (goal != g0) & (code == 7)) | drop
-            moh = jnp.where(code == 12, jax.nn.one_hot(goal, K), moh)   # belief: the navigator sees the reward goal
+            moh = jnp.where((code == 12) | (code == 18), jax.nn.one_hot(goal, K), moh)   # belief: navigator sees the reward goal
+            bdec = chan[:, msg].T + 1e-3
+            moh = jnp.where(code == 19, bdec / bdec.sum(-1, keepdims=True), moh)   # tchr_dec: decoded goal distribution
             # reweight: keep the stored message and weight the sample by pi_s(m | reward goal) / pi_s(m | original goal)
             if a.fixed_speaker >= 0:
                 pim = lambda m, k: a.fixed_speaker * (m == k) + (1 - a.fixed_speaker) / K
@@ -338,7 +346,7 @@ def make_train(code0, code1=None):
                 gm = jnp.argmax(net.apply(params, jax.vmap(speaker_obs)(jnp.arange(K)))[:, :K], -1)
                 pim = lambda m, k: (1 - eps) * (m == gm[k]) + eps / K
             wis = jnp.where(rel & (code == 8), jnp.clip(pim(m0, goal) / pim(m0, g0), 0.0, 10.0), 1.0)
-            o0 = jax.vmap(listener_obs)(pos[ar, t], vel[ar, t], jnp.where((t[:, None] > 0) | (code == 12) | bool(a.t0), moh, 0.0))
+            o0 = jax.vmap(listener_obs)(pos[ar, t], vel[ar, t], jnp.where((t[:, None] > 0) | (code == 12) | (code == 18) | bool(a.t0), moh, 0.0))
             o1 = jax.vmap(listener_obs)(pos[ar, t + 1], vel[ar, t + 1], moh)
             r = jax.vmap(reward)(pos[ar, t + 1], goal)
             done = (t + 1 == T).astype(jnp.float32)
