@@ -35,3 +35,7 @@ Run the CUDA checks for minimum group sizes of three, four, and six:
     python3 multiple_relabels_cuda.py --buffers 65536 > multiple_relabels.rerun.json
 
 The appendix gives exact predictions for the policy updates and for coverage of the necessary labels. The [Hamachi GPU result](multiple_relabels_hamachi.json) records 65,536 banks per design.
+
+## Learning which hindsight goals to batch
+
+The [rotated docking experiment](meta_pairing/README.md) trains a teacher on the student's return after one replay update. The [transfer experiments](meta_pairing_transfer/README.md) vary socket spacing, feedback budget and pendulum reset distribution. Both directories include the CUDA programs, commands and results from each seed.
