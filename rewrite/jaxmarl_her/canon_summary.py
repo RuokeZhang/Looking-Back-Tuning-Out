@@ -36,7 +36,7 @@ def runs(files, m):
     return out
 
 
-summ, rows = {}, []
+summ, rows, rows_full = {}, [], []
 for lab, c in CFG.items():
     summ[lab] = {}
     for m, src in RULES:
@@ -50,11 +50,17 @@ for lab, c in CFG.items():
     for m in ("canon_rel", "canon"):
         if m in summ[lab] and len(summ[lab][m]["runs"]) == len(t):
             summ[lab][m]["gap_vs_tchr"] = [a - b for a, b in zip(summ[lab][m]["runs"], t)]
-    best = max(summ[lab], key=lambda k: summ[lab][k]["pooled"])
+    main = ["none", "naive", "consistent", "canon"]
+    best = max([k for k in main if k in summ[lab]], key=lambda k: summ[lab][k]["pooled"])
+    bestf = max(summ[lab], key=lambda k: summ[lab][k]["pooled"])
+    cellf = lambda k: "--" if k not in summ[lab] else ((r"\textbf{%.2f}" if k == bestf else "%.2f") % summ[lab][k]["pooled"]
+                                                       + " (%.2f)%s" % (np.mean(summ[lab][k]["auc"]),
+                                                                        "$^1$" if len(summ[lab][k]["runs"]) == 1 else ""))
+    rows_full.append(lab + " & " + " & ".join(cellf(m) for m, _ in RULES) + r"\\")
     cell = lambda k: "--" if k not in summ[lab] else ((r"\textbf{%.2f}" if k == best else "%.2f") % summ[lab][k]["pooled"]
                                                       + " (%.2f)%s" % (np.mean(summ[lab][k]["auc"]),
                                                                        "$^1$" if len(summ[lab][k]["runs"]) == 1 else ""))
-    rows.append(lab + " & " + " & ".join(cell(m) for m, _ in RULES) + r"\\")
+    rows.append(lab + " & " + " & ".join(cell(m) for m in main) + r"\\")
     print(f"{lab:28s}", " | ".join(f"{m} {summ[lab][m]['pooled']:.3f}±{summ[lab][m]['se']:.3f} auc {np.mean(summ[lab][m]['auc']):.3f} n={len(summ[lab][m]['runs'])}"
                                     for m, _ in RULES if m in summ[lab]))
     for m in ("canon_rel", "canon"):
@@ -62,3 +68,4 @@ for lab, c in CFG.items():
             print(f"{'':28s} {m} - TCHR per run: {np.round(summ[lab][m]['gap_vs_tchr'], 3).tolist()}")
 json.dump(summ, open(R + "canon_rep/summary.json", "w"), indent=1)
 open("../paper/figures/canon_table.tex", "w").write("\n".join(rows) + "\n")
+open("../paper/figures/canon_table_full.tex", "w").write("\n".join(rows_full) + "\n")
