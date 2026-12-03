@@ -13,7 +13,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import LoraConfig, get_peft_model
 
 p = argparse.ArgumentParser()
-p.add_argument("--rule", default="standard", choices=["none", "standard", "tchr"])
+p.add_argument("--rule", default="standard", choices=["none", "standard", "tchr", "canon_rel", "canon"])
 p.add_argument("--hints", default="code", choices=["code", "natural"])
 p.add_argument("--rho", type=float, default=0.8)
 p.add_argument("--q", type=float, default=1.0)
@@ -144,7 +144,10 @@ log = []
 t0 = time.time()
 for it in range(a.iters + 1):
     if it % a.eval_every == 0:
+        training_rng = random.getstate()
+        random.seed(1000000 + a.seed)
         e = evaluate()
+        random.setstate(training_rng)
         e.update(iter=it, rollouts=it * a.collect, time=time.time() - t0)
         log.append(e)
         print(f"[lm {a.hints} {a.rule} rho={a.rho} s={a.seed}] it {it} acc {e['acc_true']:.3f} shuf {e['acc_shuf']:.3f} "
@@ -163,10 +166,14 @@ for it in range(a.iters + 1):
         batch = random.sample(buf, min(a.batch, len(buf)))
         prompts, answers, w = [], [], []
         for x, y, g, h, v, r, z in batch:
-            if a.rule != "none" and z >= 0 and random.random() < a.rho:
+            relabeled = a.rule != "none" and z >= 0 and random.random() < a.rho
+            if relabeled:
                 r = 1.0
                 if a.rule == "tchr":
                     h = teacher(z)
+            if a.rule == "canon" or (a.rule == "canon_rel" and relabeled):
+                goal = z if relabeled else g
+                h = NATURAL[goal] if a.hints == "natural" else f"Hint: {CODE[perm[goal]]} {FILL[0]}."
             prompts.append(prompt(x, y, h))
             answers.append(f" {v}\n" if v is not None else " ?\n")
             w.append(r)
