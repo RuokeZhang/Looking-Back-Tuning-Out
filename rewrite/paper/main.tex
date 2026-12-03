@@ -90,7 +90,7 @@ for reaching $z$.
 mean. Shown is what the listener's replay says each message means: $p(K\mid M)$, the probability of each reward goal given
 the message, in the samples the listener trains on (speaker--listener, three goals, $\rho=0.8$, 32 seeds, messages
 aligned to the goals they name). Under standard relabeling the mapping is sharp a quarter of the way through training
-and blurred by the end. With a message redrawn from the speaker for the relabeled goal (TCHR, \cref{sec:method}) it stays sharp.}
+and blurred by the end. With canonical hindsight replay (CHR, \cref{sec:method}) it is exact throughout.}
 \label{fig:dictionary}
 \end{figure*}
 
@@ -111,7 +111,8 @@ where communication is lost across relabeling ratios, speaker reliabilities and 
 message drawn from the speaker's noisy policy, even for the right goal, passes the speaker's noise into the listener's
 values. CHR replaces every replayed message by the speaker's noiseless message for the sample's reward goal. It needs
 only the speaker's policy during training, as hindsight correction of messages already does \citep{ahilan2021correcting},
-and under it ignoring a word is never self-confirming (\cref{cor:chr}).
+and under it replay carries the speaker's full code at any relabeling ratio and ignoring a word is never
+self-confirming (\cref{cor:chr}).
 \item \textbf{Evidence} (\cref{sec:experiments}). CHR gives the highest sparse-reward success on discrete \SL{}, reference
 and hold the door and matches the ceiling on continuous \SL{}, in three independent runs each. It beats a sampled-message
 ablation in every run of six discrete speaker--listener settings and learning without relabeling in all of them, removes the cost of heavy relabeling with an unreliable
@@ -246,9 +247,9 @@ forming: switching a communicating listener to standard relabeling for $10^7$ st
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.93\textwidth]{figures/mechanism.pdf}
-\caption{The trap over training (discrete \SL{}, sparse reward, $\rho=0.8$, mean and standard error over 32 seeds). The
-speaker's channel $\MI(G;M)$ is identical across rules. Standard relabeling drains the information in the listener's
-replay $\MI(K;M)$, and the listener's outcomes never come to depend on the message.}
+\caption{The trap over training (discrete \SL{}, sparse reward, $\rho=0.8$, mean and standard error over 32 seeds). The speaker's channel $\MI(G;M)$ is identical across rules. Standard relabeling drains the information in the listener's
+replay $\MI(K;M)$, and the listener's outcomes never come to depend on the message. Under CHR, replay carries
+$\MI(K;M)=\log_2 3=1.58$ bits from the start, as \cref{cor:chr}(i) states.}
 \label{fig:mechanism}
 \end{figure*}
 
@@ -283,18 +284,31 @@ the replay, costs one speaker evaluation per sample, and needs the speaker's pol
 \end{algorithmic}
 \end{algorithm}
 
-\begin{remark}[Canonical replay cannot lock in]\label{cor:chr}
-In the setting of \cref{prop:lockin}, replace every replayed word by the speaker's canonical word for the sample's
-reward goal, with $q>0$ so that the canonical word for $j$ is $m_j$. Then $w_j=(1-\rho)/K$ and $w_n=0$ for every $j\neq n$,
-so $s^*=\infty$: ignoring a word is never self-confirming, for every relabeling ratio and speaker reliability. With
-sampled words (``TCHR'') $w_n=\rho(1-q)/K+(1-\rho)(1-q)/K^2>0$ whenever the speaker is unreliable.
-\end{remark}
+\begin{proposition}[Canonical replay]\label{cor:chr}
+Let $c(k)$ be the speaker's noiseless message for goal $k$, assume cheap talk, and let the speaker be fixed during the
+listener's update. Under CHR, for every relabeling ratio $\rho$, speaker reliability and listener behaviour:
+(i) every replayed message is a function of the sample's reward goal, $M=c(K)$, so $\MI_{\text{train}}(K;M)=H(c(K))$,
+which equals $H(K)$ when $c$ is injective; (ii) if $c$ is injective, each CHR sample is the hindsight sample of a
+goal-conditioned learner whose goal input is $c(k)$, so the fixed point of \cref{eq:listener} is
+$Q_\ell(o,c(j),a)=Q^\pi_j(o,a)$; and (iii) in the setting of \cref{prop:lockin} with $c(j)=m_j$, $w_n=0$ for every word
+$m_j$ with $j\neq n$, so $s^*=\infty$ and ignoring a word is never self-confirming.
+\end{proposition}
 
 \begin{proof}
-Unrelabeled samples with goal $k$ carry word $m_k$, so word $m_j$ appears only with goal $j$; relabeled samples with goal
-$n$ carry $m_n\neq m_j$. Hence $p_{\text{train}}(n,m_j\mid o)=0$, and the comparison in the proof of \cref{prop:lockin}
-always favours $j$.
+(i) CHR sets the message of a sample with reward goal $K$ to $c(K)$, so $M$ is a deterministic function of $K$ and
+$\MI(K;M)=H(M)=H(c(K))$; relabeling changes which goal a sample has but not this functional relation. (ii) With $c$
+injective, $p_{\text{train}}(k\mid c(j),o)=[k=j]$ for every $o$, and substituting into \cref{eq:listener} gives
+$Q_\ell(o,c(j),a)=Q^\pi_j(o,a)$; the transitions do not depend on the message under cheap talk, so the sample is an
+ordinary hindsight sample for goal $j$ with goal input $c(j)$. (iii) A sample carries word $m_j$ only if its reward goal
+is $j$, so $p_{\text{train}}(n,m_j\mid o)=0$ and the comparison in the proof of \cref{prop:lockin} always favours $j$.
 \end{proof}
+
+By (i), CHR reverses \cref{lem:dilution}: replay information no longer falls with $\rho$ but equals what the speaker's
+code can carry, whatever the listener does. By (ii), CHR turns the goal-blind listener into a goal-conditioned learner
+during training, which is the setting in which hindsight relabeling is valid; this is why relabeling helps under CHR at
+every speaker reliability. A sampled message for the relabeled goal (TCHR) satisfies none of the three when the speaker
+is noisy: $\MI_{\text{train}}(K;M)<H(K)$, $p_{\text{train}}(k\mid m_j,o)$ mixes goals, and
+$w_n=\rho(1-q)/K+(1-\rho)(1-q)/K^2>0$.
 
 At test time the listener hears the speaker's actual, noisy messages. Acting on a heard word as if it were canonical
 is acting on its most likely goal: for the noisy channel the word $m_j$ is most likely sent for goal $j$ whenever $q>0$.

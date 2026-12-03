@@ -7,8 +7,8 @@ import matplotlib.pyplot as plt
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "../paper/figures"
 R = "results"
-COL = {"none": "#2a78d6", "naive": "#eb6834", "consistent": "#1baf7a", "regen": "#6b6a64", "naive_regen": "#eda100"}
-LABEL = {"none": "No relabeling", "naive": "Standard HER", "consistent": "TCHR (ours)",
+COL = {"none": "#2a78d6", "naive": "#eb6834", "consistent": "#1baf7a", "canon": "#7a4fc4", "regen": "#6b6a64", "naive_regen": "#eda100"}
+LABEL = {"none": "No relabeling", "naive": "Standard HER", "consistent": "TCHR", "canon": "CHR (ours)",
          "regen": "Staleness correction (A&D)", "naive_regen": "Standard HER + A&D"}
 INK, MUTED, GRID = "#1f1f1e", "#6b6a64", "#e4e3de"
 plt.rcParams.update({"font.size": 8, "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": MUTED,
@@ -37,10 +37,15 @@ def fig_mechanism():
     res = load("K3_sparse_mech.json") or load("K3_sparse_all.json")
     if not res:
         return
-    ms = ["none", "naive", "consistent"]
+    ms = ["none", "naive", "canon"]
+    chr_ = load("canon_rep/mlp_K3_s0.json")
+    if chr_:
+        res = dict(res, methods=dict(res["methods"], canon=chr_["methods"]["canon"]))
     fig, axes = plt.subplots(1, 4, figsize=(7.0, 1.75), gridspec_kw=dict(wspace=0.45))
     titles = [r"$I(G;M)$: speaker channel", r"$I(K;M)$: replay", r"$I(Z;M)$: listener grounding", "message use"]
     for m in ms:
+        if m not in res["methods"]:
+            continue
         d = res["methods"][m]
         MI = np.array(d["mi"])                      # [seeds, 20, 2 or 3]
         C = np.array(d["curve"])
@@ -68,9 +73,12 @@ def fig_dictionary():
     res = load("K3_sparse_mech.json") or load("K3_sparse_all.json")
     if not res or "cooc" not in res["methods"]["naive"]:
         return
+    chr_ = load("canon_rep/mlp_K3_s0.json")
+    if chr_:
+        res = dict(res, methods=dict(res["methods"], canon=chr_["methods"]["canon"]))
     fig, axes = plt.subplots(1, 4, figsize=(5.6, 1.6), gridspec_kw=dict(wspace=0.3))
     k = 0
-    for m in ["naive", "consistent"]:
+    for m in ["naive", "canon"]:
         Cc = np.array(res["methods"][m]["cooc"])          # [seeds, 20, 2, K, K]; [:, :, 1] = (K, M) trained
         if Cc.ndim == 4:                                   # old files stored seed-summed matrices: cannot align
             return
@@ -89,7 +97,7 @@ def fig_dictionary():
                     ax.text(j, i, f"{P[i, j]:.2f}", ha="center", va="center", fontsize=5.5,
                             color="white" if P[i, j] > 0.55 else INK)
             ax.set_xticks([]); ax.set_yticks([])
-            ax.set_title(f"{'Standard' if m == 'naive' else 'TCHR'}, {wl}", fontsize=7, color=INK)
+            ax.set_title(f"{'Standard' if m == 'naive' else 'CHR'}, {wl}", fontsize=7, color=INK)
             if k == 0:
                 ax.set_ylabel("reward goal $K$")
             ax.set_xlabel("message $M$")
@@ -264,16 +272,18 @@ def fig_scaling():
 
 
 def intervention_table():
-    """Counterfactual message (j != g, whole episode) and mid-episode swap (from T/2): fraction ending at j / at g."""
+    """Counterfactual message (j != g, whole episode) and mid-episode swap (from T/2): fraction ending at j / at g.
+    None and standard from the original runs; CHR from the canonical replicate at the same seed key."""
     rows = []
-    SHORT = {"none": "None", "naive": "Standard", "consistent": "TCHR"}
-    for f, name in (("diag/swap_mlp_K3.json", "MLP, $K{=}3$, learned"), ("attn/attn_K3.json", "Attn., $K{=}3$, learned"),
-                    ("attn/attn_K12.json", "Attn., $K{=}12$, learned"), ("attn/attn_oracle_K12.json", "Attn., $K{=}12$, perfect")):
-        d = load(f)
-        if not d:
+    SHORT = {"none": "None", "naive": "Standard", "canon": "CHR"}
+    for f, fc, name in (("diag/swap_mlp_K3.json", "canon_rep/mlp_K3_s0.json", "MLP, $K{=}3$"),
+                        ("attn/attn_K3.json", "canon_rep/attn_K3_s0.json", "Attn., $K{=}3$"),
+                        ("attn/attn_K8.json", "canon_rep/attn_K8_s0.json", "Attn., $K{=}8$")):
+        d, dc = load(f), load(fc)
+        if not d or not dc:
             continue
-        for i, m in enumerate(["none", "naive", "consistent"]):
-            F = np.array(d["methods"][m]["final"])
+        for i, m in enumerate(["none", "naive", "canon"]):
+            F = np.array((dc if m == "canon" else d)["methods"][m]["final"])
             if F.shape[1] < 9:
                 continue
             c = F.mean(0)
