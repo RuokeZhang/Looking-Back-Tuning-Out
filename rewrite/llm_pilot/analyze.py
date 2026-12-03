@@ -55,7 +55,7 @@ for rule in ["none", "standard", "tchr"]:
     for j, (m, a_) in enumerate([("hint_use", ax[0]), ("I_KM", ax[2])]):
         Y = np.array([[e[m] for e in r["log"]] for r in rs])
         mu, se = Y.mean(0), Y.std(0, ddof=1) / np.sqrt(len(rs))
-        a_.plot(x, mu, color=col[rule], label=rule)
+        a_.plot(x, mu, color=col[rule], label={"none": "None", "standard": "Standard", "tchr": "TCHR"}.get(rule, rule))
         a_.fill_between(x, mu - se, mu + se, color=col[rule], alpha=0.25)
 ax[0].set(xlabel="sampled answers (M)", ylabel="hint use (true − shuffled acc.)", title="ρ=0.8, q=1, τ=1")
 ax[2].set(xlabel="sampled answers (M)", ylabel="I(K;M) in training samples (bits)", title="replay information")
@@ -66,10 +66,10 @@ for rule in ["standard", "tchr"]:
     if pts:
         xs = [p_[0] for p_ in pts]
         mu = np.array([p_[1][0] for p_ in pts]); se = np.array([p_[1][1] for p_ in pts])
-        ax[1].errorbar(xs, mu, se, color=col[rule], marker="o", label=rule, capsize=3)
+        ax[1].errorbar(xs, mu, se, color=col[rule], marker="o", label={"none": "None", "standard": "Standard", "tchr": "TCHR"}.get(rule, rule), capsize=3)
 k0 = ("none", 0.0, 1.0, 1.0)
 if k0 in runs:
-    ax[1].axhline(ms([r["final"]["hint_use"] for r in runs[k0]])[0], color=col["none"], ls="--", label="none")
+    ax[1].axhline(ms([r["final"]["hint_use"] for r in runs[k0]])[0], color=col["none"], ls="--", label="None")
 ax[1].set(xlabel="relabeling ratio ρ", ylabel="final hint use", title="q=1, τ=1")
 ax[1].legend()
 fig.tight_layout()

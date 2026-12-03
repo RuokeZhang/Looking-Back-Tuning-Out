@@ -9,7 +9,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "../paper/figures"
 os.makedirs(OUT, exist_ok=True)
 R = "results"
 M = ["none", "naive", "consistent"]
-LABEL = {"none": "No relabeling", "naive": "Standard HER", "consistent": "TCHR (ours)"}
+LABEL = {"none": "No relabeling", "naive": "Standard HER", "consistent": "TCHR"}
 COL = {"none": "#2a78d6", "naive": "#eb6834", "consistent": "#1baf7a"}   # validated categorical slots 1-3
 INK, MUTED, GRID = "#1f1f1e", "#6b6a64", "#e4e3de"
 plt.rcParams.update({"font.size": 8, "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": MUTED,
@@ -111,7 +111,7 @@ def fig_curves():
             mu, se = C.mean(0), C.std(0, ddof=1) / np.sqrt(C.shape[0])
             ax.plot(x, mu, color=COL[m], lw=2, label=LABEL[m])
             ax.fill_between(x, mu - se, mu + se, color=COL[m], alpha=0.18, lw=0)
-            ax.text(x[-1] + 0.15, mu[-1], {"none": "none", "naive": "standard", "consistent": "TCHR"}[m],
+            ax.text(x[-1] + 0.15, mu[-1], {"none": "None", "naive": "Standard", "consistent": "TCHR"}[m],
                     color=INK, fontsize=6.5, va="center")
         ax.set_title(t, fontsize=7.5, color=INK)
         ax.set_xlabel("env steps (millions)")
