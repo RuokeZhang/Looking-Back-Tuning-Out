@@ -44,7 +44,7 @@ BUF_EP = int(1e5 // T)
 LEARN_START, TARGET_EVERY = 10000, 200
 OBS, NOUT, NA, V = 21 + 2, 15, 2, 10
 LR_LOCAL = env.local_ratio
-CODE = {"none": 0, "naive": 1, "consistent": 2}
+CODE = {"none": 0, "naive": 1, "consistent": 2, "canon": 3}   # canon: noiseless messages for the reward goals, every sample
 
 
 class QNetwork(nn.Module):
@@ -177,8 +177,8 @@ def make_train(code):
                 rel = rel & anyk.any(1)
             goals = jnp.where(rel, ach, g0)
             # consistent: regenerate both messages under the relabeled goals (behaviour policy)
-            m_new = speak(params, goals, r5, eps, B)
-            regen = rel.any(-1, keepdims=True) & (code == 2)
+            m_new = speak(params, goals, r5, jnp.where(code == 3, 0.0, eps), B)
+            regen = (rel.any(-1, keepdims=True) & (code == 2)) | jnp.full((B, 1), code == 3)
             msg = jnp.where(regen, m_new, msg0)
             msg_oh = jax.nn.one_hot(msg, V)
             c_t = jnp.where(regen[..., None], jnp.where(t[:, None, None] > 0, msg_oh, 0.0), comm[ar, t])

@@ -38,7 +38,7 @@ NU = int(a.timesteps // (NE * T))
 BUF_EP = int(1e5 // T)
 LEARN_START, TARGET_EVERY = 10000, 200
 OBS, NOUT = 11 + 2, 5 + V + ND
-CODE = {"none": 0, "naive": 1, "consistent": 2}
+CODE = {"none": 0, "naive": 1, "consistent": 2, "canon": 3}   # canon: noiseless message for the reward goal, every sample
 
 
 class QNetwork(nn.Module):
@@ -155,8 +155,9 @@ def make_train(code):
             rel = (jax.random.uniform(r4, (B,)) < a.ratio) & anyk.any(1) & (code > 0)
             goal = jnp.where(rel, ach, g0)
             msg = jnp.where(rel & (code == 2), speak(params, goal, r5, eps), msg0)
+            msg = jnp.where(code == 3, speak(params, goal, r5, 0.0), msg)
             moh = jax.nn.one_hot(msg, V)
-            regen = rel & (code == 2)
+            regen = (rel & (code == 2)) | (code == 3)
             c_t = jnp.where(regen[:, None], jnp.where(t[:, None] > 0, moh, 0.0), comm[ar, t])
             c_t1 = jnp.where(regen[:, None], moh, comm[ar, t + 1])
             o0 = jax.vmap(obs_from)(pos[ar, t], vel[ar, t], c_t, goal)
