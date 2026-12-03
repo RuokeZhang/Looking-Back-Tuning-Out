@@ -95,7 +95,7 @@ BUF_EP = int(1e5 // T)
 LEARN_START, TARGET_EVERY = 10000, 200
 DE = R * (VL + VS)                      # dialogue encoding
 NSI = VS ** R                           # number of speaker-turn sequences
-CODE = {"none": 0, "naive": 1, "tchr_s": 2, "tchr_full": 3, "mask": 5}
+CODE = {"none": 0, "naive": 1, "tchr_s": 2, "tchr_full": 3, "mask": 5, "canon_rel": 6, "canon": 7}
 NEVAL = 20
 LEARNED = a.lwords.startswith("learned")
 
@@ -203,16 +203,18 @@ def listener_word(params, pos0, vel0, l, s, r, rng, eps):
     return jnp.where(yes.any(-1), l[jnp.arange(l.shape[0]), first], nxt)
 
 
-def speaker_word(params, goal, l, s, r, rng, eps):
+def speaker_word(params, goal, l, s, r, rng, eps, canonical=False):
     if a.oracle >= 0:
         r1, r2 = jax.random.split(rng)
         truth = (l[:, r] == goal).astype(jnp.int32)
+        if canonical:
+            return truth if a.oracle > 0 else jnp.zeros_like(truth)
         return jnp.where(jax.random.uniform(r1, truth.shape) < a.oracle, truth, jax.random.randint(r2, truth.shape, 0, VS))
     q = net_s.apply(params["s"], jax.vmap(speaker_obs, (0, 0, 0, None))(goal, l, s, r))
     return egreedy(rng, jnp.argmax(q, -1), VS, eps)
 
 
-def run_dialogue(params, goals, pos0, vel0, rng, eps, l_store=None):
+def run_dialogue(params, goals, pos0, vel0, rng, eps, l_store=None, canonical=False):
     """goals: n x R, the goal the speaker answers for in each round. l_store: keep these listener turns."""
     n = pos0.shape[0]
     l = jnp.zeros((n, R), jnp.int32)
@@ -221,7 +223,7 @@ def run_dialogue(params, goals, pos0, vel0, rng, eps, l_store=None):
         rng, k1, k2 = jax.random.split(rng, 3)
         lw = listener_word(params, pos0, vel0, l, s, r, k1, eps) if l_store is None else l_store[:, r]
         l = l.at[:, r].set(lw)
-        s = s.at[:, r].set(speaker_word(params, goals[:, r], l, s, r, k2, eps))
+        s = s.at[:, r].set(speaker_word(params, goals[:, r], l, s, r, k2, eps, canonical))
     return l, s
 
 
@@ -345,9 +347,12 @@ def make_train(code):
             goal = jnp.where(rel, ach, g0)
             gr = jnp.repeat(goal[:, None], R, 1)
             l2, s2 = run_dialogue(params, gr, pos0, vel0, r5, eps, l_store=l0)     # TCHR-speaker
-            l3, s3 = run_dialogue(params, gr, pos0, vel0, r5 if a.shared_key else r6, eps)   # full consistent replay
-            L = jnp.where((rel & (code == 2))[:, None], l2, jnp.where((rel & (code == 3))[:, None], l3, l0))
-            S = jnp.where((rel & (code == 2))[:, None], s2, jnp.where((rel & (code == 3))[:, None], s3, s0))
+            canonical = code in (CODE["canon_rel"], CODE["canon"])
+            l3, s3 = run_dialogue(params, gr, pos0, vel0, r5 if a.shared_key else r6,
+                                  0.0 if canonical else eps, canonical=canonical)
+            rebuild = (code == CODE["canon"]) | (rel & ((code == CODE["tchr_full"]) | (code == CODE["canon_rel"])))
+            L = jnp.where((rel & (code == 2))[:, None], l2, jnp.where(rebuild[:, None], l3, l0))
+            S = jnp.where((rel & (code == 2))[:, None], s2, jnp.where(rebuild[:, None], s3, s0))
             de = jax.vmap(enc, (0, 0, None, None))(L, S, R, R)
             de = jnp.where((rel & (code == 5))[:, None], 0.0, de)
             o0 = jax.vmap(listener_obs)(pos[ar, t], vel[ar, t], de)
