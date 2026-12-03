@@ -167,7 +167,7 @@ Not found anywhere: the communication trap itself, its lock-in condition, the ch
 
 ## 8. Open questions
 
-1. CHR at ρ=0 and a CHR ρ-sweep: separate denoising from relabeling.
+1. Done: CHR at ρ=0 (denoising alone) helps with noisy speakers; relabeling adds speed everywhere and most final-success gain with a learned speaker or MLP listener.
 2. Non-injective learned codes (shared argmax words) and the MAP-vs-Bayes cost of acting on noisy words.
 3. CHR in dialogue (noiseless turns) and LLM hints (greedy hints).
 4. CHR under dense reward and in the controls table.

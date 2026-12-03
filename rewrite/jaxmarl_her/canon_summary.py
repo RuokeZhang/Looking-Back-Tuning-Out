@@ -23,10 +23,14 @@ CFG = {
     "Continuous \\SL{}": dict(base=K("canon_rep/cont_sl_s{}.json"), log=[], canon=K("canon_rep/cont_sl_s{}.json")),
 }
 RULES = [("none", "base"), ("naive", "base"), ("consistent", "base"), ("borrow_gate", "log"), ("canon_rel", "canon"),
-         ("canon", "canon")]
+         ("canon", "canon"), ("canon_rho0", "rho0")]
+RHO0 = {"MLP, learned, $K{=}3$": "mlp_K3", "Attn., learned, $K{=}3$": "attn_K3", "Attn., learned, $K{=}8$": "attn_K8",
+        "Attn., $q{=}0.5$": "attn_q0.5_K3", "Attn., $q{=}0.75$": "attn_q0.75_K3", "Attn., $q{=}0.9$": "attn_q0.9_K3"}
 
 
 def runs(files, m):
+    if m == "canon_rho0":   # CHR without relabeling, stored under the rule name canon
+        m = "canon"
     out = []
     for f in files:
         if os.path.exists(f):
@@ -38,6 +42,7 @@ def runs(files, m):
 
 summ, rows, rows_full = {}, [], []
 for lab, c in CFG.items():
+    c = dict(c, rho0=[R + f"canon_rep/rho0_{RHO0[lab]}_s{s}.json" for s in range(3)] if lab in RHO0 else [])
     summ[lab] = {}
     for m, src in RULES:
         v = runs(c[src], m)
@@ -50,13 +55,13 @@ for lab, c in CFG.items():
     for m in ("canon_rel", "canon"):
         if m in summ[lab] and len(summ[lab][m]["runs"]) == len(t):
             summ[lab][m]["gap_vs_tchr"] = [a - b for a, b in zip(summ[lab][m]["runs"], t)]
-    main = ["none", "naive", "consistent", "canon"]
+    main = ["none", "naive", "consistent", "canon_rho0", "canon"]
     best = max([k for k in main if k in summ[lab]], key=lambda k: summ[lab][k]["pooled"])
     bestf = max(summ[lab], key=lambda k: summ[lab][k]["pooled"])
     cellf = lambda k: "--" if k not in summ[lab] else ((r"\textbf{%.2f}" if k == bestf else "%.2f") % summ[lab][k]["pooled"]
                                                        + " (%.2f)%s" % (np.mean(summ[lab][k]["auc"]),
                                                                         "$^1$" if len(summ[lab][k]["runs"]) == 1 else ""))
-    rows_full.append(lab + " & " + " & ".join(cellf(m) for m, _ in RULES) + r"\\")
+    rows_full.append(lab + " & " + " & ".join(cellf(m) for m, _ in RULES if m != "canon_rho0") + r"\\")
     cell = lambda k: "--" if k not in summ[lab] else ((r"\textbf{%.2f}" if k == best else "%.2f") % summ[lab][k]["pooled"]
                                                       + " (%.2f)%s" % (np.mean(summ[lab][k]["auc"]),
                                                                        "$^1$" if len(summ[lab][k]["runs"]) == 1 else ""))

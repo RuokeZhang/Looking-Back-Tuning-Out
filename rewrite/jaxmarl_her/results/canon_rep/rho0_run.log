@@ -1,0 +1,37 @@
+### --k 3 --seed 0 --seeds 32 --ratio 0 --methods canon --out results/canon_rep/rho0_mlp_K3_s0.json
+K=3 canon        return  -92.00 ± 9.88 | success 0.292 ± 0.019 | msg-use 0.190 / 9.07 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.58 I(Z;M) 0.31 bits | AUC 0.078 | counterfactual follow 0.292 stay 0.005 | mid-swap follow 0.168 stay 0.017 | cross-play 0.117 (34s)
+### --k 3 --listener attn --seed 0 --seeds 32 --ratio 0 --methods canon --out results/canon_rep/rho0_attn_K3_s0.json
+K=3 canon        return  -23.13 ± 1.43 | success 0.871 ± 0.029 | msg-use 0.543 / 24.51 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.58 I(Z;M) 1.12 bits | AUC 0.420 | counterfactual follow 0.872 stay 0.060 | mid-swap follow 0.599 stay 0.067 | cross-play 0.323 (62s)
+### --k 8 --listener attn --seed 0 --seeds 32 --ratio 0 --methods canon --out results/canon_rep/rho0_attn_K8_s0.json
+K=8 canon        return  -85.97 ± 14.75 | success 0.430 ± 0.042 | msg-use 0.354 / 14.11 | distinct 6.8/8 | I(G;M) 2.35 I(K;M) 2.68 I(Z;M) 1.14 bits | AUC 0.115 | counterfactual follow 0.423 stay 0.023 | mid-swap follow 0.273 stay 0.026 | cross-play 0.061 (70s)
+### --k 3 --listener attn --fixed_speaker 0.5 --seed 0 --seeds 32 --ratio 0 --methods canon --out results/canon_rep/rho0_attn_q0.5_K3_s0.json
+K=3 canon        return  -50.94 ± 9.80 | success 0.558 ± 0.028 | msg-use 0.241 / 10.23 | distinct 3.0/3 | I(G;M) 0.33 I(K;M) 1.58 I(Z;M) 1.01 bits | AUC 0.259 | counterfactual follow 0.554 stay 0.198 | mid-swap follow 0.432 stay 0.195 | cross-play - (57s)
+### --k 3 --listener attn --fixed_speaker 0.75 --seed 0 --seeds 32 --ratio 0 --methods canon --out results/canon_rep/rho0_attn_q0.75_K3_s0.json
+K=3 canon        return  -34.01 ± 2.55 | success 0.682 ± 0.030 | msg-use 0.357 / 15.54 | distinct 2.9/3 | I(G;M) 0.77 I(K;M) 1.58 I(Z;M) 0.96 bits | AUC 0.318 | counterfactual follow 0.681 stay 0.147 | mid-swap follow 0.513 stay 0.155 | cross-play - (56s)
+### --k 3 --listener attn --fixed_speaker 0.9 --seed 0 --seeds 32 --ratio 0 --methods canon --out results/canon_rep/rho0_attn_q0.9_K3_s0.json
+K=3 canon        return  -26.16 ± 1.40 | success 0.798 ± 0.029 | msg-use 0.469 / 20.73 | distinct 3.0/3 | I(G;M) 1.16 I(K;M) 1.58 I(Z;M) 1.08 bits | AUC 0.388 | counterfactual follow 0.804 stay 0.101 | mid-swap follow 0.572 stay 0.104 | cross-play - (55s)
+### --k 3 --seed 1 --seeds 32 --ratio 0 --methods canon --out results/canon_rep/rho0_mlp_K3_s1.json
+K=3 canon        return  -83.15 ± 3.61 | success 0.252 ± 0.021 | msg-use 0.163 / 9.36 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.58 I(Z;M) 0.30 bits | AUC 0.072 | counterfactual follow 0.255 stay 0.006 | mid-swap follow 0.142 stay 0.018 | cross-play 0.119 (33s)
+### --k 3 --listener attn --seed 1 --seeds 32 --ratio 0 --methods canon --out results/canon_rep/rho0_attn_K3_s1.json
+K=3 canon        return  -23.57 ± 1.51 | success 0.862 ± 0.031 | msg-use 0.529 / 23.96 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.58 I(Z;M) 1.08 bits | AUC 0.395 | counterfactual follow 0.861 stay 0.067 | mid-swap follow 0.604 stay 0.071 | cross-play 0.306 (61s)
+### --k 8 --listener attn --seed 1 --seeds 32 --ratio 0 --methods canon --out results/canon_rep/rho0_attn_K8_s1.json
+K=8 canon        return  -62.71 ± 7.17 | success 0.451 ± 0.036 | msg-use 0.366 / 14.71 | distinct 7.5/8 | I(G;M) 2.48 I(K;M) 2.84 I(Z;M) 1.18 bits | AUC 0.108 | counterfactual follow 0.445 stay 0.031 | mid-swap follow 0.285 stay 0.036 | cross-play 0.070 (70s)
+### --k 3 --listener attn --fixed_speaker 0.5 --seed 1 --seeds 32 --ratio 0 --methods canon --out results/canon_rep/rho0_attn_q0.5_K3_s1.json
+K=3 canon        return  -42.50 ± 5.35 | success 0.556 ± 0.026 | msg-use 0.229 / 10.53 | distinct 2.9/3 | I(G;M) 0.33 I(K;M) 1.58 I(Z;M) 0.97 bits | AUC 0.256 | counterfactual follow 0.563 stay 0.208 | mid-swap follow 0.446 stay 0.208 | cross-play - (56s)
+### --k 3 --listener attn --fixed_speaker 0.75 --seed 1 --seeds 32 --ratio 0 --methods canon --out results/canon_rep/rho0_attn_q0.75_K3_s1.json
+K=3 canon        return  -29.57 ± 1.05 | success 0.731 ± 0.020 | msg-use 0.395 / 17.68 | distinct 3.0/3 | I(G;M) 0.77 I(K;M) 1.58 I(Z;M) 1.07 bits | AUC 0.321 | counterfactual follow 0.737 stay 0.136 | mid-swap follow 0.533 stay 0.140 | cross-play - (56s)
+### --k 3 --listener attn --fixed_speaker 0.9 --seed 1 --seeds 32 --ratio 0 --methods canon --out results/canon_rep/rho0_attn_q0.9_K3_s1.json
+K=3 canon        return  -31.20 ± 2.05 | success 0.730 ± 0.028 | msg-use 0.399 / 17.55 | distinct 2.9/3 | I(G;M) 1.17 I(K;M) 1.58 I(Z;M) 0.94 bits | AUC 0.358 | counterfactual follow 0.738 stay 0.132 | mid-swap follow 0.535 stay 0.138 | cross-play - (55s)
+### --k 3 --seed 2 --seeds 32 --ratio 0 --methods canon --out results/canon_rep/rho0_mlp_K3_s2.json
+K=3 canon        return  -88.87 ± 4.66 | success 0.253 ± 0.022 | msg-use 0.163 / 10.09 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.58 I(Z;M) 0.26 bits | AUC 0.074 | counterfactual follow 0.248 stay 0.006 | mid-swap follow 0.128 stay 0.014 | cross-play 0.068 (33s)
+### --k 3 --listener attn --seed 2 --seeds 32 --ratio 0 --methods canon --out results/canon_rep/rho0_attn_K3_s2.json
+K=3 canon        return  -25.53 ± 1.70 | success 0.841 ± 0.029 | msg-use 0.514 / 22.90 | distinct 3.0/3 | I(G;M) 1.34 I(K;M) 1.58 I(Z;M) 1.06 bits | AUC 0.387 | counterfactual follow 0.840 stay 0.070 | mid-swap follow 0.590 stay 0.079 | cross-play 0.338 (60s)
+### --k 8 --listener attn --seed 2 --seeds 32 --ratio 0 --methods canon --out results/canon_rep/rho0_attn_K8_s2.json
+K=8 canon        return  -71.24 ± 8.19 | success 0.408 ± 0.045 | msg-use 0.336 / 12.89 | distinct 7.4/8 | I(G;M) 2.49 I(K;M) 2.84 I(Z;M) 1.06 bits | AUC 0.105 | counterfactual follow 0.408 stay 0.021 | mid-swap follow 0.248 stay 0.027 | cross-play 0.071 (69s)
+### --k 3 --listener attn --fixed_speaker 0.5 --seed 2 --seeds 32 --ratio 0 --methods canon --out results/canon_rep/rho0_attn_q0.5_K3_s2.json
+K=3 canon        return  -40.41 ± 2.35 | success 0.533 ± 0.025 | msg-use 0.214 / 9.48 | distinct 3.0/3 | I(G;M) 0.33 I(K;M) 1.58 I(Z;M) 0.94 bits | AUC 0.247 | counterfactual follow 0.541 stay 0.205 | mid-swap follow 0.433 stay 0.199 | cross-play - (56s)
+### --k 3 --listener attn --fixed_speaker 0.75 --seed 2 --seeds 32 --ratio 0 --methods canon --out results/canon_rep/rho0_attn_q0.75_K3_s2.json
+K=3 canon        return  -34.54 ± 3.98 | success 0.684 ± 0.027 | msg-use 0.358 / 16.07 | distinct 3.0/3 | I(G;M) 0.77 I(K;M) 1.58 I(Z;M) 1.00 bits | AUC 0.318 | counterfactual follow 0.679 stay 0.147 | mid-swap follow 0.510 stay 0.143 | cross-play - (57s)
+### --k 3 --listener attn --fixed_speaker 0.9 --seed 2 --seeds 32 --ratio 0 --methods canon --out results/canon_rep/rho0_attn_q0.9_K3_s2.json
+K=3 canon        return  -30.28 ± 2.44 | success 0.750 ± 0.036 | msg-use 0.421 / 19.25 | distinct 3.0/3 | I(G;M) 1.17 I(K;M) 1.58 I(Z;M) 0.99 bits | AUC 0.350 | counterfactual follow 0.750 stay 0.117 | mid-swap follow 0.542 stay 0.120 | cross-play - (55s)
+DONE

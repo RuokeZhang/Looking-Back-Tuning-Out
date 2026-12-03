@@ -310,8 +310,7 @@ is $j$, so $p_{\text{train}}(n,m_j\mid o)=0$ and the comparison in the proof of 
 
 By (i), CHR reverses \cref{lem:dilution}: replay information no longer falls with $\rho$ but equals what the speaker's
 code can carry, whatever the listener does. By (ii), CHR turns the goal-blind listener into a goal-conditioned learner
-during training, which is the setting in which hindsight relabeling is valid; this is why relabeling helps under CHR at
-every speaker reliability. A sampled message for the relabeled goal (TCHR) satisfies none of the three when the speaker is noisy:
+during training, which is the setting in which hindsight relabeling is valid; this is why relabeling helps rather than harms under CHR (\cref{sec:fixes}). A sampled message for the relabeled goal (TCHR) satisfies none of the three when the speaker is noisy:
 $\MI_{\text{train}}(K;M)<H(K)$, $p_{\text{train}}(k\mid m_j,o)$ mixes goals, and $w_n=\rho(1-q)/K+(1-\rho)(1-q)/K^2>0$.
 
 Two cases remain. \emph{Shared words}: if the code is not one-to-one, a word $w$ is replayed only with the goals in
@@ -402,21 +401,26 @@ every consistent rule reaches the ceiling (0.99) and CHR learns faster than TCHR
 training; 0.88 when only relabeled samples are canonicalised). With a perfect speaker the noiseless and the sampled message coincide, and CHR and TCHR give identical runs. With a
 fixed speaker the canonical word for a goal is the goal's own word, so in those settings CHR trains on what amounts to
 the goal label in the speaker's code and meets the speaker's noise only at test time; with a learned speaker the code is
-whatever the speaker has learned, and CHR's gains there (0.65 against 0.37 at $K=8$) come without any such label. Canonicalising only relabeled samples performs within noise of CHR except with a
-learned speaker at $K=8$ (0.57 against 0.65), where cleaning the original samples also helps; the variant that borrows
+whatever the speaker has learned, and CHR's gains there (0.65 against 0.37 at $K=8$) come without any such label. The two halves of CHR contribute differently. Canonical messages without relabeling ($\rho=0$, denoising alone) improve
+on learning without relabeling where the speaker is noisy (0.55 against 0.45 at $q=0.5$, 0.70 against 0.65 at
+$q=0.75$) and change little elsewhere. Adding relabeling keeps that gain and adds speed in every setting (success averaged
+over training 0.28 against 0.07 with the multilayer-perceptron listener, 0.45 against 0.11 with a learned speaker at
+$K=8$) and most of the final-success gain where the listener has most to learn (0.62 against 0.27, and 0.65 against
+0.43); with the attention listener at $K=3$ and at $q=0.9$ final success is the same with and without relabeling.
+Canonicalising only relabeled samples performs within noise of CHR except with a learned speaker at $K=8$ (0.57 against
+0.65), where cleaning the original samples also helps; the variant that borrows
 messages instead of querying the speaker matches TCHR (\cref{app:rules}).
 
 \begin{table}[t]
 \centering
 \caption{Canonical hindsight replay ($\rho=0.8$, sparse \SL{}): final success pooled over three independent runs of 32
-seeds, with success averaged over training in parentheses; standard errors 0.002--0.03. TCHR: sampled message for the
-relabeled goal (ablation of CHR). $^1$One run. Best in bold.}
+seeds, with success averaged over training in parentheses; standard errors 0.002--0.03. TCHR: sampled message for the relabeled goal; $\rho{=}0$: CHR's canonical messages without relabeling (denoising only). $^1$One run. Best in bold.}
 \label{tab:fixes}
 \scriptsize
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{lcccc}
+\setlength{\tabcolsep}{1pt}
+\begin{tabular}{lccccc}
 \toprule
-Setting & None & Standard & TCHR & CHR\\
+Setting & None & Standard & TCHR & $\rho{=}0$ & CHR\\
 \midrule
 \csname @@input\endcsname figures/canon_table.tex
 \bottomrule
