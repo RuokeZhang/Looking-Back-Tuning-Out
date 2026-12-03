@@ -1,0 +1,19 @@
+### door s0
+canon       success(joint act) 0.299 ± 0.022 | joint steps 3.74 | listener reached goal 0.302 | msg-use 0.157 ± 0.015 | train joint-act any/true 0.146/0.114 | AUC 0.106 (46s)
+### door s1
+canon       success(joint act) 0.304 ± 0.017 | joint steps 3.84 | listener reached goal 0.307 | msg-use 0.163 ± 0.011 | train joint-act any/true 0.157/0.124 | AUC 0.116 (34s)
+### door s2
+canon       success(joint act) 0.287 ± 0.018 | joint steps 3.50 | listener reached goal 0.290 | msg-use 0.151 ± 0.013 | train joint-act any/true 0.142/0.109 | AUC 0.102 (34s)
+### ref s0
+canon       return  -20.81 ± 0.50 | success(both) 0.098 ± 0.010 | msg-use: return gap  18.87 ± 0.45, success gap 0.087 | distinct 3.00 | AUC -40.64 (47s)
+### ref s1
+none        return  -48.18 ± 0.54 | success(both) 0.000 ± 0.000 | msg-use: return gap   1.14 ± 0.24, success gap 0.000 | distinct 3.00 | AUC -53.57 (33s)
+naive       return  -45.24 ± 1.00 | success(both) 0.000 ± 0.000 | msg-use: return gap   2.23 ± 0.49, success gap 0.000 | distinct 3.00 | AUC -51.98 (55s)
+consistent  return  -31.25 ± 1.58 | success(both) 0.014 ± 0.004 | msg-use: return gap  10.46 ± 1.01, success gap 0.012 | distinct 3.00 | AUC -47.90 (80s)
+canon       return  -22.22 ± 0.98 | success(both) 0.082 ± 0.013 | msg-use: return gap  17.76 ± 0.71, success gap 0.072 | distinct 3.00 | AUC -42.71 (101s)
+### ref s2
+none        return  -48.18 ± 0.94 | success(both) 0.000 ± 0.000 | msg-use: return gap   1.43 ± 0.53, success gap 0.000 | distinct 3.00 | AUC -53.18 (32s)
+naive       return  -42.88 ± 1.39 | success(both) 0.004 ± 0.002 | msg-use: return gap   3.72 ± 0.75, success gap 0.003 | distinct 3.00 | AUC -51.40 (52s)
+consistent  return  -35.01 ± 1.90 | success(both) 0.010 ± 0.003 | msg-use: return gap   8.62 ± 1.16, success gap 0.008 | distinct 3.00 | AUC -49.49 (75s)
+canon       return  -22.11 ± 1.01 | success(both) 0.087 ± 0.011 | msg-use: return gap  17.94 ± 0.70, success gap 0.076 | distinct 3.00 | AUC -41.61 (96s)
+DONE
