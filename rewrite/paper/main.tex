@@ -498,9 +498,7 @@ corresponding to goals, and our analysis shows what goes wrong when it does not.
 CHR needs the speaker's policy during training, as message corrections in multi-agent replay already do
 \citep{ahilan2021correcting}, and goal labels to recompute rewards, as HER does. It addresses goal-dependent cheap talk,
 and it keeps a channel the speaker provides rather than creating one (without positive signalling every relabeling rule
-stays near the message-blind level, \cref{app:extra}). Acting on noisy words as if they were canonical is acting on
-their most likely goal; with a speaker whose words are ambiguous between goals this cannot recover what the channel
-does not carry. Our tasks have short episodes, \cref{prop:lockin} abstracts from exploration and function
+stays near the message-blind level, \cref{app:extra}).  Our tasks have short episodes, \cref{prop:lockin} abstracts from exploration and function
 approximation, and the continuous-message and dialogue settings are simple. In a pilot with a 360M-parameter language
 model trained on its own answers to hinted arithmetic (\cref{app:llm}), standard relabeling suppresses hints whose
 meaning must be learned (hint use 0.20 against 0.73 when hints are rewritten for the relabeled target) but only slows
