@@ -1,0 +1,9 @@
+tchr_full: final success 0.4446, shuffle drop 0.1246
+canon_rel: final success 0.5120, shuffle drop 0.1787
+canon: final success 0.4793, shuffle drop 0.1465
+canon minus tchr_full, success: +0.0347 [-0.0297, +0.1001]
+canon minus tchr_full, shuffle drop: +0.0220 [-0.0393, +0.0823]
+canon_rel minus tchr_full, success: +0.0674 [-0.0101, +0.1414]
+canon_rel minus tchr_full, shuffle drop: +0.0541 [-0.0228, +0.1293]
+canon minus canon_rel, success: -0.0327 [-0.1081, +0.0444]
+canon minus canon_rel, shuffle drop: -0.0322 [-0.1074, +0.0457]
