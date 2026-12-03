@@ -115,7 +115,8 @@ and under it replay carries the speaker's full code at any relabeling ratio and 
 self-confirming (\cref{cor:chr}).
 \item \textbf{Evidence} (\cref{sec:experiments}). CHR gives the highest sparse-reward success on discrete \SL{}, reference
 and hold the door and matches the ceiling on continuous \SL{}, in three independent runs each. It beats a sampled-message
-ablation in every run of six discrete speaker--listener settings and learning without relabeling in all of them, removes the cost of heavy relabeling with an unreliable
+ablation in every run of six discrete speaker--listener settings, and is at or above learning without relabeling in
+all of them (clearly above in four), removes the cost of heavy relabeling with an unreliable
 speaker, and keeps relabeling's speed. Refreshing messages for the original goal, a positive-listening bias and
 importance weighting do not escape the trap with relabeling's speed (\cref{sec:benchmarks}).
 \end{itemize}
@@ -249,7 +250,8 @@ forming: switching a communicating listener to standard relabeling for $10^7$ st
 \includegraphics[width=0.93\textwidth]{figures/mechanism.pdf}
 \caption{The trap over training (discrete \SL{}, sparse reward, $\rho=0.8$, mean and standard error over 32 seeds). The speaker's channel $\MI(G;M)$ is identical across rules. Standard relabeling drains the information in the listener's
 replay $\MI(K;M)$, and the listener's outcomes never come to depend on the message. Under CHR, replay carries
-$\MI(K;M)=\log_2 3=1.58$ bits from the start, as \cref{cor:chr}(i) states.}
+$\MI(K;M)=\log_2 3=1.58$ bits from the second evaluation window on (5\% of training, once the speaker's code is
+one-to-one), as \cref{cor:chr}(i) states.}
 \label{fig:mechanism}
 \end{figure*}
 
@@ -266,7 +268,10 @@ trains on the speaker's own code for each goal rather than on samples from it.
 \textbf{Canonical hindsight replay} (CHR, \cref{alg:chr}) replaces the message of every replayed sample, relabeled or not,
 by the speaker's noiseless message for the sample's reward goal $k$: the most likely word $\arg\max_m\pi_s(m\mid k)$ for
 discrete messages, the deterministic actor's output without exploration noise for continuous ones. It changes nothing but
-the replay, costs one speaker evaluation per sample, and needs the speaker's policy during training.
+the replay, costs one speaker evaluation per sample, and needs the speaker's policy during training. CHR is the
+communication correction of \citet{ahilan2021correcting}, which re-queries the current speaker for a stored sample,
+evaluated at the sample's reward goal and with the speaker's noise removed; the analysis above says why each of the two
+changes matters.
 
 \begin{algorithm}[t]
 \caption{Canonical hindsight replay: one listener update.}
@@ -306,15 +311,21 @@ is $j$, so $p_{\text{train}}(n,m_j\mid o)=0$ and the comparison in the proof of 
 By (i), CHR reverses \cref{lem:dilution}: replay information no longer falls with $\rho$ but equals what the speaker's
 code can carry, whatever the listener does. By (ii), CHR turns the goal-blind listener into a goal-conditioned learner
 during training, which is the setting in which hindsight relabeling is valid; this is why relabeling helps under CHR at
-every speaker reliability. A sampled message for the relabeled goal (TCHR) satisfies none of the three when the speaker
-is noisy: $\MI_{\text{train}}(K;M)<H(K)$, $p_{\text{train}}(k\mid m_j,o)$ mixes goals, and
-$w_n=\rho(1-q)/K+(1-\rho)(1-q)/K^2>0$.
+every speaker reliability. A sampled message for the relabeled goal (TCHR) satisfies none of the three when the speaker is noisy:
+$\MI_{\text{train}}(K;M)<H(K)$, $p_{\text{train}}(k\mid m_j,o)$ mixes goals, and $w_n=\rho(1-q)/K+(1-\rho)(1-q)/K^2>0$.
+
+Two cases remain. \emph{Shared words}: if the code is not one-to-one, a word $w$ is replayed only with the goals in
+$c^{-1}(w)$, so the listener can confuse goals within that set, as the speaker does, but never learns to ignore $w$ in
+favour of a goal outside it; lock-in can only occur inside a set of goals the speaker itself does not distinguish.
+\emph{Acting on noisy words}: at test time the listener commits to the goal $j$ that a heard word $m_j$ names, the goal
+most likely to have been sent. In the commitment model a Bayesian listener would instead commit to the nearest landmark
+$n$ when $p(n\mid m_j)\gamma^{d_n}>p(j\mid m_j)\gamma^{d_j}$, that is when
+$d_j-d_n>\log\frac{q+(1-q)/K}{(1-q)/K}\big/\log\frac1\gamma$, the same form as $s^*$. With the measured distances this
+happens in 1.6\% of (state, word) pairs at $q=0.5$ and in none at $q\ge0.75$, so acting on the named goal costs little.
 
 At test time the listener hears the speaker's actual, noisy messages. Acting on a heard word as if it were canonical
 is acting on its most likely goal: for the noisy channel the word $m_j$ is most likely sent for goal $j$ whenever $q>0$.
-On unrelabeled samples with a deterministic speaker, CHR coincides with the correction of
-\citet{ahilan2021correcting}, which re-queries the current speaker for the original goal to remove stale messages; what
-CHR adds is conditioning on the reward goal and dropping the speaker's noise on purpose. Its sampled counterpart, which
+ Its sampled counterpart, which
 draws $m'\sim\pi_s(\cdot\mid k)$ for relabeled samples only (we call it TCHR), escapes the trap but inherits the noise;
 we use it as the main ablation. A variant that borrows messages from recent episodes and needs no access to the speaker
 is in \cref{app:rules}. Relabeled goals must be goals the speaker can name, which is why we relabel on target; the
@@ -382,21 +393,23 @@ into consistent ones, which is where the speed comes from. Masking variants are 
 TCHR in seven speaker--listener settings: a learned speaker with the multilayer-perceptron listener and with the
 attention listener at $K=3$ and 8, a fixed speaker that is right with probability $q\in\{0.5,0.75,0.9\}$, and
 continuous messages. Every cell pools three independent runs of 32 seeds. CHR is ahead of TCHR in every one of the 18
-discrete runs, by 0.016 to 0.31 (pooled gains 0.04 to 0.27), and ahead of learning without relabeling in every discrete
-setting, on final success and on success averaged over training. Its largest gains are where the speaker is noisy or
+discrete runs, by 0.016 to 0.31 (pooled gains 0.04 to 0.27), and at or above learning without relabeling in every discrete setting: clearly on final success in four (within noise
+with the attention listener at $K=3$ and at $q=0.9$) and on success averaged over training in all six. Its largest gains are where the speaker is noisy or
 still learning: with a learned speaker at $K=8$ it reaches 0.65 against 0.37 for TCHR and 0.40 without relabeling. With
 an unreliable speaker, heavy relabeling hurts TCHR (0.35 against 0.45 without relabeling at $q=0.5$), as
 \cref{prop:lockin} predicts, while CHR turns it into a gain (0.58), as \cref{cor:chr} predicts. With continuous messages
-every consistent rule reaches the ceiling (0.99) and CHR learns fastest (0.87 against 0.86 averaged over training; 0.88
-when only relabeled samples are canonicalised). With a perfect speaker the noiseless and the sampled message coincide,
-and CHR and TCHR give identical runs. Canonicalising only relabeled samples performs within noise of CHR except with a
+every consistent rule reaches the ceiling (0.99) and CHR learns faster than TCHR (0.87 against 0.86 averaged over
+training; 0.88 when only relabeled samples are canonicalised). With a perfect speaker the noiseless and the sampled message coincide, and CHR and TCHR give identical runs. With a
+fixed speaker the canonical word for a goal is the goal's own word, so in those settings CHR trains on what amounts to
+the goal label in the speaker's code and meets the speaker's noise only at test time; with a learned speaker the code is
+whatever the speaker has learned, and CHR's gains there (0.65 against 0.37 at $K=8$) come without any such label. Canonicalising only relabeled samples performs within noise of CHR except with a
 learned speaker at $K=8$ (0.57 against 0.65), where cleaning the original samples also helps; the variant that borrows
 messages instead of querying the speaker matches TCHR (\cref{app:rules}).
 
 \begin{table}[t]
 \centering
 \caption{Canonical hindsight replay ($\rho=0.8$, sparse \SL{}): final success pooled over three independent runs of 32
-seeds, with success averaged over training in parentheses; standard errors 0.01--0.02. TCHR: sampled message for the
+seeds, with success averaged over training in parentheses; standard errors 0.002--0.03. TCHR: sampled message for the
 relabeled goal (ablation of CHR). $^1$One run. Best in bold.}
 \label{tab:fixes}
 \scriptsize
@@ -454,21 +467,9 @@ reliable speakers.}
 
 \subsection{More goals}\label{sec:scaling}
 
-We increase the number of landmarks $K$ (\cref{fig:scaling} in \cref{app:scaling}). With the multilayer-perceptron listener of JaxMARL's
-baselines every rule collapses beyond five goals, and this is not a failure of communication: with a fixed perfect
-speaker the same listener fails at $K=8$ and $12$ under every rule and does not even learn the message-blind policy
-(\cref{app:scaling}). We therefore use a listener whose message queries an attention over the landmarks (\cref{app:details}).
-
-With this listener the trap appears at every $K$. Standard relabeling settles just above $1/K$ ($\AttnLThreeNaive$,
-$\AttnLFiveNaive$, $\AttnLEightNaive$ and $\AttnLTwelveNaive$ for $K=3,5,8,12$, the message-blind policy plus the
-episodes in which the goal happens to be nearest) with zero message use, and with a perfect speaker its replay drains
-from $\log_2K$ bits to $\IKMAttnPEightNaive$ bits at $K=8$ and $\IKMAttnPTwelveNaive$ at $K=12$. With a perfect speaker
-TCHR's advantage over learning without relabeling grows with $K$, from none at $K=3$ ($\AttnPThreeCons$ against
-$\AttnPThreeNone$) to 0.741 against 0.493 at $K=8$ and 0.774 against 0.221 at $K=12$ (pooled over three runs). With the learned speaker, which uses fewer words than goals ($\IGMAttnLTwelveCons$ of 3.58 bits at $K=12$), TCHR's
-final success is within run-to-run noise of learning without relabeling (\cref{tab:fixes}), but it learns faster in
-every configuration and run (success averaged over training $\AUCAttnLEightCons$ against $\AUCAttnLEightNone$ at $K=8$).
-
-
+The trap appears at every $K$ from 3 to 12 with a listener whose message queries an attention over the landmarks; the
+multilayer-perceptron listener fails at $K\ge8$ even with a perfect speaker, a limit of its architecture rather than of
+communication (\cref{app:scaling}). CHR's results at $K=8$ are in \cref{tab:fixes}.
 
 \section{Related work}\label{sec:related}
 
@@ -503,7 +504,8 @@ Self-play protocols are often partner-specific \citep{hu2020otherplay,cope2020st
 our perfect-speaker experiments isolate the listener's side of that gap. Off-belief learning \citep{hu2021obl} also changes
 what replay says about a partner's past actions, there to remove arbitrary conventions rather than to keep messages
 consistent with a relabeled goal. \citet{ahilan2021correcting} regenerate replayed
-messages for the original goal to correct staleness, which does not address the trap (\cref{tab:staleness}). ETHER \citep{denamganai2023ether} uses emergent language as the goal representation for single-agent relabeling.
+messages for the original goal to correct staleness, which does not address the trap (\cref{tab:staleness}); CHR
+generalises their correction to the reward goal and removes the speaker's noise. ETHER \citep{denamganai2023ether} uses emergent language as the goal representation for single-agent relabeling.
 Hierarchical agents can relabel the goals a manager sends to a worker because the worker sees the goal
 \citep{levy2019hac,nachum2018hiro}; \citet{ahilan2021correcting} note that such methods rely on communication
 corresponding to goals, and our analysis shows what goes wrong when it does not.
@@ -724,8 +726,12 @@ collected in the same iteration whose original goal was $z$; if there is none, i
 counts logged (goal, message) pairs and decays by 0.999 per iteration. The relabeling probability is
 $\rho\,(1-\hat\MI(Z;M)/\hat\MI(G;M))$, clipped to $[0,\rho]$, with $\hat\MI(G;M)$ from $C$ and $\hat\MI(Z;M)$ from equally
 decaying counts of (first reached landmark, stored message) pairs in the minibatches. Without the gate (borrowing at a fixed $\rho=0.8$, three runs of 32 seeds) borrowing is within 0.04 of TCHR everywhere;
-the gate adds 0.08 with a learned speaker at $K=8$ (0.434 against 0.357) and 0.05 with the unreliable speaker (0.569
+the gate adds 0.08 with a learned speaker at $K=8$ (0.434 against 0.357) and 0.05 with the speaker that is right with probability $q=0.75$ (0.569
 against 0.520), and makes no difference with a reliable one.
+
+\paragraph{Out of scope.} Listeners that are given the goal label during training (for instance a goal-conditioned
+navigator with a separate message decoder) change the architecture and use information the listener never has; they
+are not replay rules and we do not compare against them.
 
 \paragraph{Other rules we tried.} Drawing the message from logged counts alone lags with a learned speaker, whose
 protocol drifts away from the counts (0.44 against 0.50 with the multilayer-perceptron listener). Relabeling to a
@@ -736,29 +742,17 @@ empty-message input rather than in its pairing with relabeled goals.
 
 \section{Independent replicates}\label{app:replicates}
 
-The main results use one vectorised run of 32 seeds per configuration (seed key 0). The discrete \SL{} row of
-\cref{tab:replicates} uses the $K$-goal runner (0.253, 0.330, 0.508 at key 0), not the all-task runner of
-\cref{tab:main} (0.248, 0.331, 0.504; \cref{app:extra}). We repeated six comparisons with
-two further keys (\cref{tab:replicates}; \texttt{rep\_summary.py}). Across the three runs the standard deviation of run
-means (0.001 to 0.068) was close to the within-run standard errors (0.002 to 0.050), so the seeds of a run behave as
-independent samples, and the 2.6 standard-error gap between identical dialogue rules (\cref{app:dialogue}) is best read
-as a chance event of the kind such comparisons occasionally produce. TCHR's gain over learning without relabeling
-holds in every run with the multilayer-perceptron listener ($+0.25$ to $+0.28$), with a perfect speaker at $K=8$
-($+0.19$ to $+0.33$) and $K=12$ ($+0.49$ to $+0.59$), and on hold the door ($+0.09$ to $+0.12$). With a learned speaker
-and the attention listener it changes sign across runs, and TCHR's advantage there is speed alone (success averaged over
-training 0.623, 0.564, 0.547 against 0.370, 0.391, 0.383 at $K=3$; 0.295, 0.265, 0.265 against 0.099, 0.104, 0.124 at
-$K=8$). Standard relabeling sits at the message-blind level in every run (its run means differ by at most 0.033).
-
-With a fixed speaker that is right with probability $q=0.75$ (attention listener, $K=3$, $\rho=0.8$, one run), learning
-without relabeling reaches 0.647, TCHR 0.554, importance weighting 0.578 and standard relabeling 0.343. With the multilayer-perceptron listener, \cref{prop:lockin} predicts and the sweep confirms that TCHR locks in at this
-cell (message use 0.015). The attention listener under TCHR keeps a message use of 0.260, below the 0.345 without
-relabeling but far from locked in, so the proposition's threshold does not carry over to this listener, which learns to
-navigate and to bind words to landmarks more easily. With an unreliable speaker heavy relabeling costs success under
-every rule, and importance weighting (0.578) does slightly better than TCHR.
+\Cref{tab:main,tab:fixes} pool three independent runs of 32 seeds (seed keys 0, 1, 2). Across runs the standard
+deviation of run means was close to the within-run standard errors (\cref{tab:replicates}; \texttt{rep\_summary.py}), so the
+seeds of a run behave as independent samples. \Cref{tab:replicates} also shows, for TCHR, which gains hold in every run:
+with the multilayer-perceptron listener, with a perfect speaker at $K=8$ and 12, and on hold the door; with a learned
+speaker and the attention listener TCHR's gain over learning without relabeling is speed alone. With a perfect speaker
+the noiseless and the sampled message are the same word, and CHR and TCHR give identical runs (0.624 at $K=8$ and 0.742
+at $K=12$, 8 seeds; \texttt{results/chr\_perfect}).
 
 \begin{table}[ht]
 \centering
-\caption{Final success pooled over three independent runs of 32 seeds (mean $\pm$ standard error over 96 seeds; in
+\caption{TCHR over three independent runs of 32 seeds: final success (mean $\pm$ standard error over 96 seeds; in
 parentheses, the range of the three run means) and the range of TCHR's gain over no relabeling across runs.}
 \label{tab:replicates}
 \scriptsize
@@ -861,9 +855,10 @@ Reward & Rule & Performance & Msg.\ use & $\MI(K;M)$\\
 \end{table}
 
 
-The headline discrete \SL{} numbers in \cref{tab:main} come from the runner used for all tasks (\texttt{her\_sl.py});
-the controls, sweeps and scaling study use the $K$-goal runner (\texttt{her\_slk.py}), an independent implementation of
-the same configuration that gives 0.253, 0.330 and 0.508 for none, standard and TCHR against 0.248, 0.331 and 0.504.
+\Cref{tab:main_full} reports single runs (seed key 0) of the all-task runner (\texttt{her\_sl.py}); \cref{tab:main} pools
+three runs, with the discrete \SL{} row from the $K$-goal runner (\texttt{her\_slk.py}), an independent implementation of
+the same configuration (0.248, 0.331, 0.504 for none, standard and TCHR in the former; 0.253, 0.330, 0.508 at key 0 in
+the latter).
 TCHR's implementation regenerates the message for every relabeled sample, including the few whose first reached
 landmark is the original goal.
 
@@ -875,7 +870,7 @@ landmark is the original goal.
 \small
 \begin{tabular}{lcccc}
 \toprule
-Task & No relabeling & Standard HER & TCHR (ours) & Seeds\\
+Task & No relabeling & Standard HER & TCHR & Seeds\\
 \midrule
 \csname @@input\endcsname figures/main_table.tex
 \bottomrule
@@ -911,6 +906,21 @@ Speaker & None & Standard & TCHR & Distinct\\
 \end{table}
 
 \section{Scaling diagnostics}\label{app:scaling}
+
+We increase the number of landmarks $K$ (\cref{fig:scaling} in \cref{app:scaling}). With the multilayer-perceptron listener of JaxMARL's
+baselines every rule collapses beyond five goals, and this is not a failure of communication: with a fixed perfect
+speaker the same listener fails at $K=8$ and $12$ under every rule and does not even learn the message-blind policy
+(\cref{app:scaling}). We therefore use a listener whose message queries an attention over the landmarks (\cref{app:details}).
+
+With this listener the trap appears at every $K$. Standard relabeling settles just above $1/K$ ($\AttnLThreeNaive$,
+$\AttnLFiveNaive$, $\AttnLEightNaive$ and $\AttnLTwelveNaive$ for $K=3,5,8,12$, the message-blind policy plus the
+episodes in which the goal happens to be nearest) with zero message use, and with a perfect speaker its replay drains
+from $\log_2K$ bits to $\IKMAttnPEightNaive$ bits at $K=8$ and $\IKMAttnPTwelveNaive$ at $K=12$. With a perfect speaker
+TCHR's advantage over learning without relabeling grows with $K$, from none at $K=3$ ($\AttnPThreeCons$ against
+$\AttnPThreeNone$) to 0.741 against 0.493 at $K=8$ and 0.774 against 0.221 at $K=12$ (pooled over three runs). With the learned speaker, which uses fewer words than goals ($\IGMAttnLTwelveCons$ of 3.58 bits at $K=12$), TCHR's
+final success is within run-to-run noise of learning without relabeling (\cref{tab:fixes}), but it learns faster in
+every configuration and run (success averaged over training $\AUCAttnLEightCons$ against $\AUCAttnLEightNone$ at $K=8$).
+
 
 \begin{figure*}[ht]
 \centering
@@ -1086,9 +1096,7 @@ TCHR-speaker and full regeneration are equivalent where \cref{prop:dialogue}(i) 
 ($\DlgAskThreeOneSpk$ and $\DlgAskThreeOneFull$ at $K=3$) and with the non-responsive listener, where the two rules are
 the same algorithm. With a shared random key the two give bitwise-identical runs there; with separate keys, three
 independent sets of 32 seeds gave 0.458, 0.418 and 0.462 for one and 0.537, 0.502 and 0.455 for the other, so gaps of up to 0.12 between single runs are run-to-run noise and we draw conclusions only from larger ones.
-Pooled over 96 seeds, the two give $\DlgPoolListSpk\pm\DlgPoolSEListSpk$ and $\DlgPoolListFull\pm\DlgPoolSEListFull$, a
-gap of about 2.6 standard errors between identical algorithms: standard errors over the seeds of one vectorised run
-understate the variation between independent runs. With a responsive listener and a learned speaker, the speaker encodes the goal in its answers
+ With a responsive listener and a learned speaker, the speaker encodes the goal in its answers
 ($\MI(G;S)\approx1.2$ of $\log_2 3$ bits over the tuple of answers) and the listener reads them; the two rules then differ
 by less than that noise (64 seeds: $\DlgPoolAskSpk\pm\DlgPoolSEAskSpk$ against $\DlgPoolAskFull\pm\DlgPoolSEAskFull$). With
 the learned listener words, the listener's words became only weakly responsive (a flipped first answer changed its second
