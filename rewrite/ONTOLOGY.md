@@ -1,6 +1,6 @@
 # Ontology of findings: hindsight relabeling with a goal-blind listener
 
-Status as of 2026-12-02. **R** = replicated (3 independent runs × 32 seeds), **1** = one run of 32 seeds,
+Status as of 2026-12-02 (CHR is the paper's method). **R** = replicated (3 independent runs × 32 seeds), **1** = one run of 32 seeds,
 **8s** = one screen of 8 seeds (indicative only). Numbers are final sparse-reward success unless marked AUC (success
 averaged over training, a speed measure). Data: `jaxmarl_her/results/`; paper: `paper/main.tex`.
 
@@ -38,8 +38,7 @@ averaged over training, a speed measure). Data: `jaxmarl_her/results/`; paper: `
 | canonicalise message for `K` | `M := mode / noiseless π_s(·∣K)` | canon, canon_rel |
 | reweight | weight `π_s(M∣K)/π_s(M∣G)` | importance weighting |
 | drop / mask message | `M := ∅` | masking variants |
-| route goal | listener input `:= K` (goal label); decode `M` at test | belief listener (reference only) |
-| gate ratio | `ρ_eff = ρ(1 − Î(Z;M)/Î(G;M))` | gated, borrow_gate |
+| gate ratio | `ρ_eff = ρ(1 − Î(Z;M)/Î(G;M))` | borrow_gate (TCHR-log) |
 
 ---
 
@@ -53,9 +52,9 @@ averaged over training, a speed measure). Data: `jaxmarl_her/results/`; paper: `
 | P4 | **Prevents more than destroys**: switching a communicating listener to standard relabeling only erodes use (0.148→0.097); TCHR rescues a trapped one (0→0.127) | `app:switch` | 1 |
 | P5 | Trap at every K (3–12) with the attention listener; MLP listener's K≥8 collapse is a binding limit, not communication | scaling + perfect-speaker MLP control | R (K=3,8,12) |
 | P6 | Protocols are referential (counterfactual follow ≈ success; swap mid-episode changes course) but partly pair-specific (cross-play drop) | interventions, cross-play | 1 |
-| P7 | **Channel-noise inheritance**: message-trained listeners do worse than goal-trained ones as the channel gets noisier | perfect K=8 gap 0.07; q=0.75 gap 0.23 | 1–R |
-| P8 | **Co-adaptation**: a crisper listener yields a better learned speaker (I(G;M) 2.62 vs 2.43 bits at K=8) | `why/attn_K8_dec.json` | 1 |
-| P9 | Heavy relabeling hurts final success with an unreliable speaker even when consistent (q=0.75: TCHR 0.54 < none 0.65) | `lead/summary.json` | R |
+| P7 | **Channel-noise inheritance**: sampled (noisy) replayed messages cost success; noiseless ones do not | CHR − TCHR: 0 with a perfect speaker (identical runs), +0.07 at q=0.9, +0.19 at q=0.75, +0.23 at q=0.5 | R |
+| P8 | **Co-adaptation**: with a learned speaker, cleaner listener training also gives the speaker a better learning signal | CHR vs TCHR largest with learned speaker at K=8 (0.65 vs 0.37) | R |
+| P9 | Heavy relabeling with sampled messages hurts final success with an unreliable speaker (q=0.5: TCHR 0.35 < none 0.45); CHR turns it into a gain (0.58) | `canon_rep/summary.json` | R |
 | P10 | Masking fails below 1/K; zeroing messages *without* relabeling also collapses → empty-message input is the problem | dropmsg 0.15 (MLP) | 1 |
 | P11 | Transfers to LM hint training when hint meaning must be learned (hint use 0.20 vs 0.73 TCHR); natural-language hints: slowdown only | `llm_pilot/` | 3 seeds |
 | P12 | Dialogue: regenerating only the speaker's turns fails with a responsive listener (0.19 < standard 0.33); full/lazy regeneration works | `app:dialogue` | 1 |
@@ -70,7 +69,7 @@ averaged over training, a speed measure). Data: `jaxmarl_her/results/`; paper: `
 | M2 | **Self-confirming lock-in**: ignoring word `m_j` is self-confirming iff `d_j − d_n ≥ s* = log(w_j/w_n)/log(1/γ)` | Prop 1 (fixed-point, commitment level); parameter-free test: 29 locked cells ≤0.016 use, 9 free ≥0.023; ranks no better than Lemma bound (0.87/0.92 vs 0.79/0.94) | P1, P3, TCHR failure at q=0.75, ρ=0.8 (MLP) |
 | M3 | **Consistency principle**: a relabeled sample's goal-dependent inputs must agree with its relabeled goal | TCHR, TCHR-log, dialogue (Prop 3), LLM hints | P1 fix, P12 |
 | M4 | **Relabeling's value = rewarded on-target samples** (speed) | reweighting escapes but adds nothing (0.213 vs 0.239); any-goal relabel keeps comm but loses speed (AUC 0.05 vs 0.22) | why redraw > drop |
-| M5 | **Training-input noise**: TD on noisy/ambiguous messages learns blurred values per word; training on a clean input learns crisp per-goal values | goal-trained vs decoded-message (`tchr_dec`) listener; canon results | P7 |
+| M5 | **Training-input noise**: TD on noisy messages learns values averaged over the goals a word was sent for; the speaker's noiseless code gives exact per-goal values | Prop. CHR (i)–(iii): I_train(K;M)=H(c(K)), goal-conditioned fixed point, w_n=0; CHR vs TCHR | P7, P9 |
 | M6 | **Speaker–listener feedback**: listener quality → speaker's learning signal → channel quality | I(G;M) differences across rules | P8, large gaps with learned speaker |
 | M7 | **Concentration**: heavy relabeling concentrates replay on landmarks already reached (cf. coverage collapse, Bonin 2026) | gate helps where channel noisy (+0.08 K=8 learned, +0.05 q=0.75) | P9 |
 | M8 | Empty-message input never seen at test breaks learning | dropmsg collapse | P10 |
@@ -104,18 +103,26 @@ averaged over training, a speed measure). Data: `jaxmarl_her/results/`; paper: `
 | **TCHR** | redraw (sampled) for K | speaker policy | ✓ | ✓ | escapes | + reliable/MLP; ≈ learned+attn; − noisy | ++ | R | variant of A&D (goal z instead of g) |
 | **TCHR-log** (borrow) | borrow for K | recent episodes + goals | ✓ | ✓ | escapes | ≈ TCHR | ≈ TCHR | R | new (small) |
 | borrow + gate | borrow + gate | + I estimates (counts) | ✓ | ✗ (counts) | escapes | ≥ TCHR on noisy | ≈ TCHR | R | new (small); gate ~ Bonin 2026 motivation |
-| **canonical (canon / canon_rel)** | canonicalise for K | speaker policy (mode / noiseless) | ✓ | ✓ | escapes | **> TCHR everywhere screened so far** | **> TCHR** | **8s** | variant of A&D + TCHR (deliberately off-policy, noiseless) |
-| belief / goal-trained | route goal | **privileged** goal input + decoder | ✗ | ✗ (counts) | avoids by construction | n/a | n/a | R | QMDP, SOM, HRL workers (HAC/HIRO), MCIL/GRIF |
+| **CHR (canon)**; CHR-rel | canonicalise for K | speaker policy (mode / noiseless) | ✓ | ✓ | escapes; provably no lock-in | > none in all discrete settings | > TCHR | R | generalises A&D (reward goal, noiseless) |
 
-Out of scope as a competitor: the goal-trained (belief) listener uses privileged goal inputs and a separate decoder, so it is
-neither architecture-blind nor a realistic replay method; it is kept only as a diagnostic of mechanism M5. Realistic
-candidates: TCHR, TCHR-log, canonical replay.
+Exploratory, discarded: count-only TCHR (drifts with learned speaker), any-goal TCHR (no speed), dropmsg (collapse).
+Out of scope and removed from code: listeners trained on privileged goal labels (belief/decoder variants), which are not
+replay rules.
 
-Exploratory, discarded: count-only TCHR (drifts with learned speaker), any-goal TCHR (no speed), dropmsg (collapse), fixed-schedule decay (erratic), embedding listener v1 (fails), count-based canonical (not continuous-ready).
-
-### 5.1 Canonical-message screen so far (8 seeds, same seeds per row)
-| Setting | none | TCHR | canon | canon_rel |
+### 5.1 CHR, three runs × 32 seeds (pooled final success; `canon_rep/summary.json`, `canon_rep/tasks_summary.json`)
+| Setting | none | standard | TCHR | CHR |
 |---|---|---|---|---|
+| Discrete S–L (MLP, K=3) | 0.239 | 0.328 | 0.504 | **0.624** |
+| Attn, learned, K=3 | 0.825 | 0.339 | 0.806 | **0.849** |
+| Attn, learned, K=8 | 0.398 | 0.131 | 0.372 | **0.646** |
+| Attn, q=0.5 | 0.453 | 0.338 | 0.353 | **0.583** |
+| Attn, q=0.75 | 0.649 | 0.343 | 0.538 | **0.732** |
+| Attn, q=0.9 | 0.757 | 0.338 | 0.704 | **0.770** |
+| Continuous S–L | 0.916 | 0.353 | **0.991** | 0.989 (faster) |
+| Reference | 0.056 | 0.077 | 0.130 | **0.156** |
+| Hold the door | 0.172 | 0.155 | 0.275 | **0.297** |
+
+---|---|---|---|---|
 | MLP, K=3 | 0.199 | 0.391 | 0.556 | 0.547 |
 | Attn, learned, K=3 | 0.808 | 0.803 | **0.946** | 0.826 |
 | Attn, learned, K=8 | 0.523 | 0.423 | 0.594 | 0.572 |
@@ -132,10 +139,10 @@ standard HER ──keeps M, relabels K──▶ inconsistent samples ──M1─
         │                                                      │
         └── listener ignores M ──▶ I(Z;M)=0 ──M2──▶ self-confirming (P1, silent P2)
 
-M3 (consistency) ─▶ redraw / borrow / canonicalise / route  ─▶ escape P1
+M3 (consistency) ─▶ redraw / borrow / canonicalise  ─▶ escape P1
 M4 (on-target samples = speed) ─▶ redraw ≻ drop (reweight, mask)
 M5 (channel noise) + M6 (co-adaptation) ─▶ sampled redraws (TCHR) inherit noise
-                                        ─▶ canonical redraw / goal routing do not
+                                        ─▶ canonical (noiseless) redraw (CHR) does not
 M7 (concentration) ─▶ gate helps with noisy channels
 ```
 
@@ -160,9 +167,7 @@ Not found anywhere: the communication trap itself, its lock-in condition, the ch
 
 ## 8. Open questions
 
-1. Does canonical replay hold up in the remaining settings and with continuous messages? (screen running)
-2. Replicate canonical replay (3 × 32 seeds) if the screen holds, against none, standard, TCHR and TCHR-log.
-3. Why does canonicalising **all** samples help much more than relabeled-only at attn K=3 (0.946 vs 0.826) but not elsewhere?
-4. Does canonical replay remove the q=0.75 heavy-relabeling penalty (P9)?
-5. Formalise M5: a bound on the value error from training on noisy messages vs their mode.
-6. Dialogue and LLM-hint versions of canonical replay (noiseless turns / greedy hints).
+1. CHR at ρ=0 and a CHR ρ-sweep: separate denoising from relabeling.
+2. Non-injective learned codes (shared argmax words) and the MAP-vs-Bayes cost of acting on noisy words.
+3. CHR in dialogue (noiseless turns) and LLM hints (greedy hints).
+4. CHR under dense reward and in the controls table.

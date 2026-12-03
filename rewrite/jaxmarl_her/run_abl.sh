@@ -1,8 +1,5 @@
 #!/bin/bash
-# Ablations requested in review: (a) belief listener without relabeling (rho=0); (b) TCHR and no relabeling with the
-# message available from t=0 (the belief navigator sees its goal from t=0); (c) borrowing without the gate, three runs.
-# 32 seeds. (a) and (b) moved to run_why.sh on three settings; this script now runs (c). Waits for run_why.sh.
-while pgrep -f "run_(belief_re[p]|wh[y]).sh" >/dev/null; do sleep 60; done
+# Borrowing without the gate (TCHR-log ablation), three runs x 32 seeds, in the six K-goal settings.
 PY=/tmp/claude-37612/-homes-iws-myan266/7175aa16-3b18-460f-9daa-6d485c2584b6/scratchpad/venv-jax/bin/python
 S=32
 run() { echo "### $*"; $PY her_slk.py "$@" 2>&1 | grep -E "^K=|Error|error" ; }

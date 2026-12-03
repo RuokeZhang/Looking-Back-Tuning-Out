@@ -1,7 +1,0 @@
-### continuous S-L, 8 seeds
-none        return  -18.97 ± 2.46 | success 0.826 ± 0.054 | msg-use: return gap  29.71 ± 1.75, success gap 0.552 | msg spread 1.39 | AUC -36.37 (72s)
-naive       return  -46.03 ± 0.51 | success 0.341 ± 0.006 | msg-use: return gap  -0.00 ± 0.02, success gap -0.000 | msg spread 1.40 | AUC -48.32 (110s)
-consistent  return  -12.35 ± 0.14 | success 0.991 ± 0.002 | msg-use: return gap  33.76 ± 0.53, success gap 0.663 | msg spread 1.39 | AUC -20.84 (153s)
-canon_rel   return  -12.81 ± 0.28 | success 0.993 ± 0.003 | msg-use: return gap  33.56 ± 0.39, success gap 0.665 | msg spread 1.40 | AUC -16.55 (192s)
-canon       return  -12.32 ± 0.16 | success 0.987 ± 0.005 | msg-use: return gap  33.85 ± 0.49, success gap 0.664 | msg spread 1.39 | AUC -19.63 (230s)
-DONE
