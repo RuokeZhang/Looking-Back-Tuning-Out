@@ -1,1 +1,13 @@
 ### ref s0
+canon       return  -49.01 ± 2.07 | success(both) 0.163 ± 0.016 | msg-use: return gap   7.76 ± 0.52, success gap 0.142 | distinct 3.00 | AUC -67.83 (33s)
+### ref s1
+none        return  -62.28 ± 1.58 | success(both) 0.061 ± 0.009 | msg-use: return gap   4.35 ± 0.39, success gap 0.050 | distinct 3.00 | AUC -79.58 (33s)
+naive       return  -50.97 ± 1.33 | success(both) 0.078 ± 0.005 | msg-use: return gap   0.48 ± 0.14, success gap 0.009 | distinct 3.00 | AUC -70.92 (54s)
+consistent  return  -49.70 ± 1.40 | success(both) 0.127 ± 0.010 | msg-use: return gap   5.18 ± 0.34, success gap 0.093 | distinct 3.00 | AUC -68.04 (78s)
+canon       return  -50.66 ± 1.78 | success(both) 0.155 ± 0.016 | msg-use: return gap   7.41 ± 0.49, success gap 0.135 | distinct 3.00 | AUC -65.34 (99s)
+### ref s2
+none        return  -61.68 ± 1.78 | success(both) 0.050 ± 0.008 | msg-use: return gap   4.14 ± 0.35, success gap 0.044 | distinct 3.00 | AUC -80.25 (32s)
+naive       return  -50.73 ± 1.19 | success(both) 0.068 ± 0.007 | msg-use: return gap   0.80 ± 0.15, success gap 0.015 | distinct 3.00 | AUC -69.65 (54s)
+consistent  return  -48.05 ± 1.35 | success(both) 0.143 ± 0.014 | msg-use: return gap   6.19 ± 0.40, success gap 0.116 | distinct 3.00 | AUC -65.92 (78s)
+canon       return  -51.07 ± 1.79 | success(both) 0.149 ± 0.014 | msg-use: return gap   7.61 ± 0.43, success gap 0.128 | distinct 3.00 | AUC -67.71 (99s)
+DONE
