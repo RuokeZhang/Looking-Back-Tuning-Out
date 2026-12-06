@@ -1,0 +1,12 @@
+--- her_slk.py
++++ her_slk.py
+@@ -285,6 +285,9 @@
+             smc = (code == 24) | (code == 25)
+             rel = jnp.where(smc, rel & sm_ok[ach], rel)
+             goal = jnp.where(smc, jnp.where(rel, ach, g0), goal)
++            alternate = jax.random.bernoulli(jax.random.fold_in(r4, 681), weights[3], (B,))
++            offset = jax.random.randint(jax.random.fold_in(r4, 682), (B,), 1, K)
++            goal = jnp.where(alternate & rel, (ach + offset) % K, goal)
+             m_goal = speak(params, goal, r5, eps)          # under the (possibly relabeled) reward goal
+             m_orig = speak(params, g0, r6, eps)            # under the original goal
+             msg = jnp.where(rel & ((code == 2) | (code == 10)), m_goal, m0)
