@@ -1,0 +1,9 @@
+{
+  "hypothesis": "Starting from the 42.8% run, direct half of scripted episodes to the original goal. This should give the listener more successful trajectories to the landmark named by the logged message. The other half retain uniform destination sampling. Holding alternative-goal replay at 25% tests whether aligning more trajectories with their original messages improves success under the best replay rule observed so far.",
+  "semantic": 0.1,
+  "spatial": 0.1,
+  "guide": 0.3,
+  "alternate": 0.25,
+  "task_guidance": 0.5,
+  "coverage": 0
+}
