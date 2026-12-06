@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "hypothesis": "Landmark balancing worked best on rewarded rankings. Keeping those rankings and equal TD sample weights, I expect a small action-gap penalty to improve navigation under unique words. It lowers an unrewarded move\u2019s target only when both its Q value and its TD target fall below the best competing move\u2019s Q value.",
+    "replay": "return goal",
+    "loss": "rows = arange(32)\nlandmarks = arange(8)\ntaken = arange(5)[None, :] == action[:, None]\nrival = max(where(taken, min(actions, axis=1)[:, None] - 1, actions), axis=1)\nunique = sum(modes[:, None] == modes[None, :], axis=1) == 1\nagreed_gap = clip(rival - maximum(q, target), 0, 1 / 10)\npenalty = active * (reward <= 0) * unique[goal] * agreed_gap / 2\ntd_error = square(q - stop(target - penalty))\nmove_margin = stop(clip(target - rival, 0, 1 / 10))\nmove_shortfall = maximum(rival + move_margin - q, 0)\nword_q = all_q[rows[:, None], landmarks[None, :], action[:, None]]\nword_margin = stop(clip(all_target[rows, goal][:, None] - all_target, 0, 1 / 10))\nrivals = unique[goal][:, None] & unique[None, :] & (all_reward <= 0) & (word_margin > 0)\nword_gap = word_q[rows, goal][:, None] - word_q\nword_shortfall = max(where(rivals, maximum(word_margin - word_gap, 0), 0), axis=1)\nvalid = stack((move_margin > 0, max(rivals, axis=1)), axis=1)\nweights = (active * (reward > 0))[:, None] * valid\nsame_goal = goal[:, None] == goal[None, :]\ncounts = sum(same_goal[:, :, None] * weights[None, :, :], axis=1)\nbalanced = weights / maximum(counts, 1)\nerrors = square(stack((move_shortfall, word_shortfall), axis=1))\nranking = sum(balanced * errors, axis=0) / maximum(sum(balanced, axis=0), 1)\nlistener = sum(active * (semantic + spatial), axis=0) / maximum(sum(active, axis=0), 1)\nvalues = mean(td_error + square(speaker - outcome), axis=0)\nreturn values + (listener + signaling) / 10 + ranking[0] / 4 + ranking[1] / 10"
+  },
+  "starts": [
+    2026122000
+  ],
+  "success": [
+    0.5625,
+    0.513671875,
+    0.619140625,
+    0.357421875,
+    0.525390625,
+    0.5,
+    0.5078125,
+    0.599609375
+  ],
+  "shuffled": [
+    0.0625,
+    0.060546875,
+    0.0859375,
+    0.0546875,
+    0.07421875,
+    0.103515625,
+    0.060546875,
+    0.08203125
+  ],
+  "mean": 0.523193359375
+}
