@@ -1,0 +1,1925 @@
+{
+  "seconds": 5.634469382930547,
+  "records": [
+    {
+      "seed": 1200,
+      "mode": "true",
+      "mission": "go to a grey key",
+      "used": "go to a grey key",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 10
+    },
+    {
+      "seed": 1200,
+      "mode": "blind",
+      "mission": "go to a grey key",
+      "used": "go to the blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 10
+    },
+    {
+      "seed": 1200,
+      "mode": "wrong",
+      "mission": "go to a grey key",
+      "used": "go to the blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 10
+    },
+    {
+      "seed": 1201,
+      "mode": "true",
+      "mission": "go to the purple box",
+      "used": "go to the purple box",
+      "steps": 67,
+      "success": 1,
+      "alternate": 1,
+      "choices": 13
+    },
+    {
+      "seed": 1201,
+      "mode": "blind",
+      "mission": "go to the purple box",
+      "used": "go to the blue ball",
+      "steps": 67,
+      "success": 0,
+      "alternate": 1,
+      "choices": 13
+    },
+    {
+      "seed": 1201,
+      "mode": "wrong",
+      "mission": "go to the purple box",
+      "used": "go to the blue ball",
+      "steps": 67,
+      "success": 0,
+      "alternate": 1,
+      "choices": 13
+    },
+    {
+      "seed": 1202,
+      "mode": "true",
+      "mission": "go to a red box",
+      "used": "go to a red box",
+      "steps": 61,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1202,
+      "mode": "blind",
+      "mission": "go to a red box",
+      "used": "go to the blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1202,
+      "mode": "wrong",
+      "mission": "go to a red box",
+      "used": "go to the blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1203,
+      "mode": "true",
+      "mission": "go to a blue key",
+      "used": "go to a blue key",
+      "steps": 23,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1203,
+      "mode": "blind",
+      "mission": "go to a blue key",
+      "used": "go to the blue ball",
+      "steps": 7,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1203,
+      "mode": "wrong",
+      "mission": "go to a blue key",
+      "used": "go to the blue ball",
+      "steps": 7,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1204,
+      "mode": "true",
+      "mission": "go to a purple box",
+      "used": "go to a purple box",
+      "steps": 36,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1204,
+      "mode": "blind",
+      "mission": "go to a purple box",
+      "used": "go to the green ball",
+      "steps": 22,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1204,
+      "mode": "wrong",
+      "mission": "go to a purple box",
+      "used": "go to the green ball",
+      "steps": 22,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1205,
+      "mode": "true",
+      "mission": "go to a grey box",
+      "used": "go to a grey box",
+      "steps": 30,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1205,
+      "mode": "blind",
+      "mission": "go to a grey box",
+      "used": "go to the grey ball",
+      "steps": 30,
+      "success": 1,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1205,
+      "mode": "wrong",
+      "mission": "go to a grey box",
+      "used": "go to the grey ball",
+      "steps": 30,
+      "success": 1,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1206,
+      "mode": "true",
+      "mission": "go to the yellow box",
+      "used": "go to the yellow box",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1206,
+      "mode": "blind",
+      "mission": "go to the yellow box",
+      "used": "go to the grey ball",
+      "steps": 19,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1206,
+      "mode": "wrong",
+      "mission": "go to the yellow box",
+      "used": "go to the grey ball",
+      "steps": 19,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1207,
+      "mode": "true",
+      "mission": "go to a green box",
+      "used": "go to a green box",
+      "steps": 20,
+      "success": 1,
+      "alternate": 1,
+      "choices": 9
+    },
+    {
+      "seed": 1207,
+      "mode": "blind",
+      "mission": "go to a green box",
+      "used": "go to a green ball",
+      "steps": 87,
+      "success": 0,
+      "alternate": 1,
+      "choices": 9
+    },
+    {
+      "seed": 1207,
+      "mode": "wrong",
+      "mission": "go to a green box",
+      "used": "go to a green ball",
+      "steps": 87,
+      "success": 0,
+      "alternate": 1,
+      "choices": 9
+    },
+    {
+      "seed": 1208,
+      "mode": "true",
+      "mission": "go to a red box",
+      "used": "go to a red box",
+      "steps": 5,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1208,
+      "mode": "blind",
+      "mission": "go to a red box",
+      "used": "go to the blue ball",
+      "steps": 33,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1208,
+      "mode": "wrong",
+      "mission": "go to a red box",
+      "used": "go to the blue ball",
+      "steps": 33,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1209,
+      "mode": "true",
+      "mission": "go to the red ball",
+      "used": "go to the red ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 13
+    },
+    {
+      "seed": 1209,
+      "mode": "blind",
+      "mission": "go to the red ball",
+      "used": "go to a blue ball",
+      "steps": 24,
+      "success": 0,
+      "alternate": 1,
+      "choices": 13
+    },
+    {
+      "seed": 1209,
+      "mode": "wrong",
+      "mission": "go to the red ball",
+      "used": "go to a blue ball",
+      "steps": 24,
+      "success": 0,
+      "alternate": 1,
+      "choices": 13
+    },
+    {
+      "seed": 1210,
+      "mode": "true",
+      "mission": "go to a grey key",
+      "used": "go to a grey key",
+      "steps": 56,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1210,
+      "mode": "blind",
+      "mission": "go to a grey key",
+      "used": "go to the green ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1210,
+      "mode": "wrong",
+      "mission": "go to a grey key",
+      "used": "go to the green ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1211,
+      "mode": "true",
+      "mission": "go to a yellow box",
+      "used": "go to a yellow box",
+      "steps": 4,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1211,
+      "mode": "blind",
+      "mission": "go to a yellow box",
+      "used": "go to a blue ball",
+      "steps": 34,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1211,
+      "mode": "wrong",
+      "mission": "go to a yellow box",
+      "used": "go to a blue ball",
+      "steps": 34,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1212,
+      "mode": "true",
+      "mission": "go to the grey key",
+      "used": "go to the grey key",
+      "steps": 59,
+      "success": 1,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1212,
+      "mode": "blind",
+      "mission": "go to the grey key",
+      "used": "go to a green ball",
+      "steps": 15,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1212,
+      "mode": "wrong",
+      "mission": "go to the grey key",
+      "used": "go to a green ball",
+      "steps": 15,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1213,
+      "mode": "true",
+      "mission": "go to a blue ball",
+      "used": "go to a blue ball",
+      "steps": 23,
+      "success": 1,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1213,
+      "mode": "blind",
+      "mission": "go to a blue ball",
+      "used": "go to a blue ball",
+      "steps": 23,
+      "success": 1,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1213,
+      "mode": "wrong",
+      "mission": "go to a blue ball",
+      "used": "go to a green ball",
+      "steps": 29,
+      "success": 0,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1214,
+      "mode": "true",
+      "mission": "go to a blue key",
+      "used": "go to a blue key",
+      "steps": 6,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1214,
+      "mode": "blind",
+      "mission": "go to a blue key",
+      "used": "go to the blue ball",
+      "steps": 69,
+      "success": 1,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1214,
+      "mode": "wrong",
+      "mission": "go to a blue key",
+      "used": "go to the blue ball",
+      "steps": 69,
+      "success": 1,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1215,
+      "mode": "true",
+      "mission": "go to a yellow box",
+      "used": "go to a yellow box",
+      "steps": 3,
+      "success": 1,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1215,
+      "mode": "blind",
+      "mission": "go to a yellow box",
+      "used": "go to a green ball",
+      "steps": 3,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1215,
+      "mode": "wrong",
+      "mission": "go to a yellow box",
+      "used": "go to a green ball",
+      "steps": 3,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1216,
+      "mode": "true",
+      "mission": "go to a yellow box",
+      "used": "go to a yellow box",
+      "steps": 58,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1216,
+      "mode": "blind",
+      "mission": "go to a yellow box",
+      "used": "go to a green ball",
+      "steps": 6,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1216,
+      "mode": "wrong",
+      "mission": "go to a yellow box",
+      "used": "go to a green ball",
+      "steps": 6,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1217,
+      "mode": "true",
+      "mission": "go to the yellow ball",
+      "used": "go to the yellow ball",
+      "steps": 33,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1217,
+      "mode": "blind",
+      "mission": "go to the yellow ball",
+      "used": "go to the blue ball",
+      "steps": 25,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1217,
+      "mode": "wrong",
+      "mission": "go to the yellow ball",
+      "used": "go to the blue ball",
+      "steps": 25,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1218,
+      "mode": "true",
+      "mission": "go to a yellow ball",
+      "used": "go to a yellow ball",
+      "steps": 6,
+      "success": 1,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1218,
+      "mode": "blind",
+      "mission": "go to a yellow ball",
+      "used": "go to a green ball",
+      "steps": 54,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1218,
+      "mode": "wrong",
+      "mission": "go to a yellow ball",
+      "used": "go to a green ball",
+      "steps": 54,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1219,
+      "mode": "true",
+      "mission": "go to a blue key",
+      "used": "go to a blue key",
+      "steps": 52,
+      "success": 1,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1219,
+      "mode": "blind",
+      "mission": "go to a blue key",
+      "used": "go to a blue ball",
+      "steps": 5,
+      "success": 0,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1219,
+      "mode": "wrong",
+      "mission": "go to a blue key",
+      "used": "go to a blue ball",
+      "steps": 5,
+      "success": 0,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1220,
+      "mode": "true",
+      "mission": "go to a yellow key",
+      "used": "go to a yellow key",
+      "steps": 14,
+      "success": 1,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1220,
+      "mode": "blind",
+      "mission": "go to a yellow key",
+      "used": "go to the purple ball",
+      "steps": 63,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1220,
+      "mode": "wrong",
+      "mission": "go to a yellow key",
+      "used": "go to the purple ball",
+      "steps": 63,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1221,
+      "mode": "true",
+      "mission": "go to a blue ball",
+      "used": "go to a blue ball",
+      "steps": 60,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1221,
+      "mode": "blind",
+      "mission": "go to a blue ball",
+      "used": "go to a blue ball",
+      "steps": 60,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1221,
+      "mode": "wrong",
+      "mission": "go to a blue ball",
+      "used": "go to the green ball",
+      "steps": 60,
+      "success": 1,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1222,
+      "mode": "true",
+      "mission": "go to a green ball",
+      "used": "go to a green ball",
+      "steps": 41,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1222,
+      "mode": "blind",
+      "mission": "go to a green ball",
+      "used": "go to the blue ball",
+      "steps": 63,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1222,
+      "mode": "wrong",
+      "mission": "go to a green ball",
+      "used": "go to the blue ball",
+      "steps": 63,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1223,
+      "mode": "true",
+      "mission": "go to the grey key",
+      "used": "go to the grey key",
+      "steps": 43,
+      "success": 1,
+      "alternate": 1,
+      "choices": 13
+    },
+    {
+      "seed": 1223,
+      "mode": "blind",
+      "mission": "go to the grey key",
+      "used": "go to the blue ball",
+      "steps": 64,
+      "success": 0,
+      "alternate": 1,
+      "choices": 13
+    },
+    {
+      "seed": 1223,
+      "mode": "wrong",
+      "mission": "go to the grey key",
+      "used": "go to the blue ball",
+      "steps": 64,
+      "success": 0,
+      "alternate": 1,
+      "choices": 13
+    },
+    {
+      "seed": 1224,
+      "mode": "true",
+      "mission": "go to a grey ball",
+      "used": "go to a grey ball",
+      "steps": 25,
+      "success": 1,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1224,
+      "mode": "blind",
+      "mission": "go to a grey ball",
+      "used": "go to a blue ball",
+      "steps": 3,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1224,
+      "mode": "wrong",
+      "mission": "go to a grey ball",
+      "used": "go to a blue ball",
+      "steps": 3,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1225,
+      "mode": "true",
+      "mission": "go to a grey key",
+      "used": "go to a grey key",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 10
+    },
+    {
+      "seed": 1225,
+      "mode": "blind",
+      "mission": "go to a grey key",
+      "used": "go to the green ball",
+      "steps": 18,
+      "success": 0,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1225,
+      "mode": "wrong",
+      "mission": "go to a grey key",
+      "used": "go to the green ball",
+      "steps": 18,
+      "success": 0,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1226,
+      "mode": "true",
+      "mission": "go to the red box",
+      "used": "go to the red box",
+      "steps": 90,
+      "success": 1,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1226,
+      "mode": "blind",
+      "mission": "go to the red box",
+      "used": "go to the green ball",
+      "steps": 94,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1226,
+      "mode": "wrong",
+      "mission": "go to the red box",
+      "used": "go to the green ball",
+      "steps": 94,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1227,
+      "mode": "true",
+      "mission": "go to the red ball",
+      "used": "go to the red ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1227,
+      "mode": "blind",
+      "mission": "go to the red ball",
+      "used": "go to a blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1227,
+      "mode": "wrong",
+      "mission": "go to the red ball",
+      "used": "go to a blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1228,
+      "mode": "true",
+      "mission": "go to the blue box",
+      "used": "go to the blue box",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1228,
+      "mode": "blind",
+      "mission": "go to the blue box",
+      "used": "go to a blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1228,
+      "mode": "wrong",
+      "mission": "go to the blue box",
+      "used": "go to a blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1229,
+      "mode": "true",
+      "mission": "go to a yellow ball",
+      "used": "go to a yellow ball",
+      "steps": 4,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1229,
+      "mode": "blind",
+      "mission": "go to a yellow ball",
+      "used": "go to the blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1229,
+      "mode": "wrong",
+      "mission": "go to a yellow ball",
+      "used": "go to the blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1230,
+      "mode": "true",
+      "mission": "go to the green ball",
+      "used": "go to the green ball",
+      "steps": 89,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1230,
+      "mode": "blind",
+      "mission": "go to the green ball",
+      "used": "go to the blue ball",
+      "steps": 41,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1230,
+      "mode": "wrong",
+      "mission": "go to the green ball",
+      "used": "go to the blue ball",
+      "steps": 41,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1231,
+      "mode": "true",
+      "mission": "go to a green key",
+      "used": "go to a green key",
+      "steps": 15,
+      "success": 1,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1231,
+      "mode": "blind",
+      "mission": "go to a green key",
+      "used": "go to the blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 11
+    },
+    {
+      "seed": 1231,
+      "mode": "wrong",
+      "mission": "go to a green key",
+      "used": "go to the blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 11
+    },
+    {
+      "seed": 1232,
+      "mode": "true",
+      "mission": "go to a red key",
+      "used": "go to a red key",
+      "steps": 84,
+      "success": 1,
+      "alternate": 1,
+      "choices": 9
+    },
+    {
+      "seed": 1232,
+      "mode": "blind",
+      "mission": "go to a red key",
+      "used": "go to the green ball",
+      "steps": 4,
+      "success": 0,
+      "alternate": 1,
+      "choices": 9
+    },
+    {
+      "seed": 1232,
+      "mode": "wrong",
+      "mission": "go to a red key",
+      "used": "go to the green ball",
+      "steps": 4,
+      "success": 0,
+      "alternate": 1,
+      "choices": 9
+    },
+    {
+      "seed": 1233,
+      "mode": "true",
+      "mission": "go to a red key",
+      "used": "go to a red key",
+      "steps": 4,
+      "success": 1,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1233,
+      "mode": "blind",
+      "mission": "go to a red key",
+      "used": "go to the purple ball",
+      "steps": 57,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1233,
+      "mode": "wrong",
+      "mission": "go to a red key",
+      "used": "go to the purple ball",
+      "steps": 57,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1234,
+      "mode": "true",
+      "mission": "go to a yellow ball",
+      "used": "go to a yellow ball",
+      "steps": 18,
+      "success": 1,
+      "alternate": 1,
+      "choices": 9
+    },
+    {
+      "seed": 1234,
+      "mode": "blind",
+      "mission": "go to a yellow ball",
+      "used": "go to the blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 9
+    },
+    {
+      "seed": 1234,
+      "mode": "wrong",
+      "mission": "go to a yellow ball",
+      "used": "go to the blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 9
+    },
+    {
+      "seed": 1235,
+      "mode": "true",
+      "mission": "go to a yellow ball",
+      "used": "go to a yellow ball",
+      "steps": 18,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1235,
+      "mode": "blind",
+      "mission": "go to a yellow ball",
+      "used": "go to the blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1235,
+      "mode": "wrong",
+      "mission": "go to a yellow ball",
+      "used": "go to the blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1236,
+      "mode": "true",
+      "mission": "go to a yellow key",
+      "used": "go to a yellow key",
+      "steps": 17,
+      "success": 1,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1236,
+      "mode": "blind",
+      "mission": "go to a yellow key",
+      "used": "go to a blue ball",
+      "steps": 41,
+      "success": 1,
+      "alternate": 0,
+      "choices": 10
+    },
+    {
+      "seed": 1236,
+      "mode": "wrong",
+      "mission": "go to a yellow key",
+      "used": "go to a blue ball",
+      "steps": 41,
+      "success": 1,
+      "alternate": 0,
+      "choices": 10
+    },
+    {
+      "seed": 1237,
+      "mode": "true",
+      "mission": "go to the purple box",
+      "used": "go to the purple box",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 11
+    },
+    {
+      "seed": 1237,
+      "mode": "blind",
+      "mission": "go to the purple box",
+      "used": "go to a blue ball",
+      "steps": 21,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1237,
+      "mode": "wrong",
+      "mission": "go to the purple box",
+      "used": "go to a blue ball",
+      "steps": 21,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1238,
+      "mode": "true",
+      "mission": "go to the grey ball",
+      "used": "go to the grey ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1238,
+      "mode": "blind",
+      "mission": "go to the grey ball",
+      "used": "go to a blue ball",
+      "steps": 21,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1238,
+      "mode": "wrong",
+      "mission": "go to the grey ball",
+      "used": "go to a blue ball",
+      "steps": 21,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1239,
+      "mode": "true",
+      "mission": "go to a red ball",
+      "used": "go to a red ball",
+      "steps": 5,
+      "success": 1,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1239,
+      "mode": "blind",
+      "mission": "go to a red ball",
+      "used": "go to a blue ball",
+      "steps": 22,
+      "success": 0,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1239,
+      "mode": "wrong",
+      "mission": "go to a red ball",
+      "used": "go to a blue ball",
+      "steps": 22,
+      "success": 0,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1240,
+      "mode": "true",
+      "mission": "go to the green ball",
+      "used": "go to the green ball",
+      "steps": 50,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1240,
+      "mode": "blind",
+      "mission": "go to the green ball",
+      "used": "go to the blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1240,
+      "mode": "wrong",
+      "mission": "go to the green ball",
+      "used": "go to the blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1241,
+      "mode": "true",
+      "mission": "go to a yellow ball",
+      "used": "go to a yellow ball",
+      "steps": 18,
+      "success": 1,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1241,
+      "mode": "blind",
+      "mission": "go to a yellow ball",
+      "used": "go to a blue ball",
+      "steps": 4,
+      "success": 0,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1241,
+      "mode": "wrong",
+      "mission": "go to a yellow ball",
+      "used": "go to a blue ball",
+      "steps": 4,
+      "success": 0,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1242,
+      "mode": "true",
+      "mission": "go to a purple key",
+      "used": "go to a purple key",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 11
+    },
+    {
+      "seed": 1242,
+      "mode": "blind",
+      "mission": "go to a purple key",
+      "used": "go to a blue ball",
+      "steps": 21,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1242,
+      "mode": "wrong",
+      "mission": "go to a purple key",
+      "used": "go to a blue ball",
+      "steps": 21,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1243,
+      "mode": "true",
+      "mission": "go to the green key",
+      "used": "go to the green key",
+      "steps": 7,
+      "success": 1,
+      "alternate": 1,
+      "choices": 13
+    },
+    {
+      "seed": 1243,
+      "mode": "blind",
+      "mission": "go to the green key",
+      "used": "go to the blue ball",
+      "steps": 8,
+      "success": 1,
+      "alternate": 0,
+      "choices": 13
+    },
+    {
+      "seed": 1243,
+      "mode": "wrong",
+      "mission": "go to the green key",
+      "used": "go to the blue ball",
+      "steps": 8,
+      "success": 1,
+      "alternate": 0,
+      "choices": 13
+    },
+    {
+      "seed": 1244,
+      "mode": "true",
+      "mission": "go to the blue key",
+      "used": "go to the blue key",
+      "steps": 70,
+      "success": 1,
+      "alternate": 1,
+      "choices": 13
+    },
+    {
+      "seed": 1244,
+      "mode": "blind",
+      "mission": "go to the blue key",
+      "used": "go to the blue ball",
+      "steps": 5,
+      "success": 0,
+      "alternate": 1,
+      "choices": 13
+    },
+    {
+      "seed": 1244,
+      "mode": "wrong",
+      "mission": "go to the blue key",
+      "used": "go to the blue ball",
+      "steps": 5,
+      "success": 0,
+      "alternate": 1,
+      "choices": 13
+    },
+    {
+      "seed": 1245,
+      "mode": "true",
+      "mission": "go to the grey key",
+      "used": "go to the grey key",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1245,
+      "mode": "blind",
+      "mission": "go to the grey key",
+      "used": "go to the blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1245,
+      "mode": "wrong",
+      "mission": "go to the grey key",
+      "used": "go to the blue ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1246,
+      "mode": "true",
+      "mission": "go to a red box",
+      "used": "go to a red box",
+      "steps": 57,
+      "success": 1,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1246,
+      "mode": "blind",
+      "mission": "go to a red box",
+      "used": "go to a grey ball",
+      "steps": 5,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1246,
+      "mode": "wrong",
+      "mission": "go to a red box",
+      "used": "go to a grey ball",
+      "steps": 5,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1247,
+      "mode": "true",
+      "mission": "go to a purple key",
+      "used": "go to a purple key",
+      "steps": 64,
+      "success": 1,
+      "alternate": 1,
+      "choices": 9
+    },
+    {
+      "seed": 1247,
+      "mode": "blind",
+      "mission": "go to a purple key",
+      "used": "go to the green ball",
+      "steps": 94,
+      "success": 1,
+      "alternate": 0,
+      "choices": 9
+    },
+    {
+      "seed": 1247,
+      "mode": "wrong",
+      "mission": "go to a purple key",
+      "used": "go to the green ball",
+      "steps": 94,
+      "success": 1,
+      "alternate": 0,
+      "choices": 9
+    },
+    {
+      "seed": 1248,
+      "mode": "true",
+      "mission": "go to a yellow ball",
+      "used": "go to a yellow ball",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1248,
+      "mode": "blind",
+      "mission": "go to a yellow ball",
+      "used": "go to the green ball",
+      "steps": 66,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1248,
+      "mode": "wrong",
+      "mission": "go to a yellow ball",
+      "used": "go to the green ball",
+      "steps": 66,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1249,
+      "mode": "true",
+      "mission": "go to the blue key",
+      "used": "go to the blue key",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 13
+    },
+    {
+      "seed": 1249,
+      "mode": "blind",
+      "mission": "go to the blue key",
+      "used": "go to a green ball",
+      "steps": 4,
+      "success": 0,
+      "alternate": 1,
+      "choices": 13
+    },
+    {
+      "seed": 1249,
+      "mode": "wrong",
+      "mission": "go to the blue key",
+      "used": "go to a green ball",
+      "steps": 4,
+      "success": 0,
+      "alternate": 1,
+      "choices": 13
+    },
+    {
+      "seed": 1250,
+      "mode": "true",
+      "mission": "go to a blue box",
+      "used": "go to a blue box",
+      "steps": 43,
+      "success": 1,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1250,
+      "mode": "blind",
+      "mission": "go to a blue box",
+      "used": "go to the green ball",
+      "steps": 42,
+      "success": 0,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1250,
+      "mode": "wrong",
+      "mission": "go to a blue box",
+      "used": "go to the green ball",
+      "steps": 42,
+      "success": 0,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1251,
+      "mode": "true",
+      "mission": "go to the yellow box",
+      "used": "go to the yellow box",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1251,
+      "mode": "blind",
+      "mission": "go to the yellow box",
+      "used": "go to the green ball",
+      "steps": 11,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1251,
+      "mode": "wrong",
+      "mission": "go to the yellow box",
+      "used": "go to the green ball",
+      "steps": 11,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1252,
+      "mode": "true",
+      "mission": "go to the blue key",
+      "used": "go to the blue key",
+      "steps": 32,
+      "success": 1,
+      "alternate": 1,
+      "choices": 13
+    },
+    {
+      "seed": 1252,
+      "mode": "blind",
+      "mission": "go to the blue key",
+      "used": "go to a blue ball",
+      "steps": 5,
+      "success": 0,
+      "alternate": 1,
+      "choices": 13
+    },
+    {
+      "seed": 1252,
+      "mode": "wrong",
+      "mission": "go to the blue key",
+      "used": "go to a blue ball",
+      "steps": 5,
+      "success": 0,
+      "alternate": 1,
+      "choices": 13
+    },
+    {
+      "seed": 1253,
+      "mode": "true",
+      "mission": "go to a grey ball",
+      "used": "go to a grey ball",
+      "steps": 96,
+      "success": 1,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1253,
+      "mode": "blind",
+      "mission": "go to a grey ball",
+      "used": "go to a green ball",
+      "steps": 37,
+      "success": 0,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1253,
+      "mode": "wrong",
+      "mission": "go to a grey ball",
+      "used": "go to a green ball",
+      "steps": 37,
+      "success": 0,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1254,
+      "mode": "true",
+      "mission": "go to the red key",
+      "used": "go to the red key",
+      "steps": 78,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1254,
+      "mode": "blind",
+      "mission": "go to the red key",
+      "used": "go to a blue ball",
+      "steps": 21,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1254,
+      "mode": "wrong",
+      "mission": "go to the red key",
+      "used": "go to a blue ball",
+      "steps": 21,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1255,
+      "mode": "true",
+      "mission": "go to the blue key",
+      "used": "go to the blue key",
+      "steps": 96,
+      "success": 0,
+      "alternate": 0,
+      "choices": 11
+    },
+    {
+      "seed": 1255,
+      "mode": "blind",
+      "mission": "go to the blue key",
+      "used": "go to a grey ball",
+      "steps": 38,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1255,
+      "mode": "wrong",
+      "mission": "go to the blue key",
+      "used": "go to a grey ball",
+      "steps": 38,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1256,
+      "mode": "true",
+      "mission": "go to the yellow key",
+      "used": "go to the yellow key",
+      "steps": 66,
+      "success": 1,
+      "alternate": 1,
+      "choices": 14
+    },
+    {
+      "seed": 1256,
+      "mode": "blind",
+      "mission": "go to the yellow key",
+      "used": "go to the blue ball",
+      "steps": 80,
+      "success": 0,
+      "alternate": 1,
+      "choices": 14
+    },
+    {
+      "seed": 1256,
+      "mode": "wrong",
+      "mission": "go to the yellow key",
+      "used": "go to the blue ball",
+      "steps": 80,
+      "success": 0,
+      "alternate": 1,
+      "choices": 14
+    },
+    {
+      "seed": 1257,
+      "mode": "true",
+      "mission": "go to a blue ball",
+      "used": "go to a blue ball",
+      "steps": 4,
+      "success": 1,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1257,
+      "mode": "blind",
+      "mission": "go to a blue ball",
+      "used": "go to a blue ball",
+      "steps": 4,
+      "success": 1,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1257,
+      "mode": "wrong",
+      "mission": "go to a blue ball",
+      "used": "go to a green ball",
+      "steps": 94,
+      "success": 1,
+      "alternate": 0,
+      "choices": 10
+    },
+    {
+      "seed": 1258,
+      "mode": "true",
+      "mission": "go to the green key",
+      "used": "go to the green key",
+      "steps": 38,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1258,
+      "mode": "blind",
+      "mission": "go to the green key",
+      "used": "go to the blue ball",
+      "steps": 22,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1258,
+      "mode": "wrong",
+      "mission": "go to the green key",
+      "used": "go to the blue ball",
+      "steps": 22,
+      "success": 0,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1259,
+      "mode": "true",
+      "mission": "go to a yellow key",
+      "used": "go to a yellow key",
+      "steps": 4,
+      "success": 1,
+      "alternate": 1,
+      "choices": 12
+    },
+    {
+      "seed": 1259,
+      "mode": "blind",
+      "mission": "go to a yellow key",
+      "used": "go to the green ball",
+      "steps": 4,
+      "success": 1,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1259,
+      "mode": "wrong",
+      "mission": "go to a yellow key",
+      "used": "go to the green ball",
+      "steps": 4,
+      "success": 1,
+      "alternate": 0,
+      "choices": 12
+    },
+    {
+      "seed": 1260,
+      "mode": "true",
+      "mission": "go to a grey box",
+      "used": "go to a grey box",
+      "steps": 20,
+      "success": 1,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1260,
+      "mode": "blind",
+      "mission": "go to a grey box",
+      "used": "go to a blue ball",
+      "steps": 4,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1260,
+      "mode": "wrong",
+      "mission": "go to a grey box",
+      "used": "go to a blue ball",
+      "steps": 4,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1261,
+      "mode": "true",
+      "mission": "go to a purple ball",
+      "used": "go to a purple ball",
+      "steps": 47,
+      "success": 1,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1261,
+      "mode": "blind",
+      "mission": "go to a purple ball",
+      "used": "go to a blue ball",
+      "steps": 17,
+      "success": 0,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1261,
+      "mode": "wrong",
+      "mission": "go to a purple ball",
+      "used": "go to a blue ball",
+      "steps": 17,
+      "success": 0,
+      "alternate": 1,
+      "choices": 10
+    },
+    {
+      "seed": 1262,
+      "mode": "true",
+      "mission": "go to a red key",
+      "used": "go to a red key",
+      "steps": 5,
+      "success": 1,
+      "alternate": 1,
+      "choices": 9
+    },
+    {
+      "seed": 1262,
+      "mode": "blind",
+      "mission": "go to a red key",
+      "used": "go to a blue ball",
+      "steps": 63,
+      "success": 0,
+      "alternate": 1,
+      "choices": 9
+    },
+    {
+      "seed": 1262,
+      "mode": "wrong",
+      "mission": "go to a red key",
+      "used": "go to a blue ball",
+      "steps": 63,
+      "success": 0,
+      "alternate": 1,
+      "choices": 9
+    },
+    {
+      "seed": 1263,
+      "mode": "true",
+      "mission": "go to a purple box",
+      "used": "go to a purple box",
+      "steps": 6,
+      "success": 1,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1263,
+      "mode": "blind",
+      "mission": "go to a purple box",
+      "used": "go to a green ball",
+      "steps": 7,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    },
+    {
+      "seed": 1263,
+      "mode": "wrong",
+      "mission": "go to a purple box",
+      "used": "go to a green ball",
+      "steps": 7,
+      "success": 0,
+      "alternate": 1,
+      "choices": 11
+    }
+  ]
+}
