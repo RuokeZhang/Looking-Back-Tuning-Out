@@ -1,0 +1,9 @@
+{
+  "hypothesis": "Spatial weights of 0.1 and 0.3 both yielded about 43% success. Set the spatial weight to zero and keep the other settings fixed to test whether the listener needs explicit displacement supervision. The identity loss can still teach which landmark the message names, while rewarded arrivals and alternative-goal misses can teach the policy to steer using that landmark\u2019s observed offset.",
+  "semantic": 0.1,
+  "spatial": 0,
+  "guide": 0.3,
+  "alternate": 0.25,
+  "task_guidance": 0,
+  "coverage": 0
+}
