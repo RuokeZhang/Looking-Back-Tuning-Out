@@ -15,3 +15,15 @@ PYTHONPATH="$PWD/llawco/LLawCo_partnr" python3 -u object_pilot.py
 ```
 
 LLawCo revision 0f08a418295840829b9e5aa012ab562912298363. HSSD partnr revision bdc2c6c1e2e96e5ab690e9a8555ebf1a16d39632. PARTNR episodes revision c6cffbdd82691c2f4240b75aa5289cd9efd0a32b. Follow LLawCo installation instructions for data paths. Each result pair contains accuracy and cyclic-message accuracy, in seed order from 0 to 7.
+
+## Navigation baselines
+
+Run the following from the worker directory with Habitat-Sim for the first two commands and PyTorch CUDA for the third.
+
+```bash
+sim/bin/python3 -u nav.py val
+sim/bin/python3 -u nav.py train_2k
+../hindsight/.venv/bin/python3 -u fit_nav.py
+```
+
+This is a custom navigation subtask. Each eligible layout supplies three category-unique target locations projected onto the static HSSD navmesh. The movable episode objects are not spawned. Goals are balanced across the three candidates. The agent must end within 0.75 m geodesic distance in at most 100 actions. Starting distances are 2–15 m. Random walking and all three greedy navigation options are executed in Habitat from the same pose. The high-level policy learns one option choice using cached terminal outcomes. It sees category IDs, candidate distances and a synthetic category message. The low-level follower uses privileged navigation maps for all directed options. No dialogue generation or manipulation is evaluated. No HER, standard HER and CHR share architecture and exploration settings. Unknown categories map to a shared zero embedding. The cyclic control substitutes a different message. This setup tests message use in option selection, not end-to-end PARTNR-Dialog success.
