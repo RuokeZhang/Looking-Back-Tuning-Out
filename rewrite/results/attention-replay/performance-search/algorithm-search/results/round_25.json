@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "hypothesis": "Landmark-balanced ranking reached 53.3% success and 7.1% after message shuffling. Keeping those rankings, gradually blending the labeled displacement with the semantic decoder\u2019s expected displacement could reduce conflicting spatial updates when a word leaves several landmarks plausible.",
+    "replay": "return goal",
+    "loss": "rows = arange(32)\nlandmarks = arange(8)\nother_move = arange(5)[None, :] != action[:, None]\nrival_move = max(where(other_move, actions, min(actions, axis=1)[:, None] - 1), axis=1)\nmove_margin = stop(clip(target - rival_move, 0, 1 / 10))\nmove_error = square(maximum(rival_move + move_margin - q, 0))\nunique = sum(modes[:, None] == modes[None, :], axis=1) == 1\nword_q = all_q[rows[:, None], landmarks[None, :], action[:, None]]\nword_margin = stop(clip(all_target[rows, goal][:, None] - all_target, 0, 1 / 10))\nrivals = unique[goal][:, None] & unique[None, :] & (all_reward <= 0) & (word_margin > 0)\nword_gap = word_q[rows, goal][:, None] - word_q\nword_error = square(max(where(rivals, maximum(word_margin - word_gap, 0), 0), axis=1))\nvalid = stack((move_margin > 0, max(rivals, axis=1)), axis=1)\nweights = (active * (reward > 0))[:, None] * valid\nmembership = landmarks[:, None] == goal[None, :]\ncounts = sum(membership[:, :, None] * weights[None, :, :], axis=1)\nerrors = stack((move_error, word_error), axis=1)\nranking = sum(weights * errors / maximum(counts[goal], 1), axis=0) / maximum(sum(counts > 0, axis=0), 1)\nprobability = softmax(logits, axis=1)\nexpected_offset = stop(sum(probability[:, :, None] * distance, axis=1))\nconsistency = mean(square(offsets - expected_offset), axis=1)\nmix = progress / 2\nlistener = sum(active * (semantic + (1 - mix) * spatial + mix * consistency), axis=0) / maximum(sum(active, axis=0), 1)\nvalues = mean(square(q - stop(target)) + square(speaker - outcome), axis=0)\nreturn values + (listener + signaling) / 10 + ranking[0] / 4 + ranking[1] / 10"
+  },
+  "starts": [
+    2026122000
+  ],
+  "success": [
+    0.55859375,
+    0.564453125,
+    0.4609375,
+    0.49609375,
+    0.544921875,
+    0.375,
+    0.591796875,
+    0.580078125
+  ],
+  "shuffled": [
+    0.072265625,
+    0.06640625,
+    0.0703125,
+    0.060546875,
+    0.07421875,
+    0.07421875,
+    0.06640625,
+    0.078125
+  ],
+  "mean": 0.521484375
+}
