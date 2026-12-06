@@ -1,0 +1,34 @@
+{
+  "train_2k": {
+    "episodes": 2000,
+    "scenes": 38,
+    "unconstrained": 589,
+    "spatial": 949,
+    "temporal": 718,
+    "heterogeneous": 392
+  },
+  "val": {
+    "episodes": 1000,
+    "scenes": 12,
+    "unconstrained": 260,
+    "spatial": 454,
+    "temporal": 265,
+    "heterogeneous": 222
+  },
+  "placement": {
+    "episodes": 246,
+    "scenes": 12,
+    "unconstrained": 232,
+    "spatial": 0,
+    "temporal": 14,
+    "heterogeneous": 0
+  },
+  "first12": {
+    "episodes": 12,
+    "scenes": 1,
+    "unconstrained": 11,
+    "spatial": 0,
+    "temporal": 1,
+    "heterogeneous": 0
+  }
+}
