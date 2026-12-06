@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "hypothesis": "Landmark-balanced ranking reached 53.3% success and 7.1% with shuffled messages. Keeping that balance, I expect the listener to learn useful word distinctions earlier if a shared word can serve as a rival whenever every landmark using it is unrewarded and has a lower TD target. The smallest target gap sets the margin.",
+    "replay": "return goal",
+    "loss": "rows = arange(32)\nlandmarks = arange(8)\nother_move = arange(5)[None, :] != action[:, None]\nrival_move = max(where(other_move, actions, min(actions, axis=1)[:, None] - 1), axis=1)\nmove_margin = stop(clip(target - rival_move, 0, 0.1))\nmove_error = square(maximum(rival_move + move_margin - q, 0))\nshared_word = modes[:, None] == modes[None, :]\nunique_word = sum(shared_word, axis=1) == 1\ntarget_gap = stop(clip(all_target[rows, goal][:, None] - all_target, 0, 0.1))\nlandmark_margin = where(all_reward <= 0, target_gap, 0)\nword_margin = min(where(shared_word[None, :, :], landmark_margin[:, None, :], 0.1), axis=2)\neligible = unique_word[goal][:, None] & (word_margin > 0)\nword_q = all_q[rows[:, None], landmarks[None, :], action[:, None]]\nword_gap = word_q[rows, goal][:, None] - word_q\nword_error = square(max(where(eligible, maximum(word_margin - word_gap, 0), 0), axis=1))\nrewarded = active * (reward > 0)\nis_goal = goal[:, None] == landmarks[None, :]\nvalid = stack((move_margin > 0, max(eligible, axis=1)), axis=1)\nweights = rewarded[:, None, None] * valid[:, :, None] * is_goal[:, None, :]\ncounts = sum(weights, axis=0)\nerrors = stack((move_error, word_error), axis=1)\nper_goal = sum(weights * errors[:, :, None], axis=0) / maximum(counts, 1)\nranking = sum(per_goal, axis=1) / maximum(sum(counts > 0, axis=1), 1)\nvalues = mean(square(q - stop(target)) + square(speaker - outcome), axis=0)\nlistener = sum(active * (semantic + spatial), axis=0) / maximum(sum(active, axis=0), 1)\nreturn values + 0.1 * signaling + 0.1 * listener + 0.25 * ranking[0] + 0.1 * ranking[1]"
+  },
+  "starts": [
+    2026122000
+  ],
+  "success": [
+    0.423828125,
+    0.4921875,
+    0.48828125,
+    0.4140625,
+    0.59765625,
+    0.30859375,
+    0.3671875,
+    0.6484375
+  ],
+  "shuffled": [
+    0.052734375,
+    0.068359375,
+    0.060546875,
+    0.052734375,
+    0.0859375,
+    0.068359375,
+    0.037109375,
+    0.09765625
+  ],
+  "mean": 0.467529296875
+}
