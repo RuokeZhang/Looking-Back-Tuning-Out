@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "hypothesis": "The 53.3% run skipped a rewarded move whenever its strongest rival met or exceeded the TD target. Comparing the move with the strongest rival below that target should recover useful training examples. Keeping the landmark-balanced word ranking should preserve the shuffle drop.",
+    "replay": "return goal",
+    "loss": "rows = arange(32)\nlandmarks = arange(8)\nother_move = arange(5)[None, :] != action[:, None]\nsupported = other_move & (actions < target[:, None])\nfloor = min(actions, axis=1) - 1\nrival = max(where(supported, actions, floor[:, None]), axis=1)\nmove_margin = stop(clip(target - rival, 0, 1 / 10))\nmove_error = square(maximum(rival + move_margin - q, 0))\nunique = sum(modes[:, None] == modes[None, :], axis=1) == 1\nword_q = all_q[rows[:, None], landmarks[None, :], action[:, None]]\nword_gap = word_q[rows, goal][:, None] - word_q\nword_margin = stop(clip(all_target[rows, goal][:, None] - all_target, 0, 1 / 10))\nword_rivals = unique[goal][:, None] & unique[None, :] & (all_reward <= 0) & (word_margin > 0)\nword_error = square(max(where(word_rivals, maximum(word_margin - word_gap, 0), 0), axis=1))\nvalid = stack((max(supported, axis=1), max(word_rivals, axis=1)), axis=1)\nweights = (active * (reward > 0))[:, None] * valid\nmembership = goal[:, None] == landmarks[None, :]\ncounts = sum(membership[:, :, None] * weights[:, None, :], axis=0)\nbalanced = weights / maximum(counts[goal], 1)\nerrors = stack((move_error, word_error), axis=1)\nranking = sum(balanced * errors, axis=0) / maximum(sum(counts > 0, axis=0), 1)\nvalues = mean(square(q - stop(target)) + square(speaker - outcome), axis=0)\nlistener = sum(active * (semantic + spatial), axis=0) / maximum(sum(active, axis=0), 1)\nreturn values + (listener + signaling) / 10 + ranking[0] / 4 + ranking[1] / 10"
+  },
+  "starts": [
+    2026122000
+  ],
+  "success": [
+    0.32421875,
+    0.48046875,
+    0.443359375,
+    0.515625,
+    0.572265625,
+    0.287109375,
+    0.482421875,
+    0.634765625
+  ],
+  "shuffled": [
+    0.033203125,
+    0.064453125,
+    0.056640625,
+    0.068359375,
+    0.080078125,
+    0.048828125,
+    0.05859375,
+    0.103515625
+  ],
+  "mean": 0.467529296875
+}
