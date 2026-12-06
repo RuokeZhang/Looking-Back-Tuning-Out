@@ -5,7 +5,7 @@ import tarfile
 from pathlib import Path
 
 root = Path(sys.argv[2]).resolve()
-allowed = re.compile(r'(exploration/(transfer|controls|results)|alternative-goals/alternatives|standard-ablation/results|(adaptive-search|algorithm-search)/(results|worker/results/(development_reference|round_\d{2}|confirmation_(reference|candidate))))/([a-zA-Z0-9_.-]+\.(npz|json)|DONE|worker-finished)')
+allowed = re.compile(r'(exploration/(transfer|controls|results)|alternative-goals/alternatives|standard-ablation/results|(adaptive-search|algorithm-search)/(results|worker/results/(ablation_k[38]_(chr|action|message|both|guided|guided_both)|development_reference|round_\d{2}|confirmation_(reference|candidate))))/([a-zA-Z0-9_.-]+\.(npz|json)|DONE|worker-finished)')
 with tarfile.open(sys.argv[1]) as archive:
     for member in archive:
         if not member.isfile() or not allowed.fullmatch(member.name):
