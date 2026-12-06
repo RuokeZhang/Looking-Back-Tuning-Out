@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "hypothesis": "Canonical replay with the baseline loss had the highest success. Keeping that update and adding a small action-ranking loss on rewarded moves after the message should help the listener repeat a successful move when its TD target exceeds the best alternative\u2019s estimated value.",
+    "replay": "return goal",
+    "loss": "other_move = arange(5)[None, :] != action[:, None]\nfloor = min(actions, axis=1) - 1\nbest_other = max(where(other_move, actions, floor[:, None]), axis=1)\nmargin = stop(clip(target - best_other, 0, 0.1))\nweight = active * (reward > 0) * (margin > 0)\nshortfall = maximum(margin - (q - best_other), 0)\nranking = sum(weight * square(shortfall), axis=0) / maximum(sum(weight, axis=0), 1)\ntd = square(q - stop(target))\nspeaker_error = square(speaker - outcome)\nlistener = sum(active * (semantic + spatial), axis=0) / maximum(sum(active, axis=0), 1)\nreturn mean(td + speaker_error, axis=0) + 0.1 * signaling + 0.1 * listener + 0.25 * ranking"
+  },
+  "starts": [
+    2026122000
+  ],
+  "success": [
+    0.388671875,
+    0.20703125,
+    0.576171875,
+    0.400390625,
+    0.3984375,
+    0.404296875,
+    0.576171875,
+    0.48046875
+  ],
+  "shuffled": [
+    0.04296875,
+    0.01953125,
+    0.08203125,
+    0.0546875,
+    0.068359375,
+    0.06640625,
+    0.0625,
+    0.08203125
+  ],
+  "mean": 0.428955078125
+}
