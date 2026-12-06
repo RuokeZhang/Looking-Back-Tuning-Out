@@ -1,0 +1,9 @@
+{
+  "hypothesis": "Spatial weights of 0.1 and 0.3 yielded 42.8% and 42.7% success. Testing 0.2 between them asks whether the listener benefits from a stronger signal for selecting the offset named by the message while leaving enough weight on reward to learn how to steer. All other settings match the 42.8% run.",
+  "semantic": 0.1,
+  "spatial": 0.2,
+  "guide": 0.3,
+  "alternate": 0.25,
+  "task_guidance": 0,
+  "coverage": 0
+}
