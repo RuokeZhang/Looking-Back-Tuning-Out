@@ -1,0 +1,9 @@
+{
+  "hypothesis": "With 25% alternative-goal replay, success fell from 42.8% to 32.9% when uniform guidance rose from 30% to 50%. Testing 15% guidance gives the listener control in 85% of episodes. CHR can then train on more trajectories shaped by the listener\u2019s own mistakes, while scripted arrivals still supply examples for landmarks the listener rarely reaches.",
+  "semantic": 0.1,
+  "spatial": 0.1,
+  "guide": 0.15,
+  "alternate": 0.25,
+  "task_guidance": 0,
+  "coverage": 0
+}
