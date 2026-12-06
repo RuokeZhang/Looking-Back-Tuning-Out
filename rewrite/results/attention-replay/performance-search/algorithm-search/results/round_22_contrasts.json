@@ -1,0 +1,21 @@
+{
+  "mean": 0.4842529296875,
+  "comparisons": {
+    "confirmation_reference": {
+      "difference": 0.1376953125,
+      "wins": 28,
+      "ci95": [
+        0.09442138671875,
+        0.17840576171875
+      ]
+    },
+    "confirmation_candidate": {
+      "difference": 0.02032470703125,
+      "wins": 20,
+      "ci95": [
+        -0.003173828125,
+        0.0428466796875
+      ]
+    }
+  }
+}
