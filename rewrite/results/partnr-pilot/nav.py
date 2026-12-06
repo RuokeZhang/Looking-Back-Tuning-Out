@@ -22,7 +22,7 @@ def trial(episode):
     for name,point in objects:
         if not name or names.count(name)!=1:
             continue
-        target = finder.snap_point(point)
+        target = np.array(finder.snap_point(point), dtype=np.float32)
         if np.isfinite(target).all() and np.linalg.norm(target-point)<=1.8:
             candidates.append((name,target))
     rng.shuffle(candidates)
@@ -33,7 +33,7 @@ def trial(episode):
         return
     labels, goals = zip(*triple)
     for _ in range(40):
-        start = finder.get_random_navigable_point()
+        start = np.array(finder.get_random_navigable_point(), dtype=np.float32)
         lengths = [distance(start,g) for g in goals]
         if min(lengths)>=2 and max(lengths)<=15:
             break
@@ -60,7 +60,7 @@ def trial(episode):
                 break
             sim.step(action)
             count += 1
-            position = agent.get_state().position.copy()
+            position = np.array(agent.get_state().position, dtype=np.float32)
             travel += float(np.linalg.norm(position-current))
             current = position
         remaining = [distance(current,g) for g in goals]
