@@ -1,0 +1,9 @@
+{
+  "hypothesis": "Round 11 changes only the scripted destination rule from uniform sampling to the landmark with the fewest recent arrivals across all messages. This matched control tests whether steering the navigator toward rarely reached landmarks gives CHR more successful trajectories to pair with those landmarks\u2019 canonical messages, improving listener success over the 37.8% reference.",
+  "semantic": 0.1,
+  "spatial": 0.1,
+  "guide": 0.3,
+  "alternate": 0.0,
+  "task_guidance": 0.0,
+  "coverage": 1
+}
