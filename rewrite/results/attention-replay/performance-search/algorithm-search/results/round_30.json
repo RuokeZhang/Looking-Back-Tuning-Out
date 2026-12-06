@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "hypothesis": "Correcting displacement at wrong arrivals reached 57.3% success and 7.6% after message shuffling. On those arrivals, if displacement favors the named landmark but the decoder ranks the reached landmark higher, a bounded-gradient penalty on that logit gap could improve word-guided navigation.",
+    "replay": "return goal",
+    "loss": "rows = arange(32)\nlandmarks = arange(8)\nother_move = arange(5)[None, :] != action[:, None]\nbest_other = max(where(other_move, actions, min(actions, axis=1)[:, None] - 1), axis=1)\nmove_margin = stop(clip(target - best_other, 0, 1 / 10))\nmove_error = square(maximum(best_other + move_margin - q, 0))\nunique = sum(modes[:, None] == modes[None, :], axis=1) == 1\nword_q = all_q[rows[:, None], landmarks[None, :], action[:, None]]\nword_target = stop(all_target)\nword_margin = clip(word_target[rows, goal][:, None] - word_target, 0, 1 / 10)\nrivals = unique[goal][:, None] & unique[None, :] & (all_reward <= 0) & (word_margin > 0)\nword_gap = word_q[rows, goal][:, None] - word_q\nword_error = square(max(where(rivals, maximum(word_margin - word_gap, 0), 0), axis=1))\nrewarded = active * (reward > 0)\nweights = rewarded[:, None] * stack((move_margin > 0, max(rivals, axis=1)), axis=1)\nmembership = goal[:, None] == landmarks[None, :]\ncounts = sum(membership[:, :, None] * weights[:, None, :], axis=0)\nerrors = stack((move_error, word_error), axis=1)\nranking = sum(weights * errors / maximum(counts[goal], 1), axis=0) / maximum(sum(counts > 0, axis=0), 1)\nheard_named = unique[original] & (message == modes[original])\nwrong_arrival = rewarded * heard_named * (goal != original) * (all_reward[rows, original] <= 0)\nvalue_error = square(maximum(word_q[rows, original] - word_target[rows, original], 0))\nnamed_offset = distance[rows, original]\nseparation = distance[rows, goal] - named_offset\nmidpoint = named_offset + separation / 2\nprojection = sum((offsets - midpoint) * separation, axis=1)\nposition_error = square(maximum(projection, 0)) / maximum(sum(square(separation), axis=1), 1 / 1000000)\nlogit_excess = maximum(logits[rows, goal] - logits[rows, original], 0)\ncapped = minimum(logit_excess, 1)\ndecoder_error = where(projection < 0, capped * (logit_excess - capped / 2), 0)\ncorrection = sum(wrong_arrival * (value_error + (position_error + decoder_error) / 2), axis=0) / maximum(sum(wrong_arrival, axis=0), 1)\nvalues = mean(square(q - stop(target)) + square(speaker - outcome), axis=0)\nlistener = sum(active * (semantic + spatial), axis=0) / maximum(sum(active, axis=0), 1)\nreturn values + ranking[0] / 4 + (ranking[1] + correction + listener + signaling) / 10"
+  },
+  "starts": [
+    2026122000
+  ],
+  "success": [
+    0.544921875,
+    0.662109375,
+    0.6875,
+    0.59375,
+    0.5625,
+    0.484375,
+    0.546875,
+    0.787109375
+  ],
+  "shuffled": [
+    0.0546875,
+    0.068359375,
+    0.095703125,
+    0.072265625,
+    0.080078125,
+    0.087890625,
+    0.06640625,
+    0.111328125
+  ],
+  "mean": 0.608642578125
+}
