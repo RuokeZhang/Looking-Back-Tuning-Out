@@ -1,0 +1,1388 @@
+[
+  {
+    "id": "0",
+    "queues": [
+      [
+        "candle_0, on, table_10, None, None",
+        "plant_container_2, on, table_10, None, None"
+      ],
+      [
+        "candle_holder_1, on, table_10, None, None"
+      ]
+    ],
+    "unchanged": true,
+    "rooms": {
+      "floor_living_room_1": "living_room_1",
+      "floor_other_room_1": "other_room_1",
+      "floor_bathroom_1": "bathroom_1",
+      "floor_bathroom_2": "bathroom_2",
+      "floor_bedroom_1": "bedroom_1",
+      "floor_laundryroom_1": "laundryroom_1",
+      "floor_entryway_1": "entryway_1",
+      "floor_bedroom_2": "bedroom_2",
+      "floor_hallway_1": "hallway_1",
+      "floor_kitchen_1": "kitchen_1",
+      "table_10": "living_room_1",
+      "washer_dryer_11": "laundryroom_1",
+      "washer_dryer_12": "laundryroom_1",
+      "table_13": "bedroom_2",
+      "unknown_14": "bathroom_2",
+      "shelves_15": "laundryroom_1",
+      "chair_16": "bedroom_1",
+      "chair_17": "bedroom_2",
+      "couch_18": "living_room_1",
+      "counter_19": "kitchen_1",
+      "chair_20": "kitchen_1",
+      "bed_21": "bedroom_2",
+      "table_22": "bedroom_1",
+      "chair_23": "bathroom_1",
+      "table_24": "bedroom_2",
+      "table_25": "bedroom_2",
+      "shelves_26": "living_room_1",
+      "chair_27": "bedroom_2",
+      "chair_28": "living_room_1",
+      "chair_29": "living_room_1",
+      "table_30": "hallway_1",
+      "stool_31": "bedroom_2",
+      "table_32": "living_room_1",
+      "chair_33": "living_room_1",
+      "chair_34": "living_room_1",
+      "chair_35": "living_room_1",
+      "chair_36": "living_room_1",
+      "table_37": "bathroom_1",
+      "unknown_38": "bathroom_1",
+      "cabinet_39": "kitchen_1",
+      "cabinet_40": "kitchen_1",
+      "chair_41": "kitchen_1",
+      "chair_42": "kitchen_1",
+      "chair_43": "kitchen_1",
+      "bench_44": "bedroom_2",
+      "bed_45": "bedroom_1",
+      "table_46": "living_room_1",
+      "table_47": "living_room_1",
+      "bench_48": "bathroom_1",
+      "bench_49": "bedroom_1",
+      "table_50": "bathroom_2",
+      "bench_51": "entryway_1",
+      "chest_of_drawers_52": "bedroom_1",
+      "counter_53": "kitchen_1",
+      "chest_of_drawers_54": "bedroom_1",
+      "stand_55": "living_room_1",
+      "chest_of_drawers_56": "living_room_1",
+      "cabinet_57": "kitchen_1",
+      "fridge_58": "kitchen_1",
+      "table_59": "bedroom_2",
+      "unknown_60": "kitchen_1",
+      "chest_of_drawers_61": "bedroom_2"
+    },
+    "required": [
+      {
+        "objects": [
+          "candle_0"
+        ],
+        "targets": [
+          "table_10"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "candle_holder_1"
+        ],
+        "targets": [
+          "table_10"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "plant_container_2"
+        ],
+        "targets": [
+          "table_10"
+        ],
+        "number": 1
+      }
+    ]
+  },
+  {
+    "id": "1",
+    "queues": [
+      [
+        "cushion_0, on, table_10, None, None"
+      ],
+      [
+        "toy_construction_set_1, on, table_10, None, None"
+      ]
+    ],
+    "unchanged": true,
+    "rooms": {
+      "floor_living_room_1": "living_room_1",
+      "floor_other_room_1": "other_room_1",
+      "floor_bathroom_1": "bathroom_1",
+      "floor_bathroom_2": "bathroom_2",
+      "floor_bedroom_1": "bedroom_1",
+      "floor_laundryroom_1": "laundryroom_1",
+      "floor_entryway_1": "entryway_1",
+      "floor_bedroom_2": "bedroom_2",
+      "floor_hallway_1": "hallway_1",
+      "floor_kitchen_1": "kitchen_1",
+      "table_10": "living_room_1",
+      "washer_dryer_11": "laundryroom_1",
+      "washer_dryer_12": "laundryroom_1",
+      "table_13": "bedroom_2",
+      "unknown_14": "bathroom_2",
+      "shelves_15": "laundryroom_1",
+      "chair_16": "bedroom_1",
+      "chair_17": "bedroom_2",
+      "couch_18": "living_room_1",
+      "counter_19": "kitchen_1",
+      "chair_20": "kitchen_1",
+      "bed_21": "bedroom_2",
+      "table_22": "bedroom_1",
+      "chair_23": "bathroom_1",
+      "table_24": "bedroom_2",
+      "table_25": "bedroom_2",
+      "shelves_26": "living_room_1",
+      "chair_27": "bedroom_2",
+      "chair_28": "living_room_1",
+      "chair_29": "living_room_1",
+      "table_30": "hallway_1",
+      "stool_31": "bedroom_2",
+      "table_32": "living_room_1",
+      "chair_33": "living_room_1",
+      "chair_34": "living_room_1",
+      "chair_35": "living_room_1",
+      "chair_36": "living_room_1",
+      "table_37": "bathroom_1",
+      "unknown_38": "bathroom_1",
+      "cabinet_39": "kitchen_1",
+      "cabinet_40": "kitchen_1",
+      "chair_41": "kitchen_1",
+      "chair_42": "kitchen_1",
+      "chair_43": "kitchen_1",
+      "bench_44": "bedroom_2",
+      "bed_45": "bedroom_1",
+      "table_46": "living_room_1",
+      "table_47": "living_room_1",
+      "bench_48": "bathroom_1",
+      "bench_49": "bedroom_1",
+      "table_50": "bathroom_2",
+      "bench_51": "entryway_1",
+      "chest_of_drawers_52": "bedroom_1",
+      "counter_53": "kitchen_1",
+      "chest_of_drawers_54": "bedroom_1",
+      "stand_55": "living_room_1",
+      "chest_of_drawers_56": "living_room_1",
+      "cabinet_57": "kitchen_1",
+      "fridge_58": "kitchen_1",
+      "table_59": "bedroom_2",
+      "unknown_60": "kitchen_1",
+      "chest_of_drawers_61": "bedroom_2"
+    },
+    "required": [
+      {
+        "objects": [
+          "cushion_0"
+        ],
+        "targets": [
+          "chair_28",
+          "chair_29",
+          "chair_33",
+          "chair_34",
+          "chair_35",
+          "chair_36"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "toy_construction_set_1"
+        ],
+        "targets": [
+          "table_10",
+          "table_32",
+          "table_46",
+          "table_47"
+        ],
+        "number": 1
+      }
+    ]
+  },
+  {
+    "id": "2",
+    "queues": [
+      [
+        "toy_bee_1, on, chair_16, None, None"
+      ],
+      [
+        "toy_fire_truck_0, on, chair_16, None, None"
+      ]
+    ],
+    "unchanged": true,
+    "rooms": {
+      "floor_living_room_1": "living_room_1",
+      "floor_other_room_1": "other_room_1",
+      "floor_bathroom_1": "bathroom_1",
+      "floor_bathroom_2": "bathroom_2",
+      "floor_bedroom_1": "bedroom_1",
+      "floor_laundryroom_1": "laundryroom_1",
+      "floor_entryway_1": "entryway_1",
+      "floor_bedroom_2": "bedroom_2",
+      "floor_hallway_1": "hallway_1",
+      "floor_kitchen_1": "kitchen_1",
+      "table_10": "living_room_1",
+      "washer_dryer_11": "laundryroom_1",
+      "washer_dryer_12": "laundryroom_1",
+      "table_13": "bedroom_2",
+      "unknown_14": "bathroom_2",
+      "shelves_15": "laundryroom_1",
+      "chair_16": "bedroom_1",
+      "chair_17": "bedroom_2",
+      "couch_18": "living_room_1",
+      "counter_19": "kitchen_1",
+      "chair_20": "kitchen_1",
+      "bed_21": "bedroom_2",
+      "table_22": "bedroom_1",
+      "chair_23": "bathroom_1",
+      "table_24": "bedroom_2",
+      "table_25": "bedroom_2",
+      "shelves_26": "living_room_1",
+      "chair_27": "bedroom_2",
+      "chair_28": "living_room_1",
+      "chair_29": "living_room_1",
+      "table_30": "hallway_1",
+      "stool_31": "bedroom_2",
+      "table_32": "living_room_1",
+      "chair_33": "living_room_1",
+      "chair_34": "living_room_1",
+      "chair_35": "living_room_1",
+      "chair_36": "living_room_1",
+      "table_37": "bathroom_1",
+      "unknown_38": "bathroom_1",
+      "cabinet_39": "kitchen_1",
+      "cabinet_40": "kitchen_1",
+      "chair_41": "kitchen_1",
+      "chair_42": "kitchen_1",
+      "chair_43": "kitchen_1",
+      "bench_44": "bedroom_2",
+      "bed_45": "bedroom_1",
+      "table_46": "living_room_1",
+      "table_47": "living_room_1",
+      "bench_48": "bathroom_1",
+      "bench_49": "bedroom_1",
+      "table_50": "bathroom_2",
+      "bench_51": "entryway_1",
+      "chest_of_drawers_52": "bedroom_1",
+      "counter_53": "kitchen_1",
+      "chest_of_drawers_54": "bedroom_1",
+      "stand_55": "living_room_1",
+      "chest_of_drawers_56": "living_room_1",
+      "cabinet_57": "kitchen_1",
+      "fridge_58": "kitchen_1",
+      "table_59": "bedroom_2",
+      "unknown_60": "kitchen_1",
+      "chest_of_drawers_61": "bedroom_2"
+    },
+    "required": [
+      {
+        "objects": [
+          "toy_bee_1"
+        ],
+        "targets": [
+          "chair_28",
+          "chair_29",
+          "chair_33",
+          "chair_34",
+          "chair_35",
+          "chair_36"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "toy_fire_truck_0"
+        ],
+        "targets": [
+          "chair_28",
+          "chair_29",
+          "chair_33",
+          "chair_34",
+          "chair_35",
+          "chair_36"
+        ],
+        "number": 1
+      }
+    ]
+  },
+  {
+    "id": "3",
+    "queues": [
+      [
+        "kettle_3, on, table_10, None, None",
+        "plant_saucer_0, on, table_10, None, None"
+      ],
+      [
+        "phone_stand_2, on, table_10, None, None",
+        "toy_airplane_1, on, table_10, None, None"
+      ]
+    ],
+    "unchanged": true,
+    "rooms": {
+      "floor_living_room_1": "living_room_1",
+      "floor_other_room_1": "other_room_1",
+      "floor_bathroom_1": "bathroom_1",
+      "floor_bathroom_2": "bathroom_2",
+      "floor_bedroom_1": "bedroom_1",
+      "floor_laundryroom_1": "laundryroom_1",
+      "floor_entryway_1": "entryway_1",
+      "floor_bedroom_2": "bedroom_2",
+      "floor_hallway_1": "hallway_1",
+      "floor_kitchen_1": "kitchen_1",
+      "table_10": "living_room_1",
+      "washer_dryer_11": "laundryroom_1",
+      "washer_dryer_12": "laundryroom_1",
+      "table_13": "bedroom_2",
+      "unknown_14": "bathroom_2",
+      "shelves_15": "laundryroom_1",
+      "chair_16": "bedroom_1",
+      "chair_17": "bedroom_2",
+      "couch_18": "living_room_1",
+      "counter_19": "kitchen_1",
+      "chair_20": "kitchen_1",
+      "bed_21": "bedroom_2",
+      "table_22": "bedroom_1",
+      "chair_23": "bathroom_1",
+      "table_24": "bedroom_2",
+      "table_25": "bedroom_2",
+      "shelves_26": "living_room_1",
+      "chair_27": "bedroom_2",
+      "chair_28": "living_room_1",
+      "chair_29": "living_room_1",
+      "table_30": "hallway_1",
+      "stool_31": "bedroom_2",
+      "table_32": "living_room_1",
+      "chair_33": "living_room_1",
+      "chair_34": "living_room_1",
+      "chair_35": "living_room_1",
+      "chair_36": "living_room_1",
+      "table_37": "bathroom_1",
+      "unknown_38": "bathroom_1",
+      "cabinet_39": "kitchen_1",
+      "cabinet_40": "kitchen_1",
+      "chair_41": "kitchen_1",
+      "chair_42": "kitchen_1",
+      "chair_43": "kitchen_1",
+      "bench_44": "bedroom_2",
+      "bed_45": "bedroom_1",
+      "table_46": "living_room_1",
+      "table_47": "living_room_1",
+      "bench_48": "bathroom_1",
+      "bench_49": "bedroom_1",
+      "table_50": "bathroom_2",
+      "bench_51": "entryway_1",
+      "chest_of_drawers_52": "bedroom_1",
+      "counter_53": "kitchen_1",
+      "chest_of_drawers_54": "bedroom_1",
+      "stand_55": "living_room_1",
+      "chest_of_drawers_56": "living_room_1",
+      "cabinet_57": "kitchen_1",
+      "fridge_58": "kitchen_1",
+      "table_59": "bedroom_2",
+      "unknown_60": "kitchen_1",
+      "chest_of_drawers_61": "bedroom_2"
+    },
+    "required": [
+      {
+        "objects": [
+          "plant_saucer_0"
+        ],
+        "targets": [
+          "table_22",
+          "table_24",
+          "table_25",
+          "table_59"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "toy_airplane_1"
+        ],
+        "targets": [
+          "table_22",
+          "table_24",
+          "table_25",
+          "table_59"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "phone_stand_2"
+        ],
+        "targets": [
+          "table_22",
+          "table_24",
+          "table_25",
+          "table_59"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "kettle_3"
+        ],
+        "targets": [
+          "table_22",
+          "table_24",
+          "table_25",
+          "table_59"
+        ],
+        "number": 1
+      }
+    ]
+  },
+  {
+    "id": "4",
+    "queues": [
+      [
+        "bread_2, on, table_10, None, None"
+      ],
+      [
+        "butter_dish_3, on, counter_19, None, None"
+      ]
+    ],
+    "unchanged": true,
+    "rooms": {
+      "floor_living_room_1": "living_room_1",
+      "floor_other_room_1": "other_room_1",
+      "floor_bathroom_1": "bathroom_1",
+      "floor_bathroom_2": "bathroom_2",
+      "floor_bedroom_1": "bedroom_1",
+      "floor_laundryroom_1": "laundryroom_1",
+      "floor_entryway_1": "entryway_1",
+      "floor_bedroom_2": "bedroom_2",
+      "floor_hallway_1": "hallway_1",
+      "floor_kitchen_1": "kitchen_1",
+      "table_10": "living_room_1",
+      "washer_dryer_11": "laundryroom_1",
+      "washer_dryer_12": "laundryroom_1",
+      "table_13": "bedroom_2",
+      "unknown_14": "bathroom_2",
+      "shelves_15": "laundryroom_1",
+      "chair_16": "bedroom_1",
+      "chair_17": "bedroom_2",
+      "couch_18": "living_room_1",
+      "counter_19": "kitchen_1",
+      "chair_20": "kitchen_1",
+      "bed_21": "bedroom_2",
+      "table_22": "bedroom_1",
+      "chair_23": "bathroom_1",
+      "table_24": "bedroom_2",
+      "table_25": "bedroom_2",
+      "shelves_26": "living_room_1",
+      "chair_27": "bedroom_2",
+      "chair_28": "living_room_1",
+      "chair_29": "living_room_1",
+      "table_30": "hallway_1",
+      "stool_31": "bedroom_2",
+      "table_32": "living_room_1",
+      "chair_33": "living_room_1",
+      "chair_34": "living_room_1",
+      "chair_35": "living_room_1",
+      "chair_36": "living_room_1",
+      "table_37": "bathroom_1",
+      "unknown_38": "bathroom_1",
+      "cabinet_39": "kitchen_1",
+      "cabinet_40": "kitchen_1",
+      "chair_41": "kitchen_1",
+      "chair_42": "kitchen_1",
+      "chair_43": "kitchen_1",
+      "bench_44": "bedroom_2",
+      "bed_45": "bedroom_1",
+      "table_46": "living_room_1",
+      "table_47": "living_room_1",
+      "bench_48": "bathroom_1",
+      "bench_49": "bedroom_1",
+      "table_50": "bathroom_2",
+      "bench_51": "entryway_1",
+      "chest_of_drawers_52": "bedroom_1",
+      "counter_53": "kitchen_1",
+      "chest_of_drawers_54": "bedroom_1",
+      "stand_55": "living_room_1",
+      "chest_of_drawers_56": "living_room_1",
+      "cabinet_57": "kitchen_1",
+      "fridge_58": "kitchen_1",
+      "table_59": "bedroom_2",
+      "unknown_60": "kitchen_1",
+      "chest_of_drawers_61": "bedroom_2"
+    },
+    "required": [
+      {
+        "objects": [
+          "apple_0"
+        ],
+        "targets": [
+          "table_22",
+          "table_46",
+          "table_47"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "apple_1"
+        ],
+        "targets": [
+          "table_22",
+          "table_46",
+          "table_47"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "bread_2"
+        ],
+        "targets": [
+          "table_22",
+          "table_46",
+          "table_47"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "butter_dish_3"
+        ],
+        "targets": [
+          "table_22",
+          "table_46",
+          "table_47"
+        ],
+        "number": 1
+      }
+    ]
+  },
+  {
+    "id": "5",
+    "queues": [
+      [
+        "credit_card_0, on, table_10, None, None"
+      ],
+      []
+    ],
+    "unchanged": true,
+    "rooms": {
+      "floor_living_room_1": "living_room_1",
+      "floor_other_room_1": "other_room_1",
+      "floor_bathroom_1": "bathroom_1",
+      "floor_bathroom_2": "bathroom_2",
+      "floor_bedroom_1": "bedroom_1",
+      "floor_laundryroom_1": "laundryroom_1",
+      "floor_entryway_1": "entryway_1",
+      "floor_bedroom_2": "bedroom_2",
+      "floor_hallway_1": "hallway_1",
+      "floor_kitchen_1": "kitchen_1",
+      "table_10": "living_room_1",
+      "washer_dryer_11": "laundryroom_1",
+      "washer_dryer_12": "laundryroom_1",
+      "table_13": "bedroom_2",
+      "unknown_14": "bathroom_2",
+      "shelves_15": "laundryroom_1",
+      "chair_16": "bedroom_1",
+      "chair_17": "bedroom_2",
+      "couch_18": "living_room_1",
+      "counter_19": "kitchen_1",
+      "chair_20": "kitchen_1",
+      "bed_21": "bedroom_2",
+      "table_22": "bedroom_1",
+      "chair_23": "bathroom_1",
+      "table_24": "bedroom_2",
+      "table_25": "bedroom_2",
+      "shelves_26": "living_room_1",
+      "chair_27": "bedroom_2",
+      "chair_28": "living_room_1",
+      "chair_29": "living_room_1",
+      "table_30": "hallway_1",
+      "stool_31": "bedroom_2",
+      "table_32": "living_room_1",
+      "chair_33": "living_room_1",
+      "chair_34": "living_room_1",
+      "chair_35": "living_room_1",
+      "chair_36": "living_room_1",
+      "table_37": "bathroom_1",
+      "unknown_38": "bathroom_1",
+      "cabinet_39": "kitchen_1",
+      "cabinet_40": "kitchen_1",
+      "chair_41": "kitchen_1",
+      "chair_42": "kitchen_1",
+      "chair_43": "kitchen_1",
+      "bench_44": "bedroom_2",
+      "bed_45": "bedroom_1",
+      "table_46": "living_room_1",
+      "table_47": "living_room_1",
+      "bench_48": "bathroom_1",
+      "bench_49": "bedroom_1",
+      "table_50": "bathroom_2",
+      "bench_51": "entryway_1",
+      "chest_of_drawers_52": "bedroom_1",
+      "counter_53": "kitchen_1",
+      "chest_of_drawers_54": "bedroom_1",
+      "stand_55": "living_room_1",
+      "chest_of_drawers_56": "living_room_1",
+      "cabinet_57": "kitchen_1",
+      "fridge_58": "kitchen_1",
+      "table_59": "bedroom_2",
+      "unknown_60": "kitchen_1",
+      "chest_of_drawers_61": "bedroom_2"
+    },
+    "required": [
+      {
+        "objects": [
+          "credit_card_0"
+        ],
+        "targets": [
+          "table_22",
+          "table_24",
+          "table_25",
+          "table_59"
+        ],
+        "number": 1
+      }
+    ]
+  },
+  {
+    "id": "6",
+    "queues": [
+      [
+        "bread_5, on, table_10, None, None",
+        "fork_1, on, table_10, None, None",
+        "spoon_3, on, table_10, None, None",
+        "sushi_mat_6, on, table_10, None, None"
+      ],
+      [
+        "fork_0, on, table_10, None, None",
+        "fork_2, on, table_10, None, None",
+        "spoon_4, on, table_10, None, None"
+      ]
+    ],
+    "unchanged": true,
+    "rooms": {
+      "floor_living_room_1": "living_room_1",
+      "floor_other_room_1": "other_room_1",
+      "floor_bathroom_1": "bathroom_1",
+      "floor_bathroom_2": "bathroom_2",
+      "floor_bedroom_1": "bedroom_1",
+      "floor_laundryroom_1": "laundryroom_1",
+      "floor_entryway_1": "entryway_1",
+      "floor_bedroom_2": "bedroom_2",
+      "floor_hallway_1": "hallway_1",
+      "floor_kitchen_1": "kitchen_1",
+      "table_10": "living_room_1",
+      "washer_dryer_11": "laundryroom_1",
+      "washer_dryer_12": "laundryroom_1",
+      "table_13": "bedroom_2",
+      "unknown_14": "bathroom_2",
+      "shelves_15": "laundryroom_1",
+      "chair_16": "bedroom_1",
+      "chair_17": "bedroom_2",
+      "couch_18": "living_room_1",
+      "counter_19": "kitchen_1",
+      "chair_20": "kitchen_1",
+      "bed_21": "bedroom_2",
+      "table_22": "bedroom_1",
+      "chair_23": "bathroom_1",
+      "table_24": "bedroom_2",
+      "table_25": "bedroom_2",
+      "shelves_26": "living_room_1",
+      "chair_27": "bedroom_2",
+      "chair_28": "living_room_1",
+      "chair_29": "living_room_1",
+      "table_30": "hallway_1",
+      "stool_31": "bedroom_2",
+      "table_32": "living_room_1",
+      "chair_33": "living_room_1",
+      "chair_34": "living_room_1",
+      "chair_35": "living_room_1",
+      "chair_36": "living_room_1",
+      "table_37": "bathroom_1",
+      "unknown_38": "bathroom_1",
+      "cabinet_39": "kitchen_1",
+      "cabinet_40": "kitchen_1",
+      "chair_41": "kitchen_1",
+      "chair_42": "kitchen_1",
+      "chair_43": "kitchen_1",
+      "bench_44": "bedroom_2",
+      "bed_45": "bedroom_1",
+      "table_46": "living_room_1",
+      "table_47": "living_room_1",
+      "bench_48": "bathroom_1",
+      "bench_49": "bedroom_1",
+      "table_50": "bathroom_2",
+      "bench_51": "entryway_1",
+      "chest_of_drawers_52": "bedroom_1",
+      "counter_53": "kitchen_1",
+      "chest_of_drawers_54": "bedroom_1",
+      "stand_55": "living_room_1",
+      "chest_of_drawers_56": "living_room_1",
+      "cabinet_57": "kitchen_1",
+      "fridge_58": "kitchen_1",
+      "table_59": "bedroom_2",
+      "unknown_60": "kitchen_1",
+      "chest_of_drawers_61": "bedroom_2"
+    },
+    "required": [
+      {
+        "objects": [
+          "fork_0"
+        ],
+        "targets": [
+          "table_10",
+          "table_32",
+          "table_46",
+          "table_47"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "fork_1"
+        ],
+        "targets": [
+          "table_10",
+          "table_32",
+          "table_46",
+          "table_47"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "fork_2"
+        ],
+        "targets": [
+          "table_10",
+          "table_32",
+          "table_46",
+          "table_47"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "spoon_3"
+        ],
+        "targets": [
+          "table_10",
+          "table_32",
+          "table_46",
+          "table_47"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "spoon_4"
+        ],
+        "targets": [
+          "table_10",
+          "table_32",
+          "table_46",
+          "table_47"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "bread_5"
+        ],
+        "targets": [
+          "table_10",
+          "table_32",
+          "table_46",
+          "table_47"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "sushi_mat_6"
+        ],
+        "targets": [
+          "table_10",
+          "table_32",
+          "table_46",
+          "table_47"
+        ],
+        "number": 1
+      }
+    ]
+  },
+  {
+    "id": "7",
+    "queues": [
+      [
+        "book_1, on, table_10, None, None"
+      ],
+      [
+        "picture_frame_0, on, table_10, None, None"
+      ]
+    ],
+    "unchanged": true,
+    "rooms": {
+      "floor_living_room_1": "living_room_1",
+      "floor_other_room_1": "other_room_1",
+      "floor_bathroom_1": "bathroom_1",
+      "floor_bathroom_2": "bathroom_2",
+      "floor_bedroom_1": "bedroom_1",
+      "floor_laundryroom_1": "laundryroom_1",
+      "floor_entryway_1": "entryway_1",
+      "floor_bedroom_2": "bedroom_2",
+      "floor_hallway_1": "hallway_1",
+      "floor_kitchen_1": "kitchen_1",
+      "table_10": "living_room_1",
+      "washer_dryer_11": "laundryroom_1",
+      "washer_dryer_12": "laundryroom_1",
+      "table_13": "bedroom_2",
+      "unknown_14": "bathroom_2",
+      "shelves_15": "laundryroom_1",
+      "chair_16": "bedroom_1",
+      "chair_17": "bedroom_2",
+      "couch_18": "living_room_1",
+      "counter_19": "kitchen_1",
+      "chair_20": "kitchen_1",
+      "bed_21": "bedroom_2",
+      "table_22": "bedroom_1",
+      "chair_23": "bathroom_1",
+      "table_24": "bedroom_2",
+      "table_25": "bedroom_2",
+      "shelves_26": "living_room_1",
+      "chair_27": "bedroom_2",
+      "chair_28": "living_room_1",
+      "chair_29": "living_room_1",
+      "table_30": "hallway_1",
+      "stool_31": "bedroom_2",
+      "table_32": "living_room_1",
+      "chair_33": "living_room_1",
+      "chair_34": "living_room_1",
+      "chair_35": "living_room_1",
+      "chair_36": "living_room_1",
+      "table_37": "bathroom_1",
+      "unknown_38": "bathroom_1",
+      "cabinet_39": "kitchen_1",
+      "cabinet_40": "kitchen_1",
+      "chair_41": "kitchen_1",
+      "chair_42": "kitchen_1",
+      "chair_43": "kitchen_1",
+      "bench_44": "bedroom_2",
+      "bed_45": "bedroom_1",
+      "table_46": "living_room_1",
+      "table_47": "living_room_1",
+      "bench_48": "bathroom_1",
+      "bench_49": "bedroom_1",
+      "table_50": "bathroom_2",
+      "bench_51": "entryway_1",
+      "chest_of_drawers_52": "bedroom_1",
+      "counter_53": "kitchen_1",
+      "chest_of_drawers_54": "bedroom_1",
+      "stand_55": "living_room_1",
+      "chest_of_drawers_56": "living_room_1",
+      "cabinet_57": "kitchen_1",
+      "fridge_58": "kitchen_1",
+      "table_59": "bedroom_2",
+      "unknown_60": "kitchen_1",
+      "chest_of_drawers_61": "bedroom_2"
+    },
+    "required": [
+      {
+        "objects": [
+          "picture_frame_0"
+        ],
+        "targets": [
+          "table_13",
+          "table_22",
+          "table_24",
+          "table_59"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "book_1"
+        ],
+        "targets": [
+          "table_13",
+          "table_22",
+          "table_24",
+          "table_59"
+        ],
+        "number": 1
+      }
+    ]
+  },
+  {
+    "id": "9",
+    "queues": [
+      [
+        "credit_card_0, on, table_10, None, None"
+      ],
+      []
+    ],
+    "unchanged": true,
+    "rooms": {
+      "floor_living_room_1": "living_room_1",
+      "floor_other_room_1": "other_room_1",
+      "floor_bathroom_1": "bathroom_1",
+      "floor_bathroom_2": "bathroom_2",
+      "floor_bedroom_1": "bedroom_1",
+      "floor_laundryroom_1": "laundryroom_1",
+      "floor_entryway_1": "entryway_1",
+      "floor_bedroom_2": "bedroom_2",
+      "floor_hallway_1": "hallway_1",
+      "floor_kitchen_1": "kitchen_1",
+      "table_10": "living_room_1",
+      "washer_dryer_11": "laundryroom_1",
+      "washer_dryer_12": "laundryroom_1",
+      "table_13": "bedroom_2",
+      "unknown_14": "bathroom_2",
+      "shelves_15": "laundryroom_1",
+      "chair_16": "bedroom_1",
+      "chair_17": "bedroom_2",
+      "couch_18": "living_room_1",
+      "counter_19": "kitchen_1",
+      "chair_20": "kitchen_1",
+      "bed_21": "bedroom_2",
+      "table_22": "bedroom_1",
+      "chair_23": "bathroom_1",
+      "table_24": "bedroom_2",
+      "table_25": "bedroom_2",
+      "shelves_26": "living_room_1",
+      "chair_27": "bedroom_2",
+      "chair_28": "living_room_1",
+      "chair_29": "living_room_1",
+      "table_30": "hallway_1",
+      "stool_31": "bedroom_2",
+      "table_32": "living_room_1",
+      "chair_33": "living_room_1",
+      "chair_34": "living_room_1",
+      "chair_35": "living_room_1",
+      "chair_36": "living_room_1",
+      "table_37": "bathroom_1",
+      "unknown_38": "bathroom_1",
+      "cabinet_39": "kitchen_1",
+      "cabinet_40": "kitchen_1",
+      "chair_41": "kitchen_1",
+      "chair_42": "kitchen_1",
+      "chair_43": "kitchen_1",
+      "bench_44": "bedroom_2",
+      "bed_45": "bedroom_1",
+      "table_46": "living_room_1",
+      "table_47": "living_room_1",
+      "bench_48": "bathroom_1",
+      "bench_49": "bedroom_1",
+      "table_50": "bathroom_2",
+      "bench_51": "entryway_1",
+      "chest_of_drawers_52": "bedroom_1",
+      "counter_53": "kitchen_1",
+      "chest_of_drawers_54": "bedroom_1",
+      "stand_55": "living_room_1",
+      "chest_of_drawers_56": "living_room_1",
+      "cabinet_57": "kitchen_1",
+      "fridge_58": "kitchen_1",
+      "table_59": "bedroom_2",
+      "unknown_60": "kitchen_1",
+      "chest_of_drawers_61": "bedroom_2"
+    },
+    "required": [
+      {
+        "objects": [
+          "credit_card_0"
+        ],
+        "targets": [
+          "table_13",
+          "table_22",
+          "table_24",
+          "table_25",
+          "table_59"
+        ],
+        "number": 1
+      }
+    ]
+  },
+  {
+    "id": "10",
+    "queues": [
+      [
+        "canister_4, on, chair_16, None, None",
+        "credit_card_1, on, chair_16, None, None",
+        "gaming_console_3, on, chair_16, None, None"
+      ],
+      [
+        "credit_card_0, on, chair_16, None, None",
+        "credit_card_2, on, chair_16, None, None"
+      ]
+    ],
+    "unchanged": true,
+    "rooms": {
+      "floor_living_room_1": "living_room_1",
+      "floor_other_room_1": "other_room_1",
+      "floor_bathroom_1": "bathroom_1",
+      "floor_bathroom_2": "bathroom_2",
+      "floor_bedroom_1": "bedroom_1",
+      "floor_laundryroom_1": "laundryroom_1",
+      "floor_entryway_1": "entryway_1",
+      "floor_bedroom_2": "bedroom_2",
+      "floor_hallway_1": "hallway_1",
+      "floor_kitchen_1": "kitchen_1",
+      "table_10": "living_room_1",
+      "washer_dryer_11": "laundryroom_1",
+      "washer_dryer_12": "laundryroom_1",
+      "table_13": "bedroom_2",
+      "unknown_14": "bathroom_2",
+      "shelves_15": "laundryroom_1",
+      "chair_16": "bedroom_1",
+      "chair_17": "bedroom_2",
+      "couch_18": "living_room_1",
+      "counter_19": "kitchen_1",
+      "chair_20": "kitchen_1",
+      "bed_21": "bedroom_2",
+      "table_22": "bedroom_1",
+      "chair_23": "bathroom_1",
+      "table_24": "bedroom_2",
+      "table_25": "bedroom_2",
+      "shelves_26": "living_room_1",
+      "chair_27": "bedroom_2",
+      "chair_28": "living_room_1",
+      "chair_29": "living_room_1",
+      "table_30": "hallway_1",
+      "stool_31": "bedroom_2",
+      "table_32": "living_room_1",
+      "chair_33": "living_room_1",
+      "chair_34": "living_room_1",
+      "chair_35": "living_room_1",
+      "chair_36": "living_room_1",
+      "table_37": "bathroom_1",
+      "unknown_38": "bathroom_1",
+      "cabinet_39": "kitchen_1",
+      "cabinet_40": "kitchen_1",
+      "chair_41": "kitchen_1",
+      "chair_42": "kitchen_1",
+      "chair_43": "kitchen_1",
+      "bench_44": "bedroom_2",
+      "bed_45": "bedroom_1",
+      "table_46": "living_room_1",
+      "table_47": "living_room_1",
+      "bench_48": "bathroom_1",
+      "bench_49": "bedroom_1",
+      "table_50": "bathroom_2",
+      "bench_51": "entryway_1",
+      "chest_of_drawers_52": "bedroom_1",
+      "counter_53": "kitchen_1",
+      "chest_of_drawers_54": "bedroom_1",
+      "stand_55": "living_room_1",
+      "chest_of_drawers_56": "living_room_1",
+      "cabinet_57": "kitchen_1",
+      "fridge_58": "kitchen_1",
+      "table_59": "bedroom_2",
+      "unknown_60": "kitchen_1",
+      "chest_of_drawers_61": "bedroom_2"
+    },
+    "required": [
+      {
+        "objects": [
+          "credit_card_0"
+        ],
+        "targets": [
+          "chair_28",
+          "chair_29",
+          "chair_33",
+          "chair_34",
+          "chair_35",
+          "chair_36"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "credit_card_1"
+        ],
+        "targets": [
+          "chair_28",
+          "chair_29",
+          "chair_33",
+          "chair_34",
+          "chair_35",
+          "chair_36"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "credit_card_2"
+        ],
+        "targets": [
+          "chair_28",
+          "chair_29",
+          "chair_33",
+          "chair_34",
+          "chair_35",
+          "chair_36"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "gaming_console_3"
+        ],
+        "targets": [
+          "chair_28",
+          "chair_29",
+          "chair_33",
+          "chair_34",
+          "chair_35",
+          "chair_36"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "canister_4"
+        ],
+        "targets": [
+          "chair_28",
+          "chair_29",
+          "chair_33",
+          "chair_34",
+          "chair_35",
+          "chair_36"
+        ],
+        "number": 1
+      }
+    ]
+  },
+  {
+    "id": "11",
+    "queues": [
+      [
+        "squeezer_1, on, bench_44, None, None"
+      ],
+      [
+        "toy_food_2, on, bench_44, None, None"
+      ]
+    ],
+    "unchanged": true,
+    "rooms": {
+      "floor_living_room_1": "living_room_1",
+      "floor_other_room_1": "other_room_1",
+      "floor_bathroom_1": "bathroom_1",
+      "floor_bathroom_2": "bathroom_2",
+      "floor_bedroom_1": "bedroom_1",
+      "floor_laundryroom_1": "laundryroom_1",
+      "floor_entryway_1": "entryway_1",
+      "floor_bedroom_2": "bedroom_2",
+      "floor_hallway_1": "hallway_1",
+      "floor_kitchen_1": "kitchen_1",
+      "table_10": "living_room_1",
+      "washer_dryer_11": "laundryroom_1",
+      "washer_dryer_12": "laundryroom_1",
+      "table_13": "bedroom_2",
+      "unknown_14": "bathroom_2",
+      "shelves_15": "laundryroom_1",
+      "chair_16": "bedroom_1",
+      "chair_17": "bedroom_2",
+      "couch_18": "living_room_1",
+      "counter_19": "kitchen_1",
+      "chair_20": "kitchen_1",
+      "bed_21": "bedroom_2",
+      "table_22": "bedroom_1",
+      "chair_23": "bathroom_1",
+      "table_24": "bedroom_2",
+      "table_25": "bedroom_2",
+      "shelves_26": "living_room_1",
+      "chair_27": "bedroom_2",
+      "chair_28": "living_room_1",
+      "chair_29": "living_room_1",
+      "table_30": "hallway_1",
+      "stool_31": "bedroom_2",
+      "table_32": "living_room_1",
+      "chair_33": "living_room_1",
+      "chair_34": "living_room_1",
+      "chair_35": "living_room_1",
+      "chair_36": "living_room_1",
+      "table_37": "bathroom_1",
+      "unknown_38": "bathroom_1",
+      "cabinet_39": "kitchen_1",
+      "cabinet_40": "kitchen_1",
+      "chair_41": "kitchen_1",
+      "chair_42": "kitchen_1",
+      "chair_43": "kitchen_1",
+      "bench_44": "bedroom_2",
+      "bed_45": "bedroom_1",
+      "table_46": "living_room_1",
+      "table_47": "living_room_1",
+      "bench_48": "bathroom_1",
+      "bench_49": "bedroom_1",
+      "table_50": "bathroom_2",
+      "bench_51": "entryway_1",
+      "chest_of_drawers_52": "bedroom_1",
+      "counter_53": "kitchen_1",
+      "chest_of_drawers_54": "bedroom_1",
+      "stand_55": "living_room_1",
+      "chest_of_drawers_56": "living_room_1",
+      "cabinet_57": "kitchen_1",
+      "fridge_58": "kitchen_1",
+      "table_59": "bedroom_2",
+      "unknown_60": "kitchen_1",
+      "chest_of_drawers_61": "bedroom_2"
+    },
+    "required": [
+      {
+        "objects": [
+          "cup_0"
+        ],
+        "targets": [
+          "bench_51"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "squeezer_1"
+        ],
+        "targets": [
+          "bench_51"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "toy_food_2"
+        ],
+        "targets": [
+          "bench_51"
+        ],
+        "number": 1
+      }
+    ]
+  },
+  {
+    "id": "13",
+    "queues": [
+      [
+        "cellphone_0, on, table_10, None, None",
+        "keychain_2, on, table_10, None, None"
+      ],
+      [
+        "credit_card_1, on, table_10, None, None"
+      ]
+    ],
+    "unchanged": true,
+    "rooms": {
+      "floor_living_room_1": "living_room_1",
+      "floor_other_room_1": "other_room_1",
+      "floor_bathroom_1": "bathroom_1",
+      "floor_bathroom_2": "bathroom_2",
+      "floor_bedroom_1": "bedroom_1",
+      "floor_laundryroom_1": "laundryroom_1",
+      "floor_entryway_1": "entryway_1",
+      "floor_bedroom_2": "bedroom_2",
+      "floor_hallway_1": "hallway_1",
+      "floor_kitchen_1": "kitchen_1",
+      "table_10": "living_room_1",
+      "washer_dryer_11": "laundryroom_1",
+      "washer_dryer_12": "laundryroom_1",
+      "table_13": "bedroom_2",
+      "unknown_14": "bathroom_2",
+      "shelves_15": "laundryroom_1",
+      "chair_16": "bedroom_1",
+      "chair_17": "bedroom_2",
+      "couch_18": "living_room_1",
+      "counter_19": "kitchen_1",
+      "chair_20": "kitchen_1",
+      "bed_21": "bedroom_2",
+      "table_22": "bedroom_1",
+      "chair_23": "bathroom_1",
+      "table_24": "bedroom_2",
+      "table_25": "bedroom_2",
+      "shelves_26": "living_room_1",
+      "chair_27": "bedroom_2",
+      "chair_28": "living_room_1",
+      "chair_29": "living_room_1",
+      "table_30": "hallway_1",
+      "stool_31": "bedroom_2",
+      "table_32": "living_room_1",
+      "chair_33": "living_room_1",
+      "chair_34": "living_room_1",
+      "chair_35": "living_room_1",
+      "chair_36": "living_room_1",
+      "table_37": "bathroom_1",
+      "unknown_38": "bathroom_1",
+      "cabinet_39": "kitchen_1",
+      "cabinet_40": "kitchen_1",
+      "chair_41": "kitchen_1",
+      "chair_42": "kitchen_1",
+      "chair_43": "kitchen_1",
+      "bench_44": "bedroom_2",
+      "bed_45": "bedroom_1",
+      "table_46": "living_room_1",
+      "table_47": "living_room_1",
+      "bench_48": "bathroom_1",
+      "bench_49": "bedroom_1",
+      "table_50": "bathroom_2",
+      "bench_51": "entryway_1",
+      "chest_of_drawers_52": "bedroom_1",
+      "counter_53": "kitchen_1",
+      "chest_of_drawers_54": "bedroom_1",
+      "stand_55": "living_room_1",
+      "chest_of_drawers_56": "living_room_1",
+      "cabinet_57": "kitchen_1",
+      "fridge_58": "kitchen_1",
+      "table_59": "bedroom_2",
+      "unknown_60": "kitchen_1",
+      "chest_of_drawers_61": "bedroom_2"
+    },
+    "required": [
+      {
+        "objects": [
+          "cellphone_0"
+        ],
+        "targets": [
+          "table_13",
+          "table_22",
+          "table_24",
+          "table_25",
+          "table_59"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "credit_card_1"
+        ],
+        "targets": [
+          "table_13",
+          "table_22",
+          "table_24",
+          "table_25",
+          "table_59"
+        ],
+        "number": 1
+      },
+      {
+        "objects": [
+          "keychain_2"
+        ],
+        "targets": [
+          "table_13",
+          "table_22",
+          "table_24",
+          "table_25",
+          "table_59"
+        ],
+        "number": 1
+      }
+    ]
+  }
+]

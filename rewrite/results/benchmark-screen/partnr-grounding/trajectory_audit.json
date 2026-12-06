@@ -1,0 +1,239 @@
+[
+  {
+    "wrong_room_among_wrong_instances": [],
+    "id": "0",
+    "queue_matches_reconstruction": true,
+    "transmission_unchanged": true,
+    "omitted": [],
+    "wrong_type": [],
+    "wrong_instance": [],
+    "compatible": [
+      "candle_0",
+      "plant_container_2",
+      "candle_holder_1"
+    ],
+    "unconfirmed": 0,
+    "success": 1.0,
+    "completion": 1.0
+  },
+  {
+    "wrong_room_among_wrong_instances": [],
+    "id": "1",
+    "queue_matches_reconstruction": true,
+    "transmission_unchanged": true,
+    "omitted": [],
+    "wrong_type": [
+      "cushion_0"
+    ],
+    "wrong_instance": [],
+    "compatible": [
+      "toy_construction_set_1"
+    ],
+    "unconfirmed": 0,
+    "success": 0.0,
+    "completion": 0.5
+  },
+  {
+    "wrong_room_among_wrong_instances": [
+      "toy_bee_1",
+      "toy_fire_truck_0"
+    ],
+    "id": "2",
+    "queue_matches_reconstruction": true,
+    "transmission_unchanged": true,
+    "omitted": [],
+    "wrong_type": [],
+    "wrong_instance": [
+      "toy_bee_1",
+      "toy_fire_truck_0"
+    ],
+    "compatible": [],
+    "unconfirmed": 0,
+    "success": 0.0,
+    "completion": 0.0
+  },
+  {
+    "wrong_room_among_wrong_instances": [
+      "kettle_3",
+      "plant_saucer_0",
+      "phone_stand_2",
+      "toy_airplane_1"
+    ],
+    "id": "3",
+    "queue_matches_reconstruction": true,
+    "transmission_unchanged": true,
+    "omitted": [],
+    "wrong_type": [],
+    "wrong_instance": [
+      "kettle_3",
+      "plant_saucer_0",
+      "phone_stand_2",
+      "toy_airplane_1"
+    ],
+    "compatible": [],
+    "unconfirmed": 3,
+    "success": 0.0,
+    "completion": 0.25
+  },
+  {
+    "wrong_room_among_wrong_instances": [],
+    "id": "4",
+    "queue_matches_reconstruction": true,
+    "transmission_unchanged": true,
+    "omitted": [
+      "apple_0",
+      "apple_1"
+    ],
+    "wrong_type": [
+      "butter_dish_3"
+    ],
+    "wrong_instance": [
+      "bread_2"
+    ],
+    "compatible": [],
+    "unconfirmed": 0,
+    "success": 0.0,
+    "completion": 0.0
+  },
+  {
+    "wrong_room_among_wrong_instances": [
+      "credit_card_0"
+    ],
+    "id": "5",
+    "queue_matches_reconstruction": true,
+    "transmission_unchanged": true,
+    "omitted": [],
+    "wrong_type": [],
+    "wrong_instance": [
+      "credit_card_0"
+    ],
+    "compatible": [],
+    "unconfirmed": 0,
+    "success": 0.0,
+    "completion": 0.0
+  },
+  {
+    "wrong_room_among_wrong_instances": [],
+    "id": "6",
+    "queue_matches_reconstruction": true,
+    "transmission_unchanged": true,
+    "omitted": [],
+    "wrong_type": [],
+    "wrong_instance": [],
+    "compatible": [
+      "bread_5",
+      "fork_1",
+      "spoon_3",
+      "sushi_mat_6",
+      "fork_0",
+      "fork_2",
+      "spoon_4"
+    ],
+    "unconfirmed": 5,
+    "success": 0.0,
+    "completion": 0.2857142857142857
+  },
+  {
+    "wrong_room_among_wrong_instances": [
+      "book_1",
+      "picture_frame_0"
+    ],
+    "id": "7",
+    "queue_matches_reconstruction": true,
+    "transmission_unchanged": true,
+    "omitted": [],
+    "wrong_type": [],
+    "wrong_instance": [
+      "book_1",
+      "picture_frame_0"
+    ],
+    "compatible": [],
+    "unconfirmed": 1,
+    "success": 0.0,
+    "completion": 0.0
+  },
+  {
+    "wrong_room_among_wrong_instances": [
+      "credit_card_0"
+    ],
+    "id": "9",
+    "queue_matches_reconstruction": true,
+    "transmission_unchanged": true,
+    "omitted": [],
+    "wrong_type": [],
+    "wrong_instance": [
+      "credit_card_0"
+    ],
+    "compatible": [],
+    "unconfirmed": 0,
+    "success": 0.0,
+    "completion": 0.0
+  },
+  {
+    "wrong_room_among_wrong_instances": [
+      "canister_4",
+      "credit_card_1",
+      "gaming_console_3",
+      "credit_card_0",
+      "credit_card_2"
+    ],
+    "id": "10",
+    "queue_matches_reconstruction": true,
+    "transmission_unchanged": true,
+    "omitted": [],
+    "wrong_type": [],
+    "wrong_instance": [
+      "canister_4",
+      "credit_card_1",
+      "gaming_console_3",
+      "credit_card_0",
+      "credit_card_2"
+    ],
+    "compatible": [],
+    "unconfirmed": 2,
+    "success": 0.0,
+    "completion": 0.0
+  },
+  {
+    "wrong_room_among_wrong_instances": [
+      "squeezer_1",
+      "toy_food_2"
+    ],
+    "id": "11",
+    "queue_matches_reconstruction": true,
+    "transmission_unchanged": true,
+    "omitted": [
+      "cup_0"
+    ],
+    "wrong_type": [],
+    "wrong_instance": [
+      "squeezer_1",
+      "toy_food_2"
+    ],
+    "compatible": [],
+    "unconfirmed": 0,
+    "success": 0.0,
+    "completion": 0.0
+  },
+  {
+    "wrong_room_among_wrong_instances": [
+      "cellphone_0",
+      "keychain_2",
+      "credit_card_1"
+    ],
+    "id": "13",
+    "queue_matches_reconstruction": true,
+    "transmission_unchanged": true,
+    "omitted": [],
+    "wrong_type": [],
+    "wrong_instance": [
+      "cellphone_0",
+      "keychain_2",
+      "credit_card_1"
+    ],
+    "compatible": [],
+    "unconfirmed": 0,
+    "success": 0.0,
+    "completion": 0.0
+  }
+]

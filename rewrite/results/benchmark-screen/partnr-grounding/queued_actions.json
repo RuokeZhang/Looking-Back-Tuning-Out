@@ -1,0 +1,106 @@
+{
+  "0": [
+    [
+      "candle_0, on, table_10, None, None",
+      "plant_container_2, on, table_10, None, None"
+    ],
+    [
+      "candle_holder_1, on, table_10, None, None"
+    ]
+  ],
+  "1": [
+    [
+      "cushion_0, on, table_10, None, None"
+    ],
+    [
+      "toy_construction_set_1, on, table_10, None, None"
+    ]
+  ],
+  "2": [
+    [
+      "toy_bee_1, on, chair_16, None, None"
+    ],
+    [
+      "toy_fire_truck_0, on, chair_16, None, None"
+    ]
+  ],
+  "3": [
+    [
+      "kettle_3, on, table_10, None, None",
+      "plant_saucer_0, on, table_10, None, None"
+    ],
+    [
+      "phone_stand_2, on, table_10, None, None",
+      "toy_airplane_1, on, table_10, None, None"
+    ]
+  ],
+  "4": [
+    [
+      "bread_2, on, table_10, None, None"
+    ],
+    [
+      "butter_dish_3, on, counter_19, None, None"
+    ]
+  ],
+  "5": [
+    [
+      "credit_card_0, on, table_10, None, None"
+    ],
+    []
+  ],
+  "6": [
+    [
+      "bread_5, on, table_10, None, None",
+      "fork_1, on, table_10, None, None",
+      "spoon_3, on, table_10, None, None",
+      "sushi_mat_6, on, table_10, None, None"
+    ],
+    [
+      "fork_0, on, table_10, None, None",
+      "fork_2, on, table_10, None, None",
+      "spoon_4, on, table_10, None, None"
+    ]
+  ],
+  "7": [
+    [
+      "book_1, on, table_10, None, None"
+    ],
+    [
+      "picture_frame_0, on, table_10, None, None"
+    ]
+  ],
+  "9": [
+    [
+      "credit_card_0, on, table_10, None, None"
+    ],
+    []
+  ],
+  "10": [
+    [
+      "canister_4, on, chair_16, None, None",
+      "credit_card_1, on, chair_16, None, None",
+      "gaming_console_3, on, chair_16, None, None"
+    ],
+    [
+      "credit_card_0, on, chair_16, None, None",
+      "credit_card_2, on, chair_16, None, None"
+    ]
+  ],
+  "11": [
+    [
+      "squeezer_1, on, bench_44, None, None"
+    ],
+    [
+      "toy_food_2, on, bench_44, None, None"
+    ]
+  ],
+  "13": [
+    [
+      "cellphone_0, on, table_10, None, None",
+      "keychain_2, on, table_10, None, None"
+    ],
+    [
+      "credit_card_1, on, table_10, None, None"
+    ]
+  ]
+}
