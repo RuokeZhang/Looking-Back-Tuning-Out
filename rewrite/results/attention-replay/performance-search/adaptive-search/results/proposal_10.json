@@ -1,0 +1,9 @@
+{
+  "hypothesis": "Success peaked at 25% alternative-goal replay among the fractions tested. Raising it to one third tests whether more examples in which the message names a different landmark from the endpoint help the listener distinguish goals. Two thirds of eligible relabels still reward reaching the named landmark. Keeping scripted destinations uniform isolates the replay change.",
+  "semantic": 0.1,
+  "spatial": 0.1,
+  "guide": 0.3,
+  "alternate": 0.333333,
+  "task_guidance": 0,
+  "coverage": 0
+}
