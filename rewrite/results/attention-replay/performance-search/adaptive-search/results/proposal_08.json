@@ -1,0 +1,9 @@
+{
+  "hypothesis": "Raising the semantic weight from 0.1 to 0.3 reduced success from 42.8% to 30.8%. Lowering it to 0.03 tests whether weak identity supervision is enough for the listener to decode the message. The displacement loss still rewards selecting the named landmark\u2019s offset, which the policy can use to steer. All other settings match the 42.8% run.",
+  "semantic": 0.03,
+  "spatial": 0.1,
+  "guide": 0.3,
+  "alternate": 0.25,
+  "task_guidance": 0,
+  "coverage": 0
+}
