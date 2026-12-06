@@ -1,0 +1,5 @@
+dialog-571979.log:Platform::WindowlessEglApplication::tryCreateContext(): unable to find CUDA device 0 among 9 EGL devices in total
+dialog-571988.log:Platform::WindowlessEglApplication::tryCreateContext(): unable to find CUDA device 0 among 9 EGL devices in total
+dialog-571984.log:Message delivered 1 1 ['articulated_agent_force', 'force_terminate', 'robot_collisions', 'zero', 'num_steps', 'did_violate_hold_constraint', 'gfx_replay_keyframes_string', 'auto_eval_proposition_tracker', 'task_constraint_validation', 'task_percent_complete', 'task_state_success', 'task_evaluation_log', 'task_explanation']
+dialog-571984.log:Message delivered 0 2 ['articulated_agent_force', 'force_terminate', 'robot_collisions', 'zero', 'num_steps', 'did_violate_hold_constraint', 'gfx_replay_keyframes_string', 'auto_eval_proposition_tracker', 'task_constraint_validation', 'task_percent_complete', 'task_state_success', 'task_evaluation_log', 'task_explanation']
+dialog-571984.log:DIALOG_BRIDGE_OK
