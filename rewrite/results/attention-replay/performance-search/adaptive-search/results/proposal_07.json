@@ -1,0 +1,9 @@
+{
+  "hypothesis": "Tripling the spatial loss weight changed mean success by only 0.15 percentage points. Starting from the 42.8% configuration, raise only the semantic weight to 0.3. When a scripted trajectory ends at a different landmark, the identity loss still rewards decoding the original goal from the logged message. Stronger supervision may help the listener select the offset of the named landmark.",
+  "semantic": 0.3,
+  "spatial": 0.1,
+  "guide": 0.3,
+  "alternate": 0.25,
+  "task_guidance": 0,
+  "coverage": 0
+}
