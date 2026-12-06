@@ -1,0 +1,9 @@
+{
+  "hypothesis": "With uniform guidance, switching 25% of eligible relabels to an alternative goal raised success from 37.8% to 42.8%. Apply the same replay change to round 11, where the navigator targeted landmarks with the fewest recent arrivals across messages. For rarely reached landmarks, CHR should then supply both rewarded arrivals when the message names that landmark and misses when it names another. This pairing may help the listener learn when to steer toward each landmark.",
+  "semantic": 0.1,
+  "spatial": 0.1,
+  "guide": 0.3,
+  "alternate": 0.25,
+  "task_guidance": 0,
+  "coverage": 1
+}
