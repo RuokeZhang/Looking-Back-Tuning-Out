@@ -490,6 +490,10 @@ To separate the two roles, we repeated the switch with a separate MLP for each a
 
 \paragraph{Dense rewards.} With future-nearest relabeling and 32 paired seeds, CHR improved final return over TCHR by 2.86 on discrete \SL{} (95\% interval 2.31--3.41) and 11.28 on reference (8.69--13.88). On continuous \SL{} the difference was 0.28 ($-0.10$ to $0.66$). In the three-goal sparse control setting, CHR reached 59.6\% success and shuffling its messages cost 39.1 percentage points, compared with 50.8\% and 30.7 points for TCHR.
 
+\subsection{Predicting the goal from the logged message}\label{sec:goalaux}
+
+On discrete \SL{} with three goals and a shared MLP, we added two auxiliary targets to CHR. Given the original observation and logged message, the listener predicted the original goal identity and its displacement from the listener. These targets were available only during training. We selected the two loss weights (0.1 each) on eight development seeds and trained each condition from scratch for 10M steps on 32 new paired seeds. Final success reached 81.8\% with the original labels, 64.3\% with ordinary CHR, and 62.1\% when goal identities were shuffled within each minibatch and displacements recomputed for the shuffled identities. The paired gains were 17.5 percentage points over ordinary CHR (95\% seed-bootstrap interval 12.4--23.1) and 19.7 points over shuffled labels (14.7--25.0). All conditions used the same inputs at evaluation.
+
 \section{Related work}\label{sec:related}
 
 \paragraph{Hindsight relabeling.}
