@@ -1,0 +1,18 @@
+{
+  "reference": 0.3465576171875,
+  "candidate": 0.46392822265625,
+  "selected": {
+    "hypothesis": "Rewarded move and word ranking reached 51.7% success, falling to 7.4% with shuffled messages. Averaging each ranking loss by landmark first should give successful moves at rarely reached landmarks more influence while preserving the word comparisons that made navigation message-sensitive.",
+    "replay": "return goal",
+    "loss": "rows = arange(32)\nlandmarks = arange(8)\nother_move = arange(5)[None, :] != action[:, None]\nrival = max(where(other_move, actions, min(actions, axis=1)[:, None] - 1), axis=1)\nmove_margin = stop(clip(target - rival, 0, 1 / 10))\nmove_error = square(maximum(move_margin + rival - q, 0))\nunique = sum(modes[:, None] == modes[None, :], axis=1) == 1\nword_q = all_q[rows[:, None], landmarks[None, :], action[:, None]]\nword_margin = stop(clip(all_target[rows, goal][:, None] - all_target, 0, 1 / 10))\nis_goal = goal[:, None] == landmarks[None, :]\neligible = unique[goal][:, None] & unique[None, :] & (~is_goal) & (all_reward <= 0) & (word_margin > 0)\nword_gap = word_q[rows, goal][:, None] - word_q\nword_error = square(max(where(eligible, maximum(word_margin - word_gap, 0), 0), axis=1))\nrewarded = active * (reward > 0)\nvalid = stack((move_margin > 0, max(eligible, axis=1)), axis=1)\nweights = rewarded[:, None, None] * valid[:, :, None] * is_goal[:, None, :]\ncounts = sum(weights, axis=0)\nerrors = stack((move_error, word_error), axis=1)\nper_goal = sum(weights * errors[:, :, None], axis=0) / maximum(counts, 1)\nranking = sum(per_goal, axis=1) / maximum(sum(counts > 0, axis=1), 1)\nvalues = mean(square(q - stop(target)) + square(speaker - outcome), axis=0)\nlistener = sum(active * (semantic + spatial), axis=0) / maximum(sum(active, axis=0), 1)\nreturn values + signaling / 10 + listener / 10 + ranking[0] / 4 + ranking[1] / 10",
+    "success": 0.533447265625,
+    "shuffled": 0.07080078125
+  },
+  "difference": 0.11737060546875,
+  "ci95": [
+    0.07281494140625,
+    0.16064453125
+  ],
+  "wins": 26,
+  "rounds": 20
+}
