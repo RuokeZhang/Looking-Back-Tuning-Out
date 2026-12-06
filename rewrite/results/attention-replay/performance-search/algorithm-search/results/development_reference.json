@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "hypothesis": "Canonical replay with original-goal supervision and random exploration.",
+    "replay": "return goal",
+    "loss": "return mean((q - target)**2) + mean((speaker - outcome)**2) + 0.1 * signaling + sum(active * (0.1 * semantic + 0.1 * spatial)) / maximum(sum(active), 1.0)"
+  },
+  "starts": [
+    2026122000
+  ],
+  "success": [
+    0.423828125,
+    0.294921875,
+    0.466796875,
+    0.330078125,
+    0.326171875,
+    0.41015625,
+    0.265625,
+    0.544921875
+  ],
+  "shuffled": [
+    0.052734375,
+    0.05078125,
+    0.06640625,
+    0.05078125,
+    0.046875,
+    0.091796875,
+    0.037109375,
+    0.083984375
+  ],
+  "mean": 0.3828125
+}
