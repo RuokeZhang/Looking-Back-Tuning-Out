@@ -1,0 +1,13 @@
+# Auxiliary prediction under canonical hindsight replay
+
+This search uses discrete three-goal speaker–listener with a shared MLP, sparse rewards, a replay ratio of 0.8 and 10M environment steps per seed. The action head, environment and evaluation policy follow the shared-network recovery experiment. Two extra outputs estimate the displacement to the original goal; a separate set of three logits predicts its identity. Both heads use the listener's original observation and logged message. Original goal IDs supply training labels. We exclude the first step, before the word arrives. At evaluation the listener selects actions from its five Q values. The new heads share the trainable hidden layers with the Q head. The zero-weight control instantiates the same model and uses the CHR objective alone.
+
+## Selection and confirmation
+
+Eight training seeds starting at 2026120600 are used for selection throughout. First compare semantic cross-entropy weights 0.1 and 1.0 to CHR alone, and shuffle the labels of the better semantic arm as a control. Then test displacement regression at weight 0.1 alone and at weights 0.1 and 1.0 with the best semantic weight when that weight beats baseline. The largest mean final success across candidate configurations selects one configuration. On 32 separate training seeds starting at 2026120700, train the selected configuration, CHR alone and the same auxiliary heads with within-minibatch permuted goal IDs. For the latter, both target identity and target displacement use the permuted ID. Seeds and the 512 evaluation layouts per seed are paired across arms. Report final success, paired seed-bootstrap intervals and message use. The confirmation set is held out from model selection.
+
+From this directory, copy `../recovery/shared-mlp/her_slk.py` into a working directory, apply `aux.patch` to that copy, and place `search.py` beside it. Run `python3 search.py --output-dir results` using the CUDA environment recorded in `../recovery/vast-64310933/environment.txt`.
+
+## Results
+
+The eight-seed screen selected weight 0.1 for each of the two auxiliary losses. On 32 new paired seeds, mean final success was 81.8% with both true targets, 64.3% with zero auxiliary weight, and 62.1% with permuted goal labels. The gain over CHR alone was 17.5 percentage points (paired 95% bootstrap interval 12.4 to 23.1). The gain over the permuted-label control was 19.7 points (14.7 to 25.0). The result is specific to the discrete three-goal shared MLP at 10M training steps. Disentangling the contributions of the two heads on independent seeds would require another comparison.

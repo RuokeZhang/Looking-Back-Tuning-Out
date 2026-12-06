@@ -1,0 +1,47 @@
+--- her_slk.py
++++ her_slk.py
+@@ -105,7 +105,9 @@
+     def __call__(self, x):
+         for _ in range(1, self.num_layers - 1):
+             x = nn.relu(nn.Dense(self.hidden_size)(x))
+-        return nn.Dense(self.action_dim)(x)
++        action_values = nn.Dense(self.action_dim)(x)
++        auxiliary = nn.Dense(K + 2, name="goal_prediction")(x)
++        return jnp.concatenate([action_values, auxiliary], axis=-1)
+ 
+ 
+ class AttnNet(nn.Module):
+@@ -165,7 +167,7 @@
+ 
+ def make_phase(code0, updates, prior_updates=0):
+     interval = max(1, updates // NEVAL)
+-    def train(rng, evaluation_key, reset_roles, checkpoint=None):
++    def train(rng, evaluation_key, weights, checkpoint=None):
+         rng, r0 = jax.random.split(rng)
+         params = net.init(r0, jnp.zeros((1, OBS)))
+         tx = optax.chain(optax.clip_by_global_norm(25.0), optax.radam(optax.linear_schedule(LR, 1e-10, NU)))
+@@ -343,6 +345,12 @@
+                 infl = jnp.sum(ps_m * (jnp.log(ps_m + 1e-8) - jnp.log(marg + 1e-8)), -1)
+                 ys = ys + a.si * jax.lax.stop_gradient(infl)
+ 
++            original_obs = jax.vmap(listener_obs)(pos[ar, t], vel[ar, t], buf['comm'][ei, t])
++            shuffled_goals = jax.random.permutation(jax.random.fold_in(r4, 419), g0)
++            label = jnp.where(weights[2] > 0, shuffled_goals, g0)
++            displacement = pos[ar, t, 2 + label] - pos[ar, t, 1]
++            active = (t > 0).astype(jnp.float32)
++
+             def loss_fn(pp):
+                 ql = jnp.take_along_axis(net.apply(pp, o0)[:, :5], mv[:, None], -1)[:, 0]
+                 qs = jnp.take_along_axis(net.apply(pp, jax.vmap(speaker_obs)(kk))[:, :K], m0[:, None], -1)[:, 0]
+@@ -359,7 +367,10 @@
+                                                                     jnp.broadcast_to(m, (B, K))))(jnp.eye(K))
+                     pa = jax.nn.softmax(net.apply(pp, oall)[..., :5] / 0.1, -1)          # K x B x 5
+                     loss = loss - a.pl * (H(pa.mean(0)) - H(pa).mean(0)).mean()
+-                return loss
++                predictions = net.apply(pp, original_obs)[:, ACT_OUT:]
++                semantic = optax.softmax_cross_entropy_with_integer_labels(predictions[:, :K], label)
++                spatial = jnp.mean((predictions[:, K:] - displacement) ** 2, axis=-1)
++                return loss + jnp.sum(active * (weights[0] * semantic + weights[1] * spatial)) / jnp.maximum(active.sum(), 1.)
+ 
+             learn = (prior_updates + it + 1) * NE * T > LEARN_START
+             g = jax.grad(loss_fn)(params)
