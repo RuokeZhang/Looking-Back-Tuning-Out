@@ -1,0 +1,213 @@
+[
+  {
+    "id": "0",
+    "steps": 609,
+    "success": 1.0,
+    "completion": 1.0,
+    "replies": [
+      [
+        0,
+        "candle_0, on, table_10, None, None",
+        "Successful execution!"
+      ],
+      [
+        1,
+        "candle_holder_1, on, table_10, None, None",
+        "Successful execution!"
+      ],
+      [
+        0,
+        "plant_container_2, on, table_10, None, None",
+        "Successful execution!"
+      ]
+    ]
+  },
+  {
+    "id": "1",
+    "steps": 566,
+    "success": 0.0,
+    "completion": 0.5,
+    "replies": [
+      [
+        0,
+        "cushion_0, on, table_10, None, None",
+        "Successful execution!"
+      ],
+      [
+        1,
+        "toy_construction_set_1, on, table_10, None, None",
+        "Successful execution!"
+      ]
+    ]
+  },
+  {
+    "id": "2",
+    "steps": 361,
+    "success": 0.0,
+    "completion": 0.0,
+    "replies": [
+      [
+        1,
+        "toy_fire_truck_0, on, chair_16, None, None",
+        "Successful execution!"
+      ],
+      [
+        0,
+        "toy_bee_1, on, chair_16, None, None",
+        "Successful execution!"
+      ]
+    ]
+  },
+  {
+    "id": "3",
+    "steps": 750,
+    "success": 0.0,
+    "completion": 0.25,
+    "replies": [
+      [
+        0,
+        "kettle_3, on, table_10, None, None",
+        "Successful execution!"
+      ]
+    ]
+  },
+  {
+    "id": "4",
+    "steps": 458,
+    "success": 0.0,
+    "completion": 0.0,
+    "replies": [
+      [
+        1,
+        "butter_dish_3, on, counter_19, None, None",
+        "Successful execution!"
+      ],
+      [
+        0,
+        "bread_2, on, table_10, None, None",
+        "Successful execution!"
+      ]
+    ]
+  },
+  {
+    "id": "5",
+    "steps": 659,
+    "success": 0.0,
+    "completion": 0.0,
+    "replies": [
+      [
+        0,
+        "credit_card_0, on, table_10, None, None",
+        "Successful execution!"
+      ]
+    ]
+  },
+  {
+    "id": "6",
+    "steps": 750,
+    "success": 0.0,
+    "completion": 0.2857142857142857,
+    "replies": [
+      [
+        0,
+        "bread_5, on, table_10, None, None",
+        "Successful execution!"
+      ],
+      [
+        1,
+        "fork_0, on, table_10, None, None",
+        "Successful execution!"
+      ]
+    ]
+  },
+  {
+    "id": "7",
+    "steps": 750,
+    "success": 0.0,
+    "completion": 0.0,
+    "replies": [
+      [
+        0,
+        "book_1, on, table_10, None, None",
+        "Successful execution!"
+      ]
+    ]
+  },
+  {
+    "id": "9",
+    "steps": 281,
+    "success": 0.0,
+    "completion": 0.0,
+    "replies": [
+      [
+        0,
+        "credit_card_0, on, table_10, None, None",
+        "Successful execution!"
+      ]
+    ]
+  },
+  {
+    "id": "10",
+    "steps": 750,
+    "success": 0.0,
+    "completion": 0.0,
+    "replies": [
+      [
+        0,
+        "canister_4, on, chair_16, None, None",
+        "Successful execution!"
+      ],
+      [
+        1,
+        "credit_card_0, on, chair_16, None, None",
+        "Successful execution!"
+      ],
+      [
+        0,
+        "credit_card_1, on, chair_16, None, None",
+        "Successful execution!"
+      ]
+    ]
+  },
+  {
+    "id": "11",
+    "steps": 263,
+    "success": 0.0,
+    "completion": 0.0,
+    "replies": [
+      [
+        0,
+        "squeezer_1, on, bench_44, None, None",
+        "Successful execution!"
+      ],
+      [
+        1,
+        "toy_food_2, on, bench_44, None, None",
+        "Successful execution!"
+      ]
+    ]
+  },
+  {
+    "id": "13",
+    "steps": 654,
+    "success": 0.0,
+    "completion": 0.0,
+    "replies": [
+      [
+        0,
+        "cellphone_0, on, table_10, None, None",
+        "Successful execution!"
+      ],
+      [
+        1,
+        "credit_card_1, on, table_10, None, None",
+        "Successful execution!"
+      ],
+      [
+        0,
+        "keychain_2, on, table_10, None, None",
+        "Successful execution!"
+      ]
+    ]
+  }
+]
