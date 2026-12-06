@@ -1,0 +1,9 @@
+{
+  "hypothesis": "At spatial weight 0.3, lowering the semantic weight from 0.1 to 0.03 changed success from 42.7% to 42.0%. Set the semantic weight to zero to test whether displacement prediction supplies enough supervision on its own. To predict the original goal\u2019s displacement, the listener must use the message to select one of eight landmark offsets. That offset also gives the policy a direction to steer. Guidance and replay stay fixed to isolate the contribution of explicit goal-identity supervision.",
+  "semantic": 0,
+  "spatial": 0.3,
+  "guide": 0.3,
+  "alternate": 0.25,
+  "task_guidance": 0,
+  "coverage": 0
+}
