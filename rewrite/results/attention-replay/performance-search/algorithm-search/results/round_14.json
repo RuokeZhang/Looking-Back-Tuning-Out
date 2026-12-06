@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "hypothesis": "Landmark-balanced ranking reached 53.3% success, falling to 7.1% with shuffled messages. Keeping that loss and all existing hindsight samples, I expect extra replay of reached landmarks to improve navigation when the landmark has a unique word and its endpoint count falls below both the eight-landmark average and the original goal\u2019s count.",
+    "replay": "endpoint = where(reached, achieved, original)\ncounts = sum(visits, axis=0)\nscarce = counts[endpoint] < minimum(mean(counts, axis=0), counts[original])\nunique = sum(modes[:, None] == modes[None, :], axis=1) == 1\npromote = reached & (~relabeled) & scarce & unique[endpoint]\nreturn where(promote, endpoint, goal)",
+    "loss": "rows = arange(32)\nlandmarks = arange(8)\nother_move = arange(5)[None, :] != action[:, None]\nrival = max(where(other_move, actions, min(actions, axis=1)[:, None] - 1), axis=1)\nmove_margin = stop(clip(target - rival, 0, 1 / 10))\nmove_error = square(maximum(rival + move_margin - q, 0))\nunique = sum(modes[:, None] == modes[None, :], axis=1) == 1\nword_q = all_q[rows[:, None], landmarks[None, :], action[:, None]]\nword_margin = stop(clip(all_target[rows, goal][:, None] - all_target, 0, 1 / 10))\nrivals = unique[goal][:, None] & unique[None, :] & (all_reward <= 0) & (word_margin > 0)\nword_gap = word_q[rows, goal][:, None] - word_q\nword_error = square(max(where(rivals, maximum(word_margin - word_gap, 0), 0), axis=1))\nerrors = stack((move_error, word_error), axis=1)\nvalid = stack((move_margin > 0, max(rivals, axis=1)), axis=1)\nmembership = goal[:, None] == landmarks[None, :]\nrewarded = active * (reward > 0)\nweights = (rewarded[:, None] * membership)[:, :, None] * valid[:, None, :]\ncounts = sum(weights, axis=0)\nper_goal = sum(weights * errors[:, None, :], axis=0) / maximum(counts, 1)\nranking = sum(per_goal, axis=0) / maximum(sum(counts > 0, axis=0), 1)\nvalues = mean(square(q - stop(target)) + square(speaker - outcome), axis=0)\nlistener = sum(active * (semantic + spatial), axis=0) / maximum(sum(active, axis=0), 1)\nreturn values + (signaling + listener) / 10 + ranking[0] / 4 + ranking[1] / 10"
+  },
+  "starts": [
+    2026122000
+  ],
+  "success": [
+    0.271484375,
+    0.572265625,
+    0.349609375,
+    0.509765625,
+    0.322265625,
+    0.533203125,
+    0.390625,
+    0.626953125
+  ],
+  "shuffled": [
+    0.04296875,
+    0.072265625,
+    0.037109375,
+    0.05859375,
+    0.044921875,
+    0.09765625,
+    0.033203125,
+    0.099609375
+  ],
+  "mean": 0.447021484375
+}
