@@ -1,0 +1,9 @@
+{
+  "hypothesis": "With one third of eligible relabels assigned an alternative goal, raise the spatial weight from 0.1 to 0.3. An arrival that misses the goal named by the replay message gives sparse reward, while the displacement target from the logged inputs still gives the shared network a direction to learn. If stronger displacement supervision helps when fewer relabels reward arrival, its gain should exceed the near-zero change seen at 25% alternative replay. The matched one-third run reached 41.4% success.",
+  "semantic": 0.1,
+  "spatial": 0.3,
+  "guide": 0.3,
+  "alternate": 0.333333,
+  "task_guidance": 0,
+  "coverage": 0
+}
