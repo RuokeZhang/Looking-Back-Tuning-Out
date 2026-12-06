@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "hypothesis": "Landmark-balanced ranking reached 53.3% success and 7.1% with shuffled messages. Extending move ranking to earlier steps on successful hindsight trajectories should improve approach moves when velocity points toward the relabeled landmark and the TD target exceeds the best competing move. Requiring a unique word for these extra updates should preserve message sensitivity.",
+    "replay": "return goal",
+    "loss": "rows = arange(32)\nlandmarks = arange(8)\nother_move = arange(5)[None, :] != action[:, None]\nrival = max(where(other_move, actions, min(actions, axis=1)[:, None] - 1), axis=1)\nmove_margin = stop(clip(target - rival, 0, 1 / 10))\nmove_error = square(maximum(rival + move_margin - q, 0))\nunique = sum(modes[:, None] == modes[None, :], axis=1) == 1\nis_goal = landmarks[None, :] == goal[:, None]\nword_q = all_q[rows[:, None], landmarks[None, :], action[:, None]]\nword_margin = stop(clip(all_target[rows, goal][:, None] - all_target, 0, 1 / 10))\neligible = unique[goal][:, None] & unique[None, :] & (~is_goal) & (all_reward <= 0) & (word_margin > 0)\nword_gap = word_q[rows, goal][:, None] - word_q\nword_error = square(max(where(eligible, maximum(word_margin - word_gap, 0), 0), axis=1))\napproaching = sum(velocity * distance[rows, goal], axis=1) > 0\nhindsight_step = (goal != original) & (reward <= 0) & approaching & unique[goal]\nrewarded = reward > 0\nsupported = move_margin > 0\nvalid = stack((rewarded & supported, rewarded & max(eligible, axis=1), hindsight_step & supported), axis=1)\nerrors = stack((move_error, word_error, move_error), axis=1)\nweights = active[:, None, None] * valid[:, :, None] * is_goal[:, None, :]\ncounts = sum(weights, axis=0)\nper_goal = sum(weights * errors[:, :, None], axis=0) / maximum(counts, 1)\nranking = sum(per_goal, axis=1) / maximum(sum(counts > 0, axis=1), 1)\nvalues = mean(square(q - stop(target)) + square(speaker - outcome), axis=0)\nlistener = sum(active * (semantic + spatial), axis=0) / maximum(sum(active, axis=0), 1)\nreturn values + signaling / 10 + listener / 10 + ranking[0] / 4 + ranking[1] / 10 + ranking[2] / 10"
+  },
+  "starts": [
+    2026122000
+  ],
+  "success": [
+    0.248046875,
+    0.46875,
+    0.5546875,
+    0.4296875,
+    0.505859375,
+    0.376953125,
+    0.466796875,
+    0.630859375
+  ],
+  "shuffled": [
+    0.03515625,
+    0.052734375,
+    0.083984375,
+    0.056640625,
+    0.052734375,
+    0.0859375,
+    0.052734375,
+    0.099609375
+  ],
+  "mean": 0.460205078125
+}
