@@ -1,0 +1,9 @@
+{
+  "hypothesis": "Round 12 holds every reference setting fixed except coverage. The navigator targets the landmark with the fewest recent arrivals for the logged message. This may fill gaps that persist for individual messages even when overall landmark counts are balanced, giving CHR successful trajectories to relabel for those destinations. Comparison with the uniform reference and round 11\u2019s pooled counts tests whether tracking arrivals by message improves listener success.",
+  "semantic": 0.1,
+  "spatial": 0.1,
+  "guide": 0.3,
+  "alternate": 0.0,
+  "task_guidance": 0.0,
+  "coverage": 2
+}
