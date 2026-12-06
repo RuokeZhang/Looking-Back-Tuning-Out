@@ -36,3 +36,7 @@ For round 10, the improvement in reaching an alternative goal was 10.75 points w
 ## Opening-move follow-up
 
 Run `python3 -u top_three.py --round-22` on the worker. This exploratory comparison reuses the first 32 confirmation seeds after results for earlier methods were known. It compares round 22 against the original reference and round 10, leaving the final 30-round holdout separate. In round 22 only the pre-message TD target averages over the eight canonical goal targets.
+
+### Paired follow-up to rounds 22 and 29
+
+Run `python3 -u combine.py` in the worker directory with the 30-round search state available. Round 31 is a separate follow-up excluded from the 30-round selection. It changes only the listener TD target before a message arrives, retaining round 29's action-value and spatial corrections. Both methods use K=8 and seeds 2026122200–2026122231, disjoint from development and the first holdout. If round 29 wins the search, reuse its confirmation. Compare final success using 100,000 paired bootstrap draws over seeds. This comparison shares the second holdout with the search winner evaluation.
