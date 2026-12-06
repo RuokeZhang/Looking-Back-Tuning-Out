@@ -1,0 +1,9 @@
+{
+  "hypothesis": "Keep round 12\u2019s navigator, which targets the least-visited landmark for each logged message, and change only the replay rule. On 25% of eligible relabels, the new message names a different landmark, so the arrival counts as a miss. This tests whether those misses help the listener learn when to steer toward each endpoint. Round 12\u2019s 33.7% success isolates the replay effect, while uniform guidance (42.8%) and pooled counts (40.8%) provide comparisons at the same replay fraction.",
+  "semantic": 0.1,
+  "spatial": 0.1,
+  "guide": 0.3,
+  "alternate": 0.25,
+  "task_guidance": 0,
+  "coverage": 2
+}
