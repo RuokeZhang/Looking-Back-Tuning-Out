@@ -1,0 +1,9 @@
+{
+  "hypothesis": "Double the share of scripted destinations that match the logged goal from 12.5% to about 25% by following the goal on one seventh of scripted episodes and sampling uniformly on the rest. This gives the listener more trajectories demonstrating how to steer toward the landmark named by the original message, while three quarters of scripted destinations still differ from that goal. Keeping 25% alternative-goal replay fixed isolates whether this modest increase in alignment improves on 42.8% success.",
+  "semantic": 0.1,
+  "spatial": 0.1,
+  "guide": 0.3,
+  "alternate": 0.25,
+  "task_guidance": 0.142857,
+  "coverage": 0
+}
