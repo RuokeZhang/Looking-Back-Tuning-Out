@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "hypothesis": "Correcting wrong arrivals under the heard word reached 55.9% success and 7.9% after shuffling. Extending that correction to earlier steps when motion points toward the eventual endpoint and away from the named goal could prevent wrong turns. The update lowers the logged move only while its value exceeds both its TD target and every alternative under the heard word.",
+    "replay": "return goal",
+    "loss": "rows = arange(32)\nlandmarks = arange(8)\nother_move = arange(5)[None, :] != action[:, None]\nrival = max(where(other_move, actions, min(actions, axis=1)[:, None] - 1), axis=1)\nmove_margin = stop(clip(target - rival, 0, 1 / 10))\nmove_error = square(maximum(rival + move_margin - q, 0))\nunique = sum(modes[:, None] == modes[None, :], axis=1) == 1\nword_q = all_q[rows[:, None], landmarks[None, :], action[:, None]]\nword_target = stop(all_target)\nword_margin = clip(word_target[rows, goal][:, None] - word_target, 0, 1 / 10)\nrivals = unique[goal][:, None] & unique[None, :] & (all_reward <= 0) & (word_margin > 0)\nword_gap = word_q[rows, goal][:, None] - word_q\nword_error = square(max(where(rivals, maximum(word_margin - word_gap, 0), 0), axis=1))\nvalid = stack((move_margin > 0, max(rivals, axis=1)), axis=1)\nweights = (active * (reward > 0))[:, None] * valid\nmembership = goal[:, None] == landmarks[None, :]\ncounts = sum(membership[:, :, None] * weights[:, None, :], axis=0)\nerrors = stack((move_error, word_error), axis=1)\nranking = sum(weights * errors / maximum(counts[goal], 1), axis=0) / maximum(sum(counts > 0, axis=0), 1)\nheard_miss = (goal != original) & unique[original] & (message == modes[original]) & (all_reward[rows, original] <= 0)\nprojection = sum(velocity[:, None, :] * distance, axis=2)\nearly = (max(all_reward, axis=1) <= 0) & (projection[rows, goal] > 0) & (projection[rows, original] < 0)\nheard_actions = all_q[rows, original]\nheard_rival = max(where(other_move, heard_actions, min(heard_actions, axis=1)[:, None] - 1), axis=1)\nheard_target = word_target[rows, original]\nlimits = stack((heard_target, stop(maximum(heard_target, heard_rival))), axis=1)\nexcess = maximum(word_q[rows, original][:, None] - limits, 0)\nmiss_weights = (active * heard_miss)[:, None] * stack((reward > 0, early), axis=1)\ncorrection = sum(miss_weights * square(excess), axis=0) / maximum(sum(miss_weights, axis=0), 1)\nvalues = mean(square(q - stop(target)) + square(speaker - outcome), axis=0)\nlistener = sum(active * (semantic + spatial), axis=0) / maximum(sum(active, axis=0), 1)\nreturn values + ranking[0] / 4 + (ranking[1] + correction[0] + listener + signaling) / 10 + correction[1] / 20"
+  },
+  "starts": [
+    2026122000
+  ],
+  "success": [
+    0.48828125,
+    0.484375,
+    0.60546875,
+    0.474609375,
+    0.6171875,
+    0.384765625,
+    0.396484375,
+    0.669921875
+  ],
+  "shuffled": [
+    0.0546875,
+    0.068359375,
+    0.072265625,
+    0.0546875,
+    0.083984375,
+    0.08203125,
+    0.041015625,
+    0.109375
+  ],
+  "mean": 0.51513671875
+}
