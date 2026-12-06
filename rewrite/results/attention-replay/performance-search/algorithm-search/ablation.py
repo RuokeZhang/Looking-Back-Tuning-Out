@@ -1,5 +1,7 @@
 """Evaluate round 5's two ranking terms on paired, fresh seeds after round 30."""
 import json
+import os
+import time
 from pathlib import Path
 
 import jax
@@ -28,9 +30,16 @@ arms = {
     'guided_both': (True, True, True),
 }
 
+split = os.environ.get("SPLIT_GUIDANCE") == "1"
+if split:
+    assert trainer.K == 8
+    arms = {name: (False, False, False) for name in ("chr", "aux", "script", "guided")}
+
 def evaluate(name, action, message, guided):
+    supervised = guided or name in ("aux", "guided")
+    scripted = guided or name in ("script", "guided")
     terms = ['values', '0.1 * signaling']
-    if guided:
+    if supervised:
         terms.append('0.1 * listener')
     if action:
         terms.append('0.25 * move_loss')
@@ -39,11 +48,11 @@ def evaluate(name, action, message, guided):
     loss = body + 'return ' + ' + '.join(terms)
     trainer.loss_rule = compile_rule('loss', loss)
     phase = trainer.make_phase(trainer.CODE['canon'], trainer.NU)
-    weights = jnp.array([.1, .1, 0., .3 if guided else 0., 0., 0., 0.], dtype=jnp.float32)
+    weights = jnp.array([.1, .1, 0., .3 if scripted else 0., 0., 0., 0.], dtype=jnp.float32)
     def single(seed):
         key = jax.random.PRNGKey(seed)
         _, data = phase(jax.random.fold_in(key, 1), jax.random.fold_in(key, 2), weights)
-        return data['final'], data['initial'], data['goal']
+        return data['final'], data['initial'], data['goal'], (data['ordinary'].min(-1) < trainer.a.radius).mean()
     batch = jax.jit(jax.vmap(single))
     directory = Path('results') / (prefix + name)
     directory.mkdir(exist_ok=True, parents=True)
@@ -51,13 +60,16 @@ def evaluate(name, action, message, guided):
     for start in range(first, first + 32, 8):
         seeds = np.arange(start, start + 8, dtype=np.uint32)
         path = directory / f'{start}.npz'
+        if split and name in ("chr", "guided"):
+            while not path.exists():
+                time.sleep(5)
         if not path.exists():
             print('Training', prefix + name, start, flush=True)
-            final, initial, goal = jax.device_get(batch(seeds))
+            final, initial, goal, any_goal = jax.device_get(batch(seeds))
             assert np.isfinite(final).all()
             with path.with_suffix('.part').open('wb') as handle:
                 np.savez_compressed(handle, seed=seeds, final=final, initial=initial, goal=goal,
-                                    weights=np.asarray(weights), loss=loss)
+                                    weights=np.asarray(weights), loss=loss, any_goal=any_goal)
             path.with_suffix('.part').replace(path)
         with np.load(path) as data, np.load(Path('results') / (prefix + 'chr') / path.name) as baseline:
             assert data['loss'].item() == loss
@@ -69,7 +81,7 @@ def evaluate(name, action, message, guided):
     return np.asarray(scores)
 
 def save(summary):
-    target = state / f'ablation_k{trainer.K}.json'
+    target = state / ('guidance_k8.json' if split else f'ablation_k{trainer.K}.json')
     temporary = target.with_suffix('.part')
     temporary.write_text(json.dumps(summary, indent=2) + '\n')
     temporary.replace(target)
@@ -89,8 +101,14 @@ for name, flags in arms.items():
                                  by_seed=values[:, 0].tolist())
     print(name, scores[name].mean(), flush=True)
     save(summary)
-for left, right in [('action','chr'), ('message','chr'), ('both','chr'), ('both','action'),
-                    ('both','message'), ('guided_both','guided')]:
+if split:
+    pairs = [('aux','chr'), ('script','chr'), ('guided','aux'), ('guided','script'), ('guided','chr')]
+    interaction = scores['guided'] - scores['aux'] - scores['script'] + scores['chr']
+else:
+    pairs = [('action','chr'), ('message','chr'), ('both','chr'), ('both','action'),
+             ('both','message'), ('guided_both','guided')]
+    interaction = scores['both'] - scores['action'] - scores['message'] + scores['chr']
+for left, right in pairs:
     summary['contrasts'][f'{left}_minus_{right}'] = contrast(scores[left] - scores[right])
-summary['contrasts']['interaction'] = contrast(scores['both'] - scores['action'] - scores['message'] + scores['chr'])
+summary['contrasts']['interaction'] = contrast(interaction)
 save(summary)
