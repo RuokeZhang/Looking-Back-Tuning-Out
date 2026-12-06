@@ -1,0 +1,68 @@
+--- her_slk.py
++++ her_slk.py
+@@ -303,9 +303,15 @@
+             smc = (code == 24) | (code == 25)
+             rel = jnp.where(smc, rel & sm_ok[ach], rel)
+             goal = jnp.where(smc, jnp.where(rel, ach, g0), goal)
+-            alternate = jax.random.bernoulli(jax.random.fold_in(r4, 681), weights[4], (B,))
+-            offset = jax.random.randint(jax.random.fold_in(r4, 682), (B,), 1, K)
+-            goal = jnp.where(alternate & rel, (ach + offset) % K, goal)
++            modes = speak(params, jnp.arange(K), r5, 0.)
++            distance = pos[ar, t, 2:] - pos[ar, t, 1:2]
++            progress = it / updates
++            goal = replay_rule(goal, g0, ach, avail, rel, m0, t, progress,
++                               jax.random.uniform(jax.random.fold_in(r4, 681), (B,)),
++                               coverage, distance, modes)
++            if goal.shape != (B,) or not jnp.issubdtype(goal.dtype, jnp.integer):
++                raise ValueError("Replay must return one integer per transition")
++            goal = goal % K
+             m_goal = speak(params, goal, r5, eps)          # under the (possibly relabeled) reward goal
+             m_orig = speak(params, g0, r6, eps)            # under the original goal
+             msg = jnp.where(rel & ((code == 2) | (code == 10)), m_goal, m0)
+@@ -372,26 +378,30 @@
+             displacement = pos[ar, t, 2 + label] - pos[ar, t, 1]
+             active = (t > 0).astype(jnp.float32)
+ 
+-            def loss_fn(pp):
+-                ql = jnp.take_along_axis(net.apply(pp, o0)[:, :5], mv[:, None], -1)[:, 0]
+-                qs = jnp.take_along_axis(net.apply(pp, jax.vmap(speaker_obs)(kk))[:, :K], m0[:, None], -1)[:, 0]
++            def goal_view(index):
++                word = jnp.broadcast_to(jax.nn.one_hot(modes[index], K), (B, K))
++                current = jax.vmap(listener_obs)(pos[ar, t], vel[ar, t], word * active[:, None])
++                after = jax.vmap(listener_obs)(pos[ar, t+1], vel[ar, t+1], word)
++                immediate = jax.vmap(reward, in_axes=(0, None))(pos[ar, t+1], index)
++                target = immediate + (1-done) * GAMMA * net.apply(tparams, after)[:, :5].max(-1)
++                return current, target, immediate
++
++            views, targets, rewards = jax.vmap(goal_view, out_axes=1)(jnp.arange(K))
++
++            def loss_fn(pp):
++                actions = net.apply(pp, o0)[:, :5]
++                all_q = net.apply(pp, views)[..., :5]
++                speaker = net.apply(pp, jax.vmap(speaker_obs)(kk))[ar, m0]
+                 pi = jax.nn.softmax(net.apply(pp, jax.vmap(speaker_obs)(jnp.arange(K)))[:, :K] / 0.1, -1)
+-                H = lambda x: -jnp.sum(x * jnp.log(x + 1e-8), -1)
+-                ps = -(H(pi.mean(0)) - H(pi).mean())
+-                td = jnp.where(code == 8, jnp.sum(wis * (ql - y) ** 2) / jnp.maximum(wis.sum(), 1e-6), jnp.mean((ql - y) ** 2))
+-                loss = td + jnp.mean((qs - ys) ** 2) + a.ps * ps
+-                if a.moa > 0:   # MOA: predict the listener's logged move from its observation
+-                    lg = net.apply(pp, o0)[:, ACT:ACT + 5]
+-                    loss = loss - a.moa * jnp.mean(jnp.take_along_axis(jax.nn.log_softmax(lg), mv[:, None], -1))
+-                if a.pl > 0:   # positive listening: actions should depend on which word is heard
+-                    oall = jax.vmap(lambda m: jax.vmap(listener_obs)(pos[ar, t], vel[ar, t],
+-                                                                    jnp.broadcast_to(m, (B, K))))(jnp.eye(K))
+-                    pa = jax.nn.softmax(net.apply(pp, oall)[..., :5] / 0.1, -1)          # K x B x 5
+-                    loss = loss - a.pl * (H(pa.mean(0)) - H(pa).mean(0)).mean()
++                entropy = lambda x: -jnp.sum(x * jnp.log(x + 1e-8), -1)
++                signaling = entropy(pi).mean() - entropy(pi.mean(0))
+                 predictions = net.apply(pp, original_obs)[:, ACT_OUT:]
+                 semantic = optax.softmax_cross_entropy_with_integer_labels(predictions[:, :K], label)
+                 spatial = jnp.mean((predictions[:, K:] - displacement) ** 2, axis=-1)
+-                return loss + jnp.sum(active * (weights[0] * semantic + weights[1] * spatial)) / jnp.maximum(active.sum(), 1.)
++                return loss_rule(actions[ar, mv], y, r, actions, mv, goal, g0, m0, active,
++                                 semantic, spatial, speaker, ys, signaling, progress, all_q,
++                                 targets, rewards, modes, distance, vel[ar, t], predictions[:, :K],
++                                 predictions[:, K:])
+ 
+             learn = (prior_updates + it + 1) * NE * T > LEARN_START
+             g = jax.grad(loss_fn)(params)

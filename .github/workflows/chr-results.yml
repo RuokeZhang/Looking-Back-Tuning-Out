@@ -15,7 +15,7 @@ jobs:
           ref: main
       - name: Pull completed artifacts until the worker finishes
         env:
-          READER: ${{ secrets.CHR_RESULTS_64310933 }}
+          READER: ${{ secrets.CHR_ALGORITHMS_64310933 }}
         shell: bash
         run: |
           set -euo pipefail
@@ -32,10 +32,10 @@ jobs:
             if "${remote[@]}" export > "$RUNNER_TEMP/results.tgz" && python3 .github/import_chr_results.py "$RUNNER_TEMP/results.tgz" "$results"; then
               git add -- "$results"
               if ! git diff --cached --quiet; then
-                git commit -m "Archive completed CHR experiment artifacts"
+                git commit -m "Archive learned replay and loss experiments"
               fi
               if git pull --rebase origin main && git push origin HEAD:main; then
-                if test -f "$results/adaptive-search/results/worker-finished"; then
+                if test -f "$results/algorithm-search/results/worker-finished"; then
                   "${remote[@]}" ack && exit 0
                 fi
               fi
