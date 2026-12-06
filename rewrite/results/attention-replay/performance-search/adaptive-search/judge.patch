@@ -1,15 +1,45 @@
 --- her_slk.py
 +++ her_slk.py
-@@ -199,6 +199,8 @@
+@@ -190,7 +190,7 @@
+             m = jnp.argmax(net.apply(params, jax.vmap(speaker_obs)(goal))[:, :K], -1)
+             return jnp.where(jax.random.uniform(r1, m.shape) < eps, jax.random.randint(r2, m.shape, 0, K), m)
+ 
+-        def rollout(params, rng, eps, n, greedy_only=False, shuffle=False, alt=None, swap_at=0, chan=None):
++        def rollout(params, rng, eps, n, greedy_only=False, shuffle=False, alt=None, swap_at=0, chan=None, coverage=None):
+             """alt: if given, from step swap_at on the speaker sends its message for goal alt instead of the true goal."""
+             rng, rr, rm = jax.random.split(rng, 3)
+             _, st = jax.vmap(env.reset)(jax.random.split(rr, n))
+@@ -199,6 +199,12 @@
              if not greedy_only:
                  guided = jax.random.bernoulli(jax.random.fold_in(rm, 651), weights[3], (n,))
                  guide_goal = jax.random.randint(jax.random.fold_in(rm, 652), (n,), 0, K)
++                visits = jnp.where(weights[6] == 2, coverage[msg], coverage.sum(axis=0))
++                ties = jax.random.uniform(jax.random.fold_in(rm, 654), (n, K))
++                least_visited = jnp.argmax(jnp.where(visits == visits.min(axis=-1, keepdims=True), ties, -1.), axis=-1)
++                guide_goal = jnp.where(weights[6] > 0, least_visited, guide_goal)
 +                follow_task = jax.random.bernoulli(jax.random.fold_in(rm, 653), weights[5], (n,))
 +                guide_goal = jnp.where(follow_task, st.goal, guide_goal)
  
  
              def step(carry, tt):
-@@ -293,6 +295,9 @@
+@@ -251,10 +257,14 @@
+             return jnp.concatenate([evaluate(params, r1, chan), intervene(params, r2, 0, chan), intervene(params, r3, T // 2, chan)])
+ 
+         def update(carry, it):
+-            params, tparams, opt, buf, rng, cKM, cGM, cZM, chan, dZM, ema = carry
++            params, tparams, opt, buf, rng, cKM, cGM, cZM, chan, dZM, ema, coverage = carry
+             eps = eps_sched(it)
+             code = code0
+-            ep, rng = rollout(params, rng, eps, NE, chan=chan)
++            ep, rng = rollout(params, rng, eps, NE, chan=chan, coverage=coverage)
++            endpoints = ep["pos"][:, -1]
++            distances = jnp.linalg.norm(endpoints[:, 2:] - endpoints[:, 1:2], axis=-1)
++            counts = jax.nn.one_hot(distances.argmin(axis=1), K) * (distances.min(axis=1) < a.radius)[:, None]
++            coverage = 0.999 * coverage + jax.nn.one_hot(ep["msg"], K).T @ counts
+             chan = 0.999 * chan + jax.nn.one_hot(ep["goal"], K).T @ jax.nn.one_hot(ep["msg"], K)   # logged channel counts
+             # smodel: listener-side speaker model from logged (stored goal, message) pairs, recency-weighted; no speaker access
+             ema = a.sm_decay * ema + jax.nn.one_hot(ep["goal"], K).T @ jax.nn.one_hot(ep["msg"], K)
+@@ -293,6 +303,9 @@
              smc = (code == 24) | (code == 25)
              rel = jnp.where(smc, rel & sm_ok[ach], rel)
              goal = jnp.where(smc, jnp.where(rel, ach, g0), goal)
@@ -19,3 +49,19 @@
              m_goal = speak(params, goal, r5, eps)          # under the (possibly relabeled) reward goal
              m_orig = speak(params, g0, r6, eps)            # under the original goal
              msg = jnp.where(rel & ((code == 2) | (code == 10)), m_goal, m0)
+@@ -398,12 +411,12 @@
+             cKM = jnp.where(is_eval, 0.0, cKM)
+             cGM = jnp.where(is_eval, 0.0, cGM)
+             cZM = jnp.where(is_eval, 0.0, cZM)
+-            return (params, tparams, opt, buf, rng, cKM, cGM, cZM, chan, dZM, ema), (ev, mi, snap)
++            return (params, tparams, opt, buf, rng, cKM, cGM, cZM, chan, dZM, ema, coverage), (ev, mi, snap)
+ 
+         carry, (evs, mis, _) = jax.lax.scan(
+-            update, (params, params, opt, buf, rng, jnp.zeros((K, K + 1)), z, z, chan, dZM, ema),
++            update, (params, params, opt, buf, rng, jnp.zeros((K, K + 1)), z, z, chan, dZM, ema, z),
+             jnp.arange(updates))
+-        params, _, _, buf, _, _, _, _, chan, dZM, ema = carry
++        params, _, _, buf, _, _, _, _, chan, dZM, ema, coverage = carry
+         selected = jnp.arange(interval - 1, updates, interval)
+         final_key, calibration_key, map_key, alternate_key = jax.random.split(evaluation_key, 4)
+         calibration, _ = rollout(params, calibration_key, 0.0, 512, True)

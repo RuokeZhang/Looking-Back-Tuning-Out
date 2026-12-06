@@ -24,7 +24,7 @@ if args.ssh_host:
     from bridge import serve
     serve(args, root)
     raise SystemExit(0)
-reference = dict(semantic=.1, spatial=.1, guide=.3, alternate=0., task_guidance=0.)
+reference = dict(semantic=.1, spatial=.1, guide=.3, alternate=0., task_guidance=0., coverage=0)
 schema = {'type':'object', 'properties':{'hypothesis':{'type':'string'}, **{key:{'type':'number'} for key in reference}},
           'required':['hypothesis', *reference], 'additionalProperties':False}
 schema_file = root / 'proposal-schema.json'
@@ -64,7 +64,7 @@ screen = [2026121500]
 holdout = list(range(2026121600, 2026121632, 8))
 baseline = judge('development_reference', reference, screen)
 history = []
-for number in range(1, 11):
+for number in range(1, 21):
     proposal_path = root / f'proposal_{number:02}.json'
     previous = [reference] + [row['settings'] for row in history]
     for attempt in range(3):
@@ -90,7 +90,12 @@ for number in range(1, 11):
                     subprocess.run(command,input=prompt,text=True,stdout=log,stderr=log,check=True,timeout=min(300,max(1,deadline-time.monotonic())))
             proposal = json.loads(answer.read_text())
         settings = {key:proposal[key] for key in reference}
-        if all(type(x) in (float,int) and 0 <= x <= 1 for x in settings.values()) and settings not in previous:
+        if number in (11, 12):
+            settings = dict(reference, coverage=number - 10)
+            proposal.update(settings)
+        allowed_modes = (0,) if number <= 10 else (0, 1, 2)
+        if (all(type(x) in (float,int) and 0 <= x <= 1 for k,x in settings.items() if k != 'coverage')
+                and settings['coverage'] in allowed_modes and settings not in previous):
             save(proposal_path, proposal)
             break
         if proposal_path.exists():
@@ -106,4 +111,4 @@ candidate = judge('confirmation_candidate',best['settings'],holdout)
 difference = np.array(candidate['success']) - control['success']
 draws = np.random.default_rng(6047).choice(difference,(100000,32)).mean(axis=1)
 save(root/'summary.json',dict(reference=control['mean'],candidate=candidate['mean'],difference=difference.mean(),
-     ci95=np.quantile(draws,[.025,.975]).tolist(),wins=int((difference>0).sum()),selected=best,rounds=10))
+     ci95=np.quantile(draws,[.025,.975]).tolist(),wins=int((difference>0).sum()),selected=best,rounds=20))

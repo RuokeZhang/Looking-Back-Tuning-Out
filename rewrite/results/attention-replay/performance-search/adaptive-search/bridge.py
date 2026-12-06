@@ -21,7 +21,7 @@ def serve(args, root):
             time.sleep(3)
     runtime = shlex.quote(args.runtime)
     call(f"""mkdir -p state && if ! test -f state/summary.json; then (flock -n 9 || exit 0; touch state/ACTIVE; trap 'rm -f state/ACTIVE' EXIT; timeout 3h {runtime} -u harness.py --mailbox --runtime {runtime} --remote-dir {remote} --output state || touch state/FAILED) 9>state/lock >state/job.log 2>&1 </dev/null & fi""")
-    reference = dict(semantic=.1, spatial=.1, guide=.3, alternate=0., task_guidance=0.)
+    reference = dict(semantic=.1, spatial=.1, guide=.3, alternate=0., task_guidance=0., coverage=0)
     schema = dict(type='object',properties={'hypothesis':{'type':'string'}, **{k:{'type':'number'} for k in reference}},required=['hypothesis',*reference],additionalProperties=False)
     schema_file = root / 'proposal-schema.json'
     schema_file.write_text(json.dumps(schema))
@@ -40,7 +40,7 @@ def serve(args, root):
         if state != 'WAIT':
             info = json.loads(state)
             number, attempt = info['number'], info['attempt']
-            assert type(number) is int and 1 <= number <= 10 and type(attempt) is int and 0 <= attempt < 3
+            assert type(number) is int and 1 <= number <= 20 and type(attempt) is int and 0 <= attempt < 3
             if (number,attempt) not in sent:
                 history = []
                 for row in info['history']:

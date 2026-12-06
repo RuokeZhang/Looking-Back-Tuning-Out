@@ -23,7 +23,7 @@ def single(seed, weights):
 batch = jax.jit(jax.vmap(single, in_axes=(0, None)))
 settings = request['settings']
 weights = jnp.array([settings['semantic'], settings['spatial'], 0., settings['guide'],
-                     settings['alternate'], settings['task_guidance']], dtype=jnp.float32)
+                     settings['alternate'], settings['task_guidance'], settings['coverage']], dtype=jnp.float32)
 scores = []
 shuffled = []
 for start in request['starts']:
