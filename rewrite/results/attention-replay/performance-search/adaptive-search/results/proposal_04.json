@@ -1,0 +1,9 @@
+{
+  "hypothesis": "Raise uniform scripted guidance from 30% to 50% at the best observed replay setting. If the listener needs more successful examples for rarely reached landmarks, the extra scripted arrivals should give CHR more trajectories to pair with those landmarks\u2019 canonical messages. Keeping alternative-goal replay at 25% isolates whether those arrivals offset the loss of learner-controlled episodes.",
+  "semantic": 0.1,
+  "spatial": 0.1,
+  "guide": 0.5,
+  "alternate": 0.25,
+  "task_guidance": 0.0,
+  "coverage": 0
+}
