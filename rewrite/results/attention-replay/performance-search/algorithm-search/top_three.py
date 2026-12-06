@@ -43,6 +43,22 @@ def verify(directory, record):
     np.testing.assert_array_equal(scores, record['success'])
     return np.asarray(scores)
 
+if len(sys.argv) == 2 and sys.argv[1] == '--round-22':
+    train('round_22')
+    scores22 = verify('round_22', read('confirmation_round_22'))
+    comparisons22 = {}
+    indices22 = np.random.default_rng(7611).integers(0, 32, (100000, 32))
+    for directory in ('confirmation_reference', 'confirmation_candidate'):
+        record = read(directory)
+        if directory == 'confirmation_candidate':
+            assert record['settings'] == read('round_10')['settings']
+        delta = scores22 - verify(directory, record)
+        comparisons22[directory] = dict(difference=float(delta.mean()), wins=int((delta > 0).sum()),
+            ci95=np.quantile(delta[indices22].mean(axis=1), [.025, .975]).tolist())
+    save('round_22_contrasts', dict(mean=float(scores22.mean()), comparisons=comparisons22))
+    print(comparisons22, flush=True)
+    raise SystemExit(0)
+
 ranked = sorted([f'round_{i:02}' for i in range(1, 21)], key=lambda name: read(name)['mean'], reverse=True)[:3]
 assert ranked == ['round_10', 'round_18', 'round_05']
 for name in ranked[1:]:
