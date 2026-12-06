@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "hypothesis": "Rewarded word ranking reached 51.7% success and 7.4% with shuffled messages. Keeping those rankings, giving the decoder credit for either the original goal or the landmark uniquely named by the logged word when they disagree could improve navigation while preserving sensitivity to the message.",
+    "replay": "return goal",
+    "loss": "rows = arange(32)\nlandmarks = arange(8)\nrewarded = active * (reward > 0)\nother_move = arange(5)[None, :] != action[:, None]\nrival = max(where(other_move, actions, min(actions, axis=1)[:, None] - 1), axis=1)\nmove_margin = stop(clip(target - rival, 0, 1 / 10))\nmove_weight = rewarded * (move_margin > 0)\nmove_error = square(maximum(rival + move_margin - q, 0))\nmove_loss = sum(move_weight * move_error, axis=0) / maximum(sum(move_weight, axis=0), 1)\nunique = sum(modes[:, None] == modes[None, :], axis=1) == 1\nword_q = all_q[rows[:, None], landmarks[None, :], action[:, None]]\nword_margin = stop(clip(all_target[rows, goal][:, None] - all_target, 0, 1 / 10))\neligible = unique[goal][:, None] & unique[None, :] & (landmarks[None, :] != goal[:, None]) & (all_reward <= 0) & (word_margin > 0)\nword_gap = word_q[rows, goal][:, None] - word_q\nshortfall = max(where(eligible, maximum(word_margin - word_gap, 0), 0), axis=1)\nword_weight = rewarded * max(eligible, axis=1)\nword_loss = sum(word_weight * square(shortfall), axis=0) / maximum(sum(word_weight, axis=0), 1)\nmatches = message[:, None] == modes[None, :]\nword_goal = argmax(matches, axis=1)\nconflict = (sum(matches, axis=1) == 1) & (word_goal != original)\nlogp = log_softmax(logits, axis=1)\nintended = logp[rows, original]\nheard = logp[rows, word_goal]\npeak = stop(maximum(intended, heard))\npair_loss = -peak - log(exp(intended - peak) + exp(heard - peak))\ndecoding = where(conflict, pair_loss, semantic)\nlistener = sum(active * (decoding + spatial), axis=0) / maximum(sum(active, axis=0), 1)\nvalues = mean(square(q - stop(target)) + square(speaker - outcome), axis=0)\nreturn values + signaling / 10 + listener / 10 + move_loss / 4 + word_loss / 10"
+  },
+  "starts": [
+    2026122000
+  ],
+  "success": [
+    0.458984375,
+    0.16015625,
+    0.560546875,
+    0.47265625,
+    0.509765625,
+    0.421875,
+    0.451171875,
+    0.591796875
+  ],
+  "shuffled": [
+    0.060546875,
+    0.03125,
+    0.080078125,
+    0.068359375,
+    0.072265625,
+    0.080078125,
+    0.0546875,
+    0.091796875
+  ],
+  "mean": 0.453369140625
+}
