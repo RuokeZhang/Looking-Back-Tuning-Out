@@ -1,0 +1,21 @@
+--- her_slk.py
++++ her_slk.py
+@@ -199,6 +199,8 @@
+             if not greedy_only:
+                 guided = jax.random.bernoulli(jax.random.fold_in(rm, 651), weights[3], (n,))
+                 guide_goal = jax.random.randint(jax.random.fold_in(rm, 652), (n,), 0, K)
++                follow_task = jax.random.bernoulli(jax.random.fold_in(rm, 653), weights[5], (n,))
++                guide_goal = jnp.where(follow_task, st.goal, guide_goal)
+ 
+ 
+             def step(carry, tt):
+@@ -293,6 +295,9 @@
+             smc = (code == 24) | (code == 25)
+             rel = jnp.where(smc, rel & sm_ok[ach], rel)
+             goal = jnp.where(smc, jnp.where(rel, ach, g0), goal)
++            alternate = jax.random.bernoulli(jax.random.fold_in(r4, 681), weights[4], (B,))
++            offset = jax.random.randint(jax.random.fold_in(r4, 682), (B,), 1, K)
++            goal = jnp.where(alternate & rel, (ach + offset) % K, goal)
+             m_goal = speak(params, goal, r5, eps)          # under the (possibly relabeled) reward goal
+             m_orig = speak(params, g0, r6, eps)            # under the original goal
+             msg = jnp.where(rel & ((code == 2) | (code == 10)), m_goal, m0)
