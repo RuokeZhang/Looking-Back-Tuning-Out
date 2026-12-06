@@ -1,0 +1,9 @@
+{
+  "hypothesis": "Success rose from 37.8% to 42.8% when 25% of eligible relabels used an alternative goal. Raising that fraction to 50% tests whether more examples of the same endpoint counting as a miss under a different message help the listener choose the named landmark. The other half preserve reached-goal successes. Uniform guidance and both loss weights stay fixed to isolate the replay effect.",
+  "semantic": 0.1,
+  "spatial": 0.1,
+  "guide": 0.3,
+  "alternate": 0.5,
+  "task_guidance": 0.0,
+  "coverage": 0
+}
