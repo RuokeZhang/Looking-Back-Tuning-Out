@@ -1,0 +1,18 @@
+\begin{table}[t]
+\caption{Final success (\%) on discrete speaker--listener with a shared MLP. Each column uses 32 fresh paired seeds and 10M steps per seed. The last two rows add original-goal supervision and scripted navigation to a uniformly sampled landmark in 30\% of training episodes. Evaluation uses only the learned policy.}
+\label{tab:ranking-ablation}
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Training rule & $K=3$ & $K=8$ \\
+\midrule
+CHR & 65.6 & 0.8 \\
+CHR + action ranking & 48.7 & 0.9 \\
+CHR + message ranking & 71.0 & 0.9 \\
+CHR + both rankings & 48.6 & 1.1 \\
+\midrule
+CHR + supervision and exploration & 98.9 & 36.0 \\
+Same + both rankings & 99.1 & 45.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
