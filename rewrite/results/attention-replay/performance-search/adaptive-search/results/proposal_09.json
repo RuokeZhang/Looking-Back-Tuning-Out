@@ -1,0 +1,9 @@
+{
+  "hypothesis": "Success was 37.8%, 42.8%, and 31.9% at alternative-goal replay fractions of 0%, 25%, and 50%. Testing 20% with all other settings fixed asks whether the listener benefits from slightly more rewarded trajectories to the named landmark. One in five eligible relabels still pairs the endpoint with a message naming a different landmark, giving the listener examples where reaching that endpoint misses the requested goal.",
+  "semantic": 0.1,
+  "spatial": 0.1,
+  "guide": 0.3,
+  "alternate": 0.2,
+  "task_guidance": 0,
+  "coverage": 0
+}
