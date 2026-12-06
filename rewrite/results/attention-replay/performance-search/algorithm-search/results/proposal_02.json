@@ -1,0 +1,5 @@
+{
+  "hypothesis": "Success fell from 38% to 19% in the multi-goal TD run, so keep the original hindsight update at full weight. Requiring a larger decoding margin for landmarks farther from the intended goal should reduce the most costly message confusions.",
+  "replay": "return goal",
+  "loss": "rows = arange(32)\ngoal_offset = distance[rows, original]\nseparation = sqrt(sum(square(distance - goal_offset[:, None, :]), axis=2))\nmargin = separation / maximum(max(separation, axis=1)[:, None], 0.000001)\ndecoding = -log_softmax(logits + margin, axis=1)[rows, original]\nlistener_loss = sum(active * (decoding + spatial), axis=0) / maximum(sum(active, axis=0), 1)\ntd_loss = mean(square(q - stop(target)), axis=0)\nspeaker_loss = mean(square(speaker - outcome), axis=0)\nreturn td_loss + speaker_loss + 0.1 * signaling + 0.1 * listener_loss"
+}
