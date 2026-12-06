@@ -1,0 +1,9 @@
+{
+  "hypothesis": "Raise only the spatial loss weight from 0.1 to 0.3 at the 42.8% setting. Even when the navigator reaches a different landmark, the original goal\u2019s displacement tells the listener which of the eight offsets matches the logged message. If steering toward that offset limits success, giving its prediction more weight should improve learned-listener performance.",
+  "semantic": 0.1,
+  "spatial": 0.3,
+  "guide": 0.3,
+  "alternate": 0.25,
+  "task_guidance": 0,
+  "coverage": 0
+}
