@@ -1,0 +1,24 @@
+{
+  "reference": 0.36895751953125,
+  "candidate": 0.3389892578125,
+  "difference": -0.02996826171875,
+  "ci95": [
+    -0.06390380859375,
+    0.00262451171875
+  ],
+  "wins": 14,
+  "selected": {
+    "settings": {
+      "semantic": 0.1,
+      "spatial": 0.1,
+      "guide": 0.3,
+      "alternate": 0.25,
+      "task_guidance": 0.0,
+      "coverage": 0
+    },
+    "mean": 0.42822265625,
+    "shuffled": 0.06396484375,
+    "hypothesis": "Changing only the replay rule tests whether the listener needs examples where it reaches a landmark but misses the goal named by the message. Substituting an alternative goal on 25% of eligible relabels should supply those examples while preserving reached-goal successes on the other 75%."
+  },
+  "rounds": 20
+}
