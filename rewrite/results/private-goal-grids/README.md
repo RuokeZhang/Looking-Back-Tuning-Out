@@ -1,0 +1,18 @@
+# Private-goal grid experiments
+
+These are controlled tasks derived from [Moving AI MAPF maps](https://movingai.com/benchmarks/mapf/index.html) and MiniGrid geometry. They are not official MAPF or MiniGrid benchmark scores. Only the listener moves. A fixed speaker sends a unique symbol for one of four equiprobable private destinations. MiniGrid doors are treated as open. Each seed trains and tests on its own fixed start and layout. No unseen-layout transfer is claimed.
+
+Training uses 32 paired seeds per map, 1000 updates, 32 episodes per update and 1024 replay transitions per update. A first arrival at any destination terminates the episode. Timeout scores zero. Standard HER reassigns 80% of eligible samples to the reached destination and keeps the message. CHR also corrects the symbol. All four original goals are evaluated greedily. The independent-message expectation is the probability of reaching any destination divided by four. Constant counts cases where all four symbols lead to the same non-timeout destination.
+
+The primary distances are 4, 6, 8 and 10 steps with a 24-step horizon. After observing near-perfect no-HER scores, the exploratory hard run uses distances 6, 10, 14 and 18 with a 32-step horizon. All goals are checked for reachability without crossing another goal. Hard layouts may have different starting points and goal placements.
+
+Use the Overcooked pilot JAX environment on Tillicum and run these commands in its working directory with the grid scripts present.
+
+```bash
+mkdir -p maps
+curl -fsSL https://movingai.com/benchmarks/mapf/mapf-map.zip -o maps/mapf-map.zip
+echo '9da2e4c5ce03aa4e063b3a283ce874590b36cc4f31a297fe7ecb00d105abf288  maps/mapf-map.zip' | sha256sum -c -
+sbatch grid.sh
+sbatch mini.sh
+sbatch hard.sh
+```
