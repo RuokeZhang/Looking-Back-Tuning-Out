@@ -1,0 +1,24 @@
+--- her_slk.py
++++ her_slk.py
+@@ -196,6 +196,10 @@
+             _, st = jax.vmap(env.reset)(jax.random.split(rr, n))
+             msg = speak(params, st.goal, rm, 0.0 if greedy_only else eps)
+             msg_alt = msg if alt is None else speak(params, alt, rm, 0.0)
++            if not greedy_only:
++                guided = jax.random.bernoulli(jax.random.fold_in(rm, 651), weights[3], (n,))
++                guide_goal = jax.random.randint(jax.random.fold_in(rm, 652), (n,), 0, K)
++
+ 
+             def step(carry, tt):
+                 st, rng = carry
+@@ -206,6 +210,10 @@
+                 mv = jnp.argmax(net.apply(params, o)[:, :5], -1)
+                 if not greedy_only:
+                     mv = jnp.where(jax.random.uniform(re, mv.shape) < eps, jax.random.randint(ra, mv.shape, 0, 5), mv)
++                    delta = st.p_pos[jnp.arange(n), 2 + guide_goal] - st.p_pos[:, 1] - 0.3 * st.p_vel[:, 1]
++                    axis = jnp.argmax(jnp.abs(delta), axis=1)
++                    scripted = 1 + 2 * axis + (delta[jnp.arange(n), axis] >= 0).astype(jnp.int32)
++                    mv = jnp.where(guided, scripted, mv)
+                 _, st2, _, _, _ = jax.vmap(env.step_env)(jax.random.split(rs, n), st,
+                                                          {"speaker_0": sent, "listener_0": mv})
+                 return (st2, rng), ((st.p_pos, st.p_vel[:, 1], st.c[:, 0], mv), (st2.p_pos, st2.p_vel[:, 1], st2.c[:, 0]))

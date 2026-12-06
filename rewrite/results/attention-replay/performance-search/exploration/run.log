@@ -1,0 +1,40 @@
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+training 2026120700_sem0_vec0_shuffle0.npz
+training 2026120708_sem0_vec0_shuffle0.npz
+training 2026120716_sem0_vec0_shuffle0.npz
+training 2026120724_sem0_vec0_shuffle0.npz
+success 2026120700 0 0 False 0.33697509765625
+training 2026120700_sem0.1_vec0.1_shuffle0.npz
+training 2026120708_sem0.1_vec0.1_shuffle0.npz
+training 2026120716_sem0.1_vec0.1_shuffle0.npz
+training 2026120724_sem0.1_vec0.1_shuffle0.npz
+success 2026120700 0.1 0.1 False 0.262939453125
+training 2026120700_sem0.1_vec0.1_shuffle1.npz
+training 2026120708_sem0.1_vec0.1_shuffle1.npz
+training 2026120716_sem0.1_vec0.1_shuffle1.npz
+training 2026120724_sem0.1_vec0.1_shuffle1.npz
+success 2026120700 0.1 0.1 True 0.3358154296875
+{"baseline": 0.33697509765625, "candidate": 0.262939453125, "placebo": 0.3358154296875, "versus_baseline": {"mean": -0.07403564453125, "ci95": [-0.107177734375, -0.04241943359375]}, "versus_placebo": {"mean": -0.0728759765625, "ci95": [-0.1041259765625, -0.0435791015625]}}
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+training 2026121000_guide0.npz
+success 2026121000 0.0 0.833984375
+training 2026121000_guide0.15.npz
+success 2026121000 0.15 0.99072265625
+training 2026121000_guide0.3.npz
+success 2026121000 0.3 0.9921875
+training 2026121000_guide0.6.npz
+success 2026121000 0.6 0.984375
+frozen exploration probability 0.3
+training 2026121100_guide0.npz
+training 2026121108_guide0.npz
+training 2026121116_guide0.npz
+training 2026121124_guide0.npz
+success 2026121100 0.0 0.8466796875
+training 2026121100_guide0.3.npz
+training 2026121108_guide0.3.npz
+training 2026121116_guide0.3.npz
+training 2026121124_guide0.3.npz
+success 2026121100 0.3 0.98699951171875
+{"screen": {"0.0": 0.833984375, "0.15": 0.99072265625, "0.3": 0.9921875, "0.6": 0.984375}, "selected": 0.3, "baseline": 0.8466796875, "candidate": 0.98699951171875, "difference": 0.14031982421875, "ci95": [0.11126708984375, 0.1710205078125], "wins": 31}

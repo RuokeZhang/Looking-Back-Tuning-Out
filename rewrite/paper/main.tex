@@ -327,6 +327,8 @@ is in \cref{app:rules}. Relabeled goals must be goals the speaker can name, whic
 speaker's own training needs no correction (\cref{app:speaker}); and in a dialogue every goal-dependent turn must be
 redrawn (\cref{app:dialogue}).
 
+\paragraph{What message correction leaves open.} CHR specifies which message the listener sees when a transition is replayed. Two further choices concern what the listener learns from the original message and which transitions enter replay. An auxiliary loss can train the listener to predict the original goal from its logged inputs, even when the TD update uses a relabeled goal. A navigator used during data collection can also expose the listener to trajectories ending at different landmarks for the same message. In the three-goal shared MLP these choices have distinct effects: original-goal supervision improves CHR but lowers success under standard relabeling, and random-landmark exploration further improves supervised CHR (\cref{sec:goalaux}).
+
 \section{Experiments}\label{sec:experiments}
 
 \begin{table}[t]
@@ -493,6 +495,10 @@ To separate the two roles, we repeated the switch with a separate MLP for each a
 \subsection{Predicting the goal from the logged message}\label{sec:goalaux}
 
 On discrete \SL{} with three goals and a shared MLP, we added two auxiliary targets to CHR. Given the original observation and logged message, the listener predicted the original goal identity and its displacement from the listener. These targets were available only during training. We selected the two loss weights (0.1 each) on eight development seeds and trained each condition from scratch for 10M steps on 32 new paired seeds. Final success reached 81.8\% with the original labels, 64.3\% with ordinary CHR, and 62.1\% when goal identities were shuffled within each minibatch and displacements recomputed for the shuffled identities. The paired gains were 17.5 percentage points over ordinary CHR (95\% seed-bootstrap interval 12.4--23.1) and 19.7 points over shuffled labels (14.7--25.0). All conditions used the same inputs at evaluation.
+
+With the same seeds and auxiliary targets, standard HER reached 26.3\% with correct labels, 33.7\% without the auxiliary loss and 33.6\% with shuffled labels. The change from adding correct supervision differed by 24.9 percentage points between CHR and standard HER (paired 95\% interval 18.9--31.3).
+
+We next varied how supervised CHR collected experience. A scripted navigator steered the listener toward an independently sampled landmark in 30\% of training episodes, a rate selected on eight development seeds. On 32 fresh paired seeds, the learned listener acting alone reached 98.7\% success, compared with 84.7\% under ordinary exploration (gain 14.0 points, 95\% interval 11.1--17.1).
 
 \section{Related work}\label{sec:related}
 
