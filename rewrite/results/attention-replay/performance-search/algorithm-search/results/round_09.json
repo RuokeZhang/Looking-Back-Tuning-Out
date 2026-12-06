@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "hypothesis": "Rewarded word ranking reached 51.7% success and fell to 7.4% with shuffled messages. Keeping those comparisons, I expect better navigation if the ranking loss raises the rewarded word\u2019s Q only when it is below its TD target and lowers a rival\u2019s Q only when it is above its own target.",
+    "replay": "return goal",
+    "loss": "rows = arange(32)\nlandmarks = arange(8)\nother_move = arange(5)[None, :] != action[:, None]\nrival_move = max(where(other_move, actions, min(actions, axis=1)[:, None] - 1), axis=1)\nmove_margin = stop(clip(target - rival_move, 0, 1 / 10))\nmove_shortfall = maximum(rival_move + move_margin - q, 0)\nword_q = all_q[rows[:, None], landmarks[None, :], action[:, None]]\nword_target = stop(all_target)\ngoal_q = word_q[rows, goal]\ngoal_target = word_target[rows, goal]\nword_margin = clip(goal_target[:, None] - word_target, 0, 1 / 10)\nunique = sum(modes[:, None] == modes[None, :], axis=1) == 1\neligible = unique[goal][:, None] & unique[None, :] & (all_reward <= 0) & (word_margin > 0)\nrewarded_q = where(goal_q < goal_target, goal_q, stop(goal_q))\nrival_q = where(word_q > word_target, word_q, stop(word_q))\nword_shortfall = max(where(eligible, maximum(word_margin + rival_q - rewarded_q[:, None], 0), 0), axis=1)\nrewarded = active * (reward > 0)\nweights = rewarded[:, None] * stack((move_margin > 0, max(eligible, axis=1)), axis=1)\nshortfalls = stack((move_shortfall, word_shortfall), axis=1)\nranking = sum(weights * square(shortfalls), axis=0) / maximum(sum(weights, axis=0), 1)\nvalues = mean(square(q - stop(target)) + square(speaker - outcome), axis=0)\nlistener = sum(active * (semantic + spatial), axis=0) / maximum(sum(active, axis=0), 1)\nreturn values + signaling / 10 + listener / 10 + ranking[0] / 4 + ranking[1] / 10"
+  },
+  "starts": [
+    2026122000
+  ],
+  "success": [
+    0.55859375,
+    0.4296875,
+    0.462890625,
+    0.447265625,
+    0.544921875,
+    0.46875,
+    0.533203125,
+    0.544921875
+  ],
+  "shuffled": [
+    0.072265625,
+    0.048828125,
+    0.0703125,
+    0.0546875,
+    0.083984375,
+    0.080078125,
+    0.0625,
+    0.083984375
+  ],
+  "mean": 0.498779296875
+}
