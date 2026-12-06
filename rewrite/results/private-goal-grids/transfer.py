@@ -1,5 +1,8 @@
 """Local navigation with learned word grounding on held-out Moving AI maps."""
 from collections import deque
+import sys
+from r29 import objective
+followup = "--r29" in sys.argv
 import json
 from pathlib import Path
 import random
@@ -119,12 +122,14 @@ def train(seed,mode):
             k1,k2 = jax.random.split(jax.random.fold_in(key,100000+t*8+i))
             index = jax.random.randint(k1,(512,),0,jnp.minimum(t+1,16)*horizon*64)
             x,y,act,active,hit,g,end = jax.tree.map(lambda data:data.reshape((-1,)+data.shape[3:])[index],buffer)
-            relabel = ((mode==1)|(mode==2)) & (end>=0) & (jax.random.uniform(k2,g.shape)<.8)
+            relabel = ((mode==1)|(mode==2)|(mode>=4)) & (end>=0) & (jax.random.uniform(k2,g.shape)<.8)
             goal = jnp.where(relabel,end,g)
-            words = jnp.where(mode==2,goal,g)
+            words = jnp.where((mode==2)|(mode>=4),goal,g)
             done = (hit>=0)|((index//64)%horizon==horizon-1)
             label = (hit==goal).astype(jnp.float32)+.97*(~done)*predict(target,y,words,mode).max(1)
             def loss(p):
+                if followup:
+                    return objective(p,target,x,y,act,active,hit,g,goal,done,mode,predict)
                 values = predict(p,x,words,mode)[jnp.arange(len(act)),act]
                 return (active*(values-label)**2).sum()/jnp.maximum(1,active.sum())
             updates,opt = optimizer.update(jax.grad(loss)(params),opt)
@@ -138,11 +143,12 @@ def train(seed,mode):
     return end.reshape(4,64,4),jax.nn.softmax(params[0],axis=1)
 run = jax.jit(jax.vmap(train,in_axes=(0,None)))
 results = dict(train=train_maps,test=test_maps)
-for mode,name in enumerate(["no_her","standard","chr","decoded_no_her"]):
+modes = enumerate(["aux","aux_rank","aux_rank_correction"],4) if followup else enumerate(["no_her","standard","chr","decoded_no_her"])
+for mode,name in modes:
     end,attention = jax.device_get(run(jnp.arange(8)+7310,mode))
     success = (end==np.arange(4)).mean((2,3))
     arrival = (end>=0).mean((2,3))
     results[name]=dict(success=success.tolist(),arrival=arrival.tolist(),independent=(arrival/4).tolist(),attention=attention.tolist())
     print(name,success.mean(),arrival.mean(),success.mean(0),flush=True)
-    Path("transfer_results.json").write_text(json.dumps(results,indent=2))
+    Path("r29_results.json" if followup else "transfer_results.json").write_text(json.dumps(results,indent=2))
 
