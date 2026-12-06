@@ -16,3 +16,9 @@ sbatch grid.sh
 sbatch mini.sh
 sbatch hard.sh
 ```
+
+## Held-out map pilot
+
+Run `sbatch transfer.sh` after preparing the same map archive and JAX environment. The four training maps supply 512 layouts each. Four different maps supply 64 layouts each. All layouts are shared across eight learning seeds. Positions, destination order and starts vary. Destinations have feasible shortest paths of 5, 8, 11 and 14 steps. The first arrival terminates play. The horizon is 32.
+
+The listener receives a local 5 by 5 occupancy patch and relative coordinates of all candidates. A learned 4 by 4 association matrix turns a fixed speaker symbol into attention weights over the candidates. The Q network sees the weighted offset and its sign. The decoded reference uses the true one-hot correspondence with no HER. This reference has privileged decoding, not an optimal path planner. The three learned variants share the training budget (800 batches of 64 episodes, eight updates per batch). Evaluation enumerates all four messages. Entries are fractions by seed and held-out map. This is an exploratory transfer screen under a different representation and training regime from the tabular runs.
