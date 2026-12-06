@@ -1,0 +1,9 @@
+{
+  "hypothesis": "At semantic weight 0.03, raise the spatial weight from 0.1 to 0.3. The listener still gets supervision on which landmark the message names, while displacement errors give it a stronger signal for selecting that landmark\u2019s offset to steer. This tests whether stronger displacement supervision improves on the 41.1% success at low semantic weight. The 42.7% run at spatial weight 0.3 provides a matched comparison for the effect of weakening identity supervision.",
+  "semantic": 0.03,
+  "spatial": 0.3,
+  "guide": 0.3,
+  "alternate": 0.25,
+  "task_guidance": 0,
+  "coverage": 0
+}
