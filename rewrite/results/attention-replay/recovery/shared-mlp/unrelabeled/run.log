@@ -1,0 +1,35 @@
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+[CudaDevice(id=0)] | 32 seeds | 5000000 + 10000000 steps
+2026120500 prefix started
+2026120500 prefix completed | success 0.0073 | 70.0s
+2026120500 keep started
+2026120500 keep completed | success 0.3457 | 29.5s
+2026120504 prefix started
+2026120504 prefix completed | success 0.0049 | 11.5s
+2026120504 keep started
+2026120504 keep completed | success 0.2817 | 22.1s
+2026120508 prefix started
+2026120508 prefix completed | success 0.0068 | 11.1s
+2026120508 keep started
+2026120508 keep completed | success 0.2378 | 22.1s
+2026120512 prefix started
+2026120512 prefix completed | success 0.0054 | 11.1s
+2026120512 keep started
+2026120512 keep completed | success 0.2725 | 22.1s
+2026120516 prefix started
+2026120516 prefix completed | success 0.0112 | 11.1s
+2026120516 keep started
+2026120516 keep completed | success 0.4004 | 22.1s
+2026120520 prefix started
+2026120520 prefix completed | success 0.0073 | 11.1s
+2026120520 keep started
+2026120520 keep completed | success 0.3379 | 22.1s
+2026120524 prefix started
+2026120524 prefix completed | success 0.0156 | 11.1s
+2026120524 keep started
+2026120524 keep completed | success 0.3755 | 22.1s
+2026120528 prefix started
+2026120528 prefix completed | success 0.0068 | 11.1s
+2026120528 keep started
+2026120528 keep completed | success 0.4326 | 22.1s

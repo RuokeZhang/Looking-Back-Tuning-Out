@@ -1,0 +1,19 @@
+--- a/rewrite/jaxmarl_her/make_trap_figures.py
++++ b/rewrite/jaxmarl_her/make_trap_figures.py
+@@ -382,7 +382,8 @@
+     spec = [("K3_sparse_all.json", "none", "None"), ("K3_sparse_all.json", "regen", "A\\&D refresh"),
+             ("K3_sparse_all.json", "naive", "Standard"), ("K3_sparse_all.json", "naive_regen", "Standard + A\\&D"),
+             ("base/mlp_K3_pl0.01.json", "naive", "Standard + PL"),
+-            ("K3_sparse_all.json", "consistent", "TCHR"), ("base/mlp_K3_pl0.01.json", "consistent", "TCHR + PL")]
++            ("K3_sparse_all.json", "consistent", "TCHR"), ("base/mlp_K3_pl0.01.json", "consistent", "TCHR + PL"),
++            ("canon_rep/mlp_K3_s0.json", "canon", "CHR")]
+     for f, m, name in spec:
+         d = load(f)
+         if not d or m not in d["methods"]:
+--- a/rewrite/paper/figures/controls_table.tex
++++ b/rewrite/paper/figures/controls_table.tex
+@@ -5,3 +5,4 @@
+ Standard + PL & $0.111 \pm 0.025$ & $0.005$ & $0.82$ \\
+ TCHR & $0.508 \pm 0.024$ & $0.307$ & $1.29$ \\
+ TCHR + PL & $0.533 \pm 0.027$ & $0.329$ & $1.32$ \\
++CHR & $0.596 \pm 0.024$ & $0.391$ & $1.58$ \\

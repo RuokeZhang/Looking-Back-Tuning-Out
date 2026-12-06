@@ -1,0 +1,138 @@
+{
+  "trainer_commit": "329819d",
+  "root_seed": 0,
+  "layout_seed": 20261203,
+  "layouts": 512,
+  "timesteps": 10000000,
+  "backend": "gpu",
+  "seeds": [
+    {
+      "words": [
+        1,
+        4,
+        3,
+        6,
+        0,
+        5,
+        7,
+        2
+      ],
+      "pairs": [],
+      "seed": 8,
+      "normal_success": 0.875,
+      "shuffled_success": 0.1171875
+    },
+    {
+      "words": [
+        1,
+        5,
+        2,
+        4,
+        3,
+        0,
+        7,
+        6
+      ],
+      "pairs": [],
+      "seed": 9,
+      "normal_success": 0.4453125,
+      "shuffled_success": 0.13671875
+    },
+    {
+      "words": [
+        5,
+        3,
+        7,
+        6,
+        2,
+        4,
+        0,
+        1
+      ],
+      "pairs": [],
+      "seed": 10,
+      "normal_success": 0.673828125,
+      "shuffled_success": 0.099609375
+    },
+    {
+      "words": [
+        3,
+        1,
+        5,
+        7,
+        4,
+        0,
+        2,
+        6
+      ],
+      "pairs": [],
+      "seed": 11,
+      "normal_success": 0.50390625,
+      "shuffled_success": 0.056640625
+    },
+    {
+      "words": [
+        2,
+        3,
+        5,
+        6,
+        1,
+        0,
+        7,
+        4
+      ],
+      "pairs": [],
+      "seed": 12,
+      "normal_success": 0.763671875,
+      "shuffled_success": 0.142578125
+    },
+    {
+      "words": [
+        7,
+        3,
+        2,
+        6,
+        4,
+        0,
+        1,
+        5
+      ],
+      "pairs": [],
+      "seed": 13,
+      "normal_success": 0.732421875,
+      "shuffled_success": 0.130859375
+    },
+    {
+      "words": [
+        7,
+        1,
+        6,
+        4,
+        5,
+        0,
+        2,
+        3
+      ],
+      "pairs": [],
+      "seed": 14,
+      "normal_success": 0.349609375,
+      "shuffled_success": 0.111328125
+    },
+    {
+      "words": [
+        5,
+        1,
+        7,
+        0,
+        6,
+        3,
+        4,
+        2
+      ],
+      "pairs": [],
+      "seed": 15,
+      "normal_success": 0.951171875,
+      "shuffled_success": 0.142578125
+    }
+  ]
+}

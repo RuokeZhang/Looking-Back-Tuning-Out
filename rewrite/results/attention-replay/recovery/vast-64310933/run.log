@@ -1,0 +1,118 @@
+Checked 12 packages in 2m 41s
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+[CudaDevice(id=0)]
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+[CudaDevice(id=0)] | 1 seeds | 20000 + 40000 steps
+81093 prefix started
+81093 prefix completed | success 0.0000 | 67.8s
+81093 keep started
+81093 keep completed | success 0.0039 | 63.1s
+81093 listener started
+81093 listener completed | success 0.0000 | 0.1s
+81093 speaker started
+81093 speaker completed | success 0.0000 | 0.1s
+81093 both started
+81093 both completed | success 0.0020 | 0.1s
+81093 fresh started
+81093 fresh completed | success 0.0059 | 63.4s
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+[CudaDevice(id=0)] | 32 seeds | 5000000 + 10000000 steps
+2026120500 prefix started
+2026120500 prefix completed | success 0.0991 | 82.5s
+2026120500 keep started
+2026120500 keep completed | success 0.3237 | 90.1s
+2026120500 listener started
+2026120500 listener completed | success 0.8770 | 23.1s
+2026120500 speaker started
+2026120500 speaker completed | success 0.3218 | 23.1s
+2026120500 both started
+2026120500 both completed | success 0.5737 | 23.1s
+2026120500 fresh started
+2026120500 fresh completed | success 0.6519 | 91.8s
+2026120504 prefix started
+2026120504 prefix completed | success 0.1816 | 11.6s
+2026120504 keep started
+2026120504 keep completed | success 0.3379 | 23.0s
+2026120504 listener started
+2026120504 listener completed | success 0.5947 | 23.0s
+2026120504 speaker started
+2026120504 speaker completed | success 0.3345 | 23.0s
+2026120504 both started
+2026120504 both completed | success 0.7729 | 23.0s
+2026120504 fresh started
+2026120504 fresh completed | success 0.5557 | 23.0s
+2026120508 prefix started
+2026120508 prefix completed | success 0.0923 | 11.7s
+2026120508 keep started
+2026120508 keep completed | success 0.2617 | 23.0s
+2026120508 listener started
+2026120508 listener completed | success 0.6123 | 23.0s
+2026120508 speaker started
+2026120508 speaker completed | success 0.3281 | 23.0s
+2026120508 both started
+2026120508 both completed | success 0.5859 | 23.0s
+2026120508 fresh started
+2026120508 fresh completed | success 0.6660 | 23.0s
+2026120512 prefix started
+2026120512 prefix completed | success 0.0859 | 11.6s
+2026120512 keep started
+2026120512 keep completed | success 0.4126 | 23.0s
+2026120512 listener started
+2026120512 listener completed | success 0.6548 | 23.0s
+2026120512 speaker started
+2026120512 speaker completed | success 0.4067 | 23.0s
+2026120512 both started
+2026120512 both completed | success 0.8232 | 23.0s
+2026120512 fresh started
+2026120512 fresh completed | success 0.7290 | 23.0s
+2026120516 prefix started
+2026120516 prefix completed | success 0.1484 | 11.7s
+2026120516 keep started
+2026120516 keep completed | success 0.3389 | 23.0s
+2026120516 listener started
+2026120516 listener completed | success 0.6030 | 23.0s
+2026120516 speaker started
+2026120516 speaker completed | success 0.3452 | 23.0s
+2026120516 both started
+2026120516 both completed | success 0.6196 | 23.0s
+2026120516 fresh started
+2026120516 fresh completed | success 0.6294 | 23.0s
+2026120520 prefix started
+2026120520 prefix completed | success 0.1621 | 11.7s
+2026120520 keep started
+2026120520 keep completed | success 0.3374 | 23.0s
+2026120520 listener started
+2026120520 listener completed | success 0.7910 | 23.0s
+2026120520 speaker started
+2026120520 speaker completed | success 0.3306 | 23.0s
+2026120520 both started
+2026120520 both completed | success 0.7144 | 23.0s
+2026120520 fresh started
+2026120520 fresh completed | success 0.6704 | 23.0s
+2026120524 prefix started
+2026120524 prefix completed | success 0.1216 | 11.7s
+2026120524 keep started
+2026120524 keep completed | success 0.3340 | 23.0s
+2026120524 listener started
+2026120524 listener completed | success 0.6094 | 23.0s
+2026120524 speaker started
+2026120524 speaker completed | success 0.3311 | 23.0s
+2026120524 both started
+2026120524 both completed | success 0.5449 | 23.0s
+2026120524 fresh started
+2026120524 fresh completed | success 0.5889 | 23.0s
+2026120528 prefix started
+2026120528 prefix completed | success 0.1143 | 11.6s
+2026120528 keep started
+2026120528 keep completed | success 0.4287 | 23.0s
+2026120528 listener started
+2026120528 listener completed | success 0.6821 | 23.0s
+2026120528 speaker started
+2026120528 speaker completed | success 0.3496 | 23.0s
+2026120528 both started
+2026120528 both completed | success 0.7031 | 23.0s
+2026120528 fresh started
+2026120528 fresh completed | success 0.6973 | 23.0s

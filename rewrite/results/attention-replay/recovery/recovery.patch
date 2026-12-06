@@ -1,0 +1,178 @@
+--- her_slk.py
++++ her_slk.py
+@@ -56,6 +56,9 @@
+ p.add_argument("--si", type=float, default=0.0, help="social influence (Jaques et al. 2019): speaker reward bonus = si x KL between the listener's action distribution under the sent message and its mean over counterfactual messages")
+ p.add_argument("--moa", type=float, default=0.0, help="model of other agents (Jaques et al. 2019): weight of a supervised head predicting the listener's logged move; with --si the influence reward uses this head instead of the listener's Q-values")
+ p.add_argument("--ne", type=int, default=20, help="episodes collected per update (fewer = more updates per env step)")
++p.add_argument('--phase-size', type=int, default=4)
++p.add_argument('--prefix-steps', type=int, default=5_000_000)
++p.add_argument('--output-dir', default='results')
+ a = p.parse_args()
+ K = a.k
+ 
+@@ -133,7 +136,15 @@
+         return jnp.where(x[..., -1:] > 0.5, lis, spk)
+ 
+ 
+-net = AttnNet(a.hidden) if a.listener == "attn" else QNetwork(ACT_OUT, a.hidden, a.layers)
++class SplitMLP(nn.Module):
++    @nn.compact
++    def __call__(self, x):
++        speaker = QNetwork(ACT_OUT, a.hidden, a.layers, name="speaker")(x)
++        listener = QNetwork(ACT_OUT, a.hidden, a.layers, name="listener")(x)
++        return jnp.where(x[..., -1:] > 0.5, listener, speaker)
++
++
++net = SplitMLP()
+ PADL = OBS - 2 - DL
+ 
+ 
+@@ -160,15 +171,24 @@
+     return jnp.sum(jnp.where(pj > 0, pj * (jnp.log2(pj + 1e-12) - jnp.log2(px * py + 1e-12)), 0.0))
+ 
+ 
+-def make_train(code0, code1=None):
+-    def train(rng):
++def make_phase(code0, updates, prior_updates=0):
++    interval = max(1, updates // NEVAL)
++    def train(rng, evaluation_key, reset_roles, checkpoint=None):
+         rng, r0 = jax.random.split(rng)
+         params = net.init(r0, jnp.zeros((1, OBS)))
+         tx = optax.chain(optax.clip_by_global_norm(25.0), optax.radam(optax.linear_schedule(LR, 1e-10, NU)))
+-        opt = tx.init(params)
+         buf = dict(pos=jnp.zeros((BUF_EP, T + 1, 2 + K, 2)), vel=jnp.zeros((BUF_EP, T + 1, 2)),
+                    comm=jnp.zeros((BUF_EP, T + 1, K)), mv=jnp.zeros((BUF_EP, T), jnp.int32),
+                    msg=jnp.zeros((BUF_EP,), jnp.int32), goal=jnp.zeros((BUF_EP,), jnp.int32))
++        z = jnp.zeros((K, K))
++        chan, dZM, ema = z, z, z
++        if checkpoint is not None:
++            for role_index, role in enumerate(("speaker", "listener")):
++                params["params"][role] = jax.tree.map(
++                    lambda fresh, trained: jnp.where(reset_roles[role_index], fresh, trained),
++                    params["params"][role], checkpoint["params"]["params"][role])
++            buf, chan, dZM, ema = (checkpoint[key] for key in ("buf", "chan", "dZM", "ema"))
++        opt = tx.init(params)
+         eps_sched = optax.linear_schedule(1.0, 0.05, 0.1 * NU)
+ 
+         def speak(params, goal, rng, eps):
+@@ -234,14 +254,14 @@
+         def update(carry, it):
+             params, tparams, opt, buf, rng, cKM, cGM, cZM, chan, dZM, ema = carry
+             eps = eps_sched(it)
+-            code = code0 if code1 is None else jnp.where(it >= int(a.switch_at * NU), code1, code0)
++            code = code0
+             ep, rng = rollout(params, rng, eps, NE, chan=chan)
+             chan = 0.999 * chan + jax.nn.one_hot(ep["goal"], K).T @ jax.nn.one_hot(ep["msg"], K)   # logged channel counts
+             # smodel: listener-side speaker model from logged (stored goal, message) pairs, recency-weighted; no speaker access
+             ema = a.sm_decay * ema + jax.nn.one_hot(ep["goal"], K).T @ jax.nn.one_hot(ep["msg"], K)
+-            idx = (it * NE + jnp.arange(NE)) % BUF_EP
++            idx = ((it + prior_updates) * NE + jnp.arange(NE)) % BUF_EP
+             buf = jax.tree.map(lambda b_, e: b_.at[idx].set(e), buf, ep)
+-            filled = jnp.minimum((it + 1) * NE, BUF_EP)
++            filled = jnp.minimum((prior_updates + it + 1) * NE, BUF_EP)
+             rng, r1, r2, r3, r4, r5, r6, r7 = jax.random.split(rng, 8)
+             ei = jax.random.randint(r1, (B,), 0, filled)
+             t = jax.random.randint(r2, (B,), 0, T)
+@@ -352,7 +372,7 @@
+                     loss = loss - a.pl * (H(pa.mean(0)) - H(pa).mean(0)).mean()
+                 return loss
+ 
+-            learn = (it + 1) * NE * T > LEARN_START
++            learn = (prior_updates + it + 1) * NE * T > LEARN_START
+             g = jax.grad(loss_fn)(params)
+             upd, opt2 = tx.update(g, opt, params)
+             params = jax.tree.map(lambda x, y_: jnp.where(learn, x, y_), optax.apply_updates(params, upd), params)
+@@ -363,7 +383,7 @@
+             cGM = cGM.at[g0, m0].add(1.0)
+             cZM = cZM.at[ach, m0].add(avail.astype(jnp.float32))
+             dZM = 0.999 * dZM + jnp.zeros((K, K)).at[ach, m0].add(avail.astype(jnp.float32))
+-            is_eval = it % (NU // NEVAL) == (NU // NEVAL) - 1
++            is_eval = it % interval == interval - 1
+             ev = jax.lax.cond(is_eval, lambda: evaluate(params, r7, chan), lambda: jnp.zeros(5))
+             mi = jnp.where(is_eval, jnp.stack([mutual_info(cGM), mutual_info(cKM), mutual_info(cZM)]), 0.0)
+             snap = jnp.where(is_eval, jnp.stack([cGM, cKM[:, :K]]), 0.0)          # co-occurrence matrices of the window
+@@ -372,60 +392,30 @@
+             cZM = jnp.where(is_eval, 0.0, cZM)
+             return (params, tparams, opt, buf, rng, cKM, cGM, cZM, chan, dZM, ema), (ev, mi, snap)
+ 
+-        z = jnp.zeros((K, K))
+-        (params, *_, chan, _, _), (evs, mis, snaps) = jax.lax.scan(
+-            update, (params, params, opt, buf, rng, jnp.zeros((K, K + 1)), z, z, z, z, z), jnp.arange(NU))
+-        sel = jnp.arange(NU // NEVAL - 1, NU, NU // NEVAL)[:NEVAL]
+-        rng, re = jax.random.split(rng)
+-        return evs[sel], mis[sel], snaps[sel], evaluate_final(params, re, chan), params
++        carry, (evs, mis, _) = jax.lax.scan(
++            update, (params, params, opt, buf, rng, jnp.zeros((K, K + 1)), z, z, chan, dZM, ema),
++            jnp.arange(updates))
++        params, _, _, buf, _, _, _, _, chan, dZM, ema = carry
++        selected = jnp.arange(interval - 1, updates, interval)
++        final_key, calibration_key, map_key, alternate_key = jax.random.split(evaluation_key, 4)
++        calibration, _ = rollout(params, calibration_key, 0.0, 512, True)
++        calibration_final = calibration['pos'][:, -1]
++        distances = jnp.linalg.norm(calibration_final[:, 1:2] - calibration_final[:, 2:], axis=-1)
++        counts = (jax.nn.one_hot(jnp.argmin(distances, axis=1), K) * (distances.min(1) < a.radius)[:, None]).sum(0)
++        ordinary, _ = rollout(params, map_key, 0.0, 512, True)
++        goal = ordinary['goal']
++        alternate = (goal + jax.random.randint(alternate_key, goal.shape, 1, K)) % K
++        def endpoint_distances(episode, step):
++            positions = episode['pos'][:, step]
++            return jnp.linalg.norm(positions[:, 1:2] - positions[:, 2:], axis=-1)
++        changed, _ = rollout(params, map_key, 0.0, 512, True, alt=alternate)
++        midswap, _ = rollout(params, map_key, 0.0, 512, True, alt=alternate, swap_at=T // 2)
++        probe = dict(goal=goal, alternate=alternate, calibration_counts=counts,
++                     words=speak(params, jnp.arange(K), map_key, 0.0),
++                     initial=endpoint_distances(ordinary, 0), ordinary=endpoint_distances(ordinary, -1),
++                     changed=endpoint_distances(changed, -1), midswap=endpoint_distances(midswap, -1))
++        checkpoint = dict(params=params, buf=buf, chan=chan, dZM=dZM, ema=ema)
++        return checkpoint, dict(curve=evs[selected], mi=mis[selected], final=evaluate_final(params, final_key, chan), **probe)
+ 
+     return train
+ 
+-
+-def crossplay(sp, lp, rng, n=512):
+-    """Greedy success when the speaker uses parameters sp (another seed) and the listener lp."""
+-    rr, rs = jax.random.split(rng)
+-    _, st = jax.vmap(env.reset)(jax.random.split(rr, n))
+-    msg = jnp.argmax(net.apply(sp, jax.vmap(speaker_obs)(st.goal))[:, :K], -1)
+-
+-    def step(carry, _):
+-        st, rng = carry
+-        rng, r1 = jax.random.split(rng)
+-        o = jax.vmap(listener_obs)(st.p_pos, st.p_vel[:, 1], st.c[:, 0])
+-        mv = jnp.argmax(net.apply(lp, o)[:, :5], -1)
+-        _, st2, _, _, _ = jax.vmap(env.step_env)(jax.random.split(r1, n), st, {"speaker_0": msg, "listener_0": mv})
+-        return (st2, rng), None
+-
+-    (st, _), _ = jax.lax.scan(step, (st, rs), None, T)
+-    d = jnp.linalg.norm(st.p_pos[:, 1] - st.p_pos[jnp.arange(n), 2 + st.goal], axis=-1)
+-    return (d < a.radius).mean()
+-
+-
+-if __name__ == "__main__":
+-    t0 = time.time()
+-    res = {"args": vars(a), "methods": {}}
+-    for m in a.methods.split(","):
+-        rngs = jax.random.split(jax.random.PRNGKey(a.seed), a.seeds)
+-        code1 = CODE[a.after] if a.switch_at >= 0 and a.after else None
+-        curve, mi, snaps, final, params = jax.block_until_ready(jax.jit(jax.vmap(make_train(CODE[m], code1)))(rngs))
+-        xp = None
+-        if a.fixed_speaker < 0:   # cross-play: speaker of seed i+1 with listener of seed i
+-            other = jax.tree.map(lambda x: jnp.roll(x, 1, 0), params)
+-            xp = jax.jit(jax.vmap(crossplay))(other, params, jax.random.split(jax.random.PRNGKey(a.seed + 1), a.seeds))
+-        # co-occurrence matrices per seed at every evaluation point (seeds x 20 x 2 x K x K)
+-        res["methods"][m] = dict(curve=curve.tolist(), mi=mi.tolist(), final=final.tolist(),
+-                                 crossplay=None if xp is None else xp.tolist(),
+-                                 cooc=snaps.tolist(), cooc_cols=["(G,M) logged", "(K,M) trained"],
+-                                 cols=["return", "success", "return_shuffled", "success_shuffled", "distinct_msgs"],
+-                                 final_cols=["return", "success", "return_shuffled", "success_shuffled", "distinct_msgs",
+-                                             "cf_follow", "cf_stay", "swap_follow", "swap_stay"],
+-                                 mi_cols=["I(G;M)", "I(K;M)", "I(Z;M)"])
+-        se = lambda x: x.std() / a.seeds ** .5
+-        fr, fs = final[:, 0], final[:, 1]
+-        print(f"K={K} {m:12s} return {fr.mean():7.2f} ± {se(fr):.2f} | success {fs.mean():.3f} ± {se(fs):.3f} | "
+-              f"msg-use {(fs - final[:, 3]).mean():.3f} / {(fr - final[:, 2]).mean():.2f} | distinct "
+-              f"{final[:, 4].mean():.1f}/{K} | I(G;M) {mi[:, -1, 0].mean():.2f} I(K;M) {mi[:, -1, 1].mean():.2f} I(Z;M) {mi[:, -1, 2].mean():.2f} bits "
+-              f"| AUC {curve[..., 1].mean():.3f} | counterfactual follow {final[:, 5].mean():.3f} stay {final[:, 6].mean():.3f} "
+-              f"| mid-swap follow {final[:, 7].mean():.3f} stay {final[:, 8].mean():.3f} "
+-              f"| cross-play {'-' if xp is None else f'{float(xp.mean()):.3f}'} ({time.time() - t0:.0f}s)", flush=True)
+-    json.dump(res, open(a.out, "w"))

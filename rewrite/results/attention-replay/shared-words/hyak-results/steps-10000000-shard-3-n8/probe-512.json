@@ -1,0 +1,227 @@
+{
+  "trainer_commit": "329819d",
+  "root_seed": 0,
+  "layout_seed": 20261203,
+  "layouts": 512,
+  "timesteps": 10000000,
+  "backend": "gpu",
+  "seeds": [
+    {
+      "words": [
+        0,
+        4,
+        5,
+        6,
+        1,
+        2,
+        7,
+        3
+      ],
+      "pairs": [],
+      "seed": 24,
+      "normal_success": 0.771484375,
+      "shuffled_success": 0.099609375
+    },
+    {
+      "words": [
+        2,
+        3,
+        5,
+        7,
+        2,
+        1,
+        6,
+        4
+      ],
+      "pairs": [
+        {
+          "targets": [
+            0,
+            4
+          ],
+          "word": 2,
+          "shared": {
+            "message": 2,
+            "eligible": 460,
+            "near": 683,
+            "far": 41,
+            "neither": 196,
+            "near_both": 321,
+            "far_both": 11,
+            "heading_eligible": 202,
+            "heading_sign_sum": 284
+          },
+          "control": {
+            "message": 1,
+            "eligible": 460,
+            "near": 440,
+            "far": 24,
+            "neither": 456,
+            "near_both": 187,
+            "far_both": 3,
+            "heading_eligible": 202,
+            "heading_sign_sum": 184
+          }
+        }
+      ],
+      "seed": 25,
+      "normal_success": 0.30078125,
+      "shuffled_success": 0.08203125
+    },
+    {
+      "words": [
+        7,
+        6,
+        7,
+        3,
+        5,
+        4,
+        0,
+        5
+      ],
+      "pairs": [
+        {
+          "targets": [
+            4,
+            7
+          ],
+          "word": 5,
+          "shared": {
+            "message": 5,
+            "eligible": 464,
+            "near": 24,
+            "far": 3,
+            "neither": 901,
+            "near_both": 10,
+            "far_both": 0,
+            "heading_eligible": 195,
+            "heading_sign_sum": -20
+          },
+          "control": {
+            "message": 0,
+            "eligible": 464,
+            "near": 24,
+            "far": 2,
+            "neither": 902,
+            "near_both": 12,
+            "far_both": 1,
+            "heading_eligible": 195,
+            "heading_sign_sum": -58
+          }
+        },
+        {
+          "targets": [
+            0,
+            2
+          ],
+          "word": 7,
+          "shared": {
+            "message": 7,
+            "eligible": 468,
+            "near": 536,
+            "far": 314,
+            "neither": 86,
+            "near_both": 132,
+            "far_both": 37,
+            "heading_eligible": 187,
+            "heading_sign_sum": 90
+          },
+          "control": {
+            "message": 0,
+            "eligible": 468,
+            "near": 14,
+            "far": 12,
+            "neither": 910,
+            "near_both": 7,
+            "far_both": 6,
+            "heading_eligible": 187,
+            "heading_sign_sum": -46
+          }
+        }
+      ],
+      "seed": 26,
+      "normal_success": 0.396484375,
+      "shuffled_success": 0.111328125
+    },
+    {
+      "words": [
+        7,
+        1,
+        5,
+        6,
+        3,
+        2,
+        0,
+        4
+      ],
+      "pairs": [],
+      "seed": 27,
+      "normal_success": 0.9921875,
+      "shuffled_success": 0.13671875
+    },
+    {
+      "words": [
+        4,
+        1,
+        0,
+        2,
+        6,
+        5,
+        7,
+        3
+      ],
+      "pairs": [],
+      "seed": 28,
+      "normal_success": 0.7109375,
+      "shuffled_success": 0.119140625
+    },
+    {
+      "words": [
+        6,
+        5,
+        1,
+        3,
+        4,
+        7,
+        0,
+        2
+      ],
+      "pairs": [],
+      "seed": 29,
+      "normal_success": 0.796875,
+      "shuffled_success": 0.123046875
+    },
+    {
+      "words": [
+        6,
+        0,
+        1,
+        5,
+        7,
+        2,
+        4,
+        3
+      ],
+      "pairs": [],
+      "seed": 30,
+      "normal_success": 0.685546875,
+      "shuffled_success": 0.126953125
+    },
+    {
+      "words": [
+        0,
+        2,
+        7,
+        1,
+        3,
+        5,
+        4,
+        6
+      ],
+      "pairs": [],
+      "seed": 31,
+      "normal_success": 0.87109375,
+      "shuffled_success": 0.107421875
+    }
+  ]
+}

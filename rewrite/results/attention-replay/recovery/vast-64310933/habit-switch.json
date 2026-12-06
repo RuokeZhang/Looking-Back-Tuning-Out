@@ -1,0 +1,677 @@
+{
+  "description": "Matched-map whole-episode message switch. Include ordinary rollouts ending exclusively at the pre-switch habitual landmark, with a distinct alternate word and alternate goal other than the habit. Counts by seed and arm.",
+  "rows": [
+    {
+      "seed": 2026120500,
+      "arm": "keep",
+      "eligible": 155,
+      "no_landmark": 155,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120501,
+      "arm": "keep",
+      "eligible": 163,
+      "no_landmark": 162,
+      "alternate_only": 1
+    },
+    {
+      "seed": 2026120502,
+      "arm": "keep",
+      "eligible": 165,
+      "no_landmark": 151,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120503,
+      "arm": "keep",
+      "eligible": 181,
+      "no_landmark": 179,
+      "alternate_only": 2
+    },
+    {
+      "seed": 2026120500,
+      "arm": "listener",
+      "eligible": 97,
+      "no_landmark": 18,
+      "alternate_only": 78
+    },
+    {
+      "seed": 2026120501,
+      "arm": "listener",
+      "eligible": 148,
+      "no_landmark": 1,
+      "alternate_only": 143
+    },
+    {
+      "seed": 2026120502,
+      "arm": "listener",
+      "eligible": 145,
+      "no_landmark": 7,
+      "alternate_only": 137
+    },
+    {
+      "seed": 2026120503,
+      "arm": "listener",
+      "eligible": 161,
+      "no_landmark": 35,
+      "alternate_only": 123
+    },
+    {
+      "seed": 2026120500,
+      "arm": "speaker",
+      "eligible": 162,
+      "no_landmark": 155,
+      "alternate_only": 1
+    },
+    {
+      "seed": 2026120501,
+      "arm": "speaker",
+      "eligible": 159,
+      "no_landmark": 159,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120502,
+      "arm": "speaker",
+      "eligible": 154,
+      "no_landmark": 145,
+      "alternate_only": 2
+    },
+    {
+      "seed": 2026120503,
+      "arm": "speaker",
+      "eligible": 178,
+      "no_landmark": 176,
+      "alternate_only": 1
+    },
+    {
+      "seed": 2026120504,
+      "arm": "keep",
+      "eligible": 169,
+      "no_landmark": 163,
+      "alternate_only": 1
+    },
+    {
+      "seed": 2026120505,
+      "arm": "keep",
+      "eligible": 177,
+      "no_landmark": 175,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120506,
+      "arm": "keep",
+      "eligible": 152,
+      "no_landmark": 137,
+      "alternate_only": 14
+    },
+    {
+      "seed": 2026120507,
+      "arm": "keep",
+      "eligible": 180,
+      "no_landmark": 172,
+      "alternate_only": 4
+    },
+    {
+      "seed": 2026120504,
+      "arm": "listener",
+      "eligible": 9,
+      "no_landmark": 0,
+      "alternate_only": 9
+    },
+    {
+      "seed": 2026120505,
+      "arm": "listener",
+      "eligible": 178,
+      "no_landmark": 174,
+      "alternate_only": 2
+    },
+    {
+      "seed": 2026120506,
+      "arm": "listener",
+      "eligible": 145,
+      "no_landmark": 55,
+      "alternate_only": 88
+    },
+    {
+      "seed": 2026120507,
+      "arm": "listener",
+      "eligible": 169,
+      "no_landmark": 62,
+      "alternate_only": 105
+    },
+    {
+      "seed": 2026120504,
+      "arm": "speaker",
+      "eligible": 161,
+      "no_landmark": 158,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120505,
+      "arm": "speaker",
+      "eligible": 179,
+      "no_landmark": 178,
+      "alternate_only": 1
+    },
+    {
+      "seed": 2026120506,
+      "arm": "speaker",
+      "eligible": 147,
+      "no_landmark": 143,
+      "alternate_only": 4
+    },
+    {
+      "seed": 2026120507,
+      "arm": "speaker",
+      "eligible": 177,
+      "no_landmark": 176,
+      "alternate_only": 1
+    },
+    {
+      "seed": 2026120508,
+      "arm": "keep",
+      "eligible": 182,
+      "no_landmark": 181,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120509,
+      "arm": "keep",
+      "eligible": 176,
+      "no_landmark": 169,
+      "alternate_only": 1
+    },
+    {
+      "seed": 2026120510,
+      "arm": "keep",
+      "eligible": 170,
+      "no_landmark": 169,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120511,
+      "arm": "keep",
+      "eligible": 18,
+      "no_landmark": 18,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120508,
+      "arm": "listener",
+      "eligible": 157,
+      "no_landmark": 39,
+      "alternate_only": 115
+    },
+    {
+      "seed": 2026120509,
+      "arm": "listener",
+      "eligible": 9,
+      "no_landmark": 1,
+      "alternate_only": 8
+    },
+    {
+      "seed": 2026120510,
+      "arm": "listener",
+      "eligible": 167,
+      "no_landmark": 98,
+      "alternate_only": 67
+    },
+    {
+      "seed": 2026120511,
+      "arm": "listener",
+      "eligible": 11,
+      "no_landmark": 7,
+      "alternate_only": 4
+    },
+    {
+      "seed": 2026120508,
+      "arm": "speaker",
+      "eligible": 182,
+      "no_landmark": 181,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120509,
+      "arm": "speaker",
+      "eligible": 198,
+      "no_landmark": 174,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120510,
+      "arm": "speaker",
+      "eligible": 169,
+      "no_landmark": 169,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120511,
+      "arm": "speaker",
+      "eligible": 176,
+      "no_landmark": 176,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120512,
+      "arm": "keep",
+      "eligible": 164,
+      "no_landmark": 161,
+      "alternate_only": 2
+    },
+    {
+      "seed": 2026120513,
+      "arm": "keep",
+      "eligible": 176,
+      "no_landmark": 104,
+      "alternate_only": 71
+    },
+    {
+      "seed": 2026120514,
+      "arm": "keep",
+      "eligible": 8,
+      "no_landmark": 6,
+      "alternate_only": 2
+    },
+    {
+      "seed": 2026120515,
+      "arm": "keep",
+      "eligible": 175,
+      "no_landmark": 157,
+      "alternate_only": 1
+    },
+    {
+      "seed": 2026120512,
+      "arm": "listener",
+      "eligible": 105,
+      "no_landmark": 4,
+      "alternate_only": 101
+    },
+    {
+      "seed": 2026120513,
+      "arm": "listener",
+      "eligible": 56,
+      "no_landmark": 15,
+      "alternate_only": 41
+    },
+    {
+      "seed": 2026120514,
+      "arm": "listener",
+      "eligible": 157,
+      "no_landmark": 45,
+      "alternate_only": 111
+    },
+    {
+      "seed": 2026120515,
+      "arm": "listener",
+      "eligible": 172,
+      "no_landmark": 151,
+      "alternate_only": 16
+    },
+    {
+      "seed": 2026120512,
+      "arm": "speaker",
+      "eligible": 164,
+      "no_landmark": 161,
+      "alternate_only": 2
+    },
+    {
+      "seed": 2026120513,
+      "arm": "speaker",
+      "eligible": 168,
+      "no_landmark": 95,
+      "alternate_only": 73
+    },
+    {
+      "seed": 2026120514,
+      "arm": "speaker",
+      "eligible": 0,
+      "no_landmark": 0,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120515,
+      "arm": "speaker",
+      "eligible": 175,
+      "no_landmark": 173,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120516,
+      "arm": "keep",
+      "eligible": 170,
+      "no_landmark": 170,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120517,
+      "arm": "keep",
+      "eligible": 175,
+      "no_landmark": 173,
+      "alternate_only": 2
+    },
+    {
+      "seed": 2026120518,
+      "arm": "keep",
+      "eligible": 168,
+      "no_landmark": 163,
+      "alternate_only": 2
+    },
+    {
+      "seed": 2026120519,
+      "arm": "keep",
+      "eligible": 209,
+      "no_landmark": 199,
+      "alternate_only": 1
+    },
+    {
+      "seed": 2026120516,
+      "arm": "listener",
+      "eligible": 160,
+      "no_landmark": 46,
+      "alternate_only": 111
+    },
+    {
+      "seed": 2026120517,
+      "arm": "listener",
+      "eligible": 18,
+      "no_landmark": 10,
+      "alternate_only": 8
+    },
+    {
+      "seed": 2026120518,
+      "arm": "listener",
+      "eligible": 167,
+      "no_landmark": 25,
+      "alternate_only": 140
+    },
+    {
+      "seed": 2026120519,
+      "arm": "listener",
+      "eligible": 197,
+      "no_landmark": 188,
+      "alternate_only": 3
+    },
+    {
+      "seed": 2026120516,
+      "arm": "speaker",
+      "eligible": 211,
+      "no_landmark": 156,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120517,
+      "arm": "speaker",
+      "eligible": 174,
+      "no_landmark": 167,
+      "alternate_only": 5
+    },
+    {
+      "seed": 2026120518,
+      "arm": "speaker",
+      "eligible": 168,
+      "no_landmark": 168,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120519,
+      "arm": "speaker",
+      "eligible": 196,
+      "no_landmark": 196,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120520,
+      "arm": "keep",
+      "eligible": 168,
+      "no_landmark": 166,
+      "alternate_only": 1
+    },
+    {
+      "seed": 2026120521,
+      "arm": "keep",
+      "eligible": 177,
+      "no_landmark": 151,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120522,
+      "arm": "keep",
+      "eligible": 0,
+      "no_landmark": 0,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120523,
+      "arm": "keep",
+      "eligible": 173,
+      "no_landmark": 170,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120520,
+      "arm": "listener",
+      "eligible": 168,
+      "no_landmark": 23,
+      "alternate_only": 142
+    },
+    {
+      "seed": 2026120521,
+      "arm": "listener",
+      "eligible": 130,
+      "no_landmark": 4,
+      "alternate_only": 125
+    },
+    {
+      "seed": 2026120522,
+      "arm": "listener",
+      "eligible": 8,
+      "no_landmark": 4,
+      "alternate_only": 4
+    },
+    {
+      "seed": 2026120523,
+      "arm": "listener",
+      "eligible": 159,
+      "no_landmark": 13,
+      "alternate_only": 145
+    },
+    {
+      "seed": 2026120520,
+      "arm": "speaker",
+      "eligible": 166,
+      "no_landmark": 166,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120521,
+      "arm": "speaker",
+      "eligible": 155,
+      "no_landmark": 153,
+      "alternate_only": 1
+    },
+    {
+      "seed": 2026120522,
+      "arm": "speaker",
+      "eligible": 0,
+      "no_landmark": 0,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120523,
+      "arm": "speaker",
+      "eligible": 157,
+      "no_landmark": 154,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120524,
+      "arm": "keep",
+      "eligible": 173,
+      "no_landmark": 173,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120525,
+      "arm": "keep",
+      "eligible": 168,
+      "no_landmark": 141,
+      "alternate_only": 9
+    },
+    {
+      "seed": 2026120526,
+      "arm": "keep",
+      "eligible": 165,
+      "no_landmark": 163,
+      "alternate_only": 1
+    },
+    {
+      "seed": 2026120527,
+      "arm": "keep",
+      "eligible": 189,
+      "no_landmark": 184,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120524,
+      "arm": "listener",
+      "eligible": 168,
+      "no_landmark": 143,
+      "alternate_only": 24
+    },
+    {
+      "seed": 2026120525,
+      "arm": "listener",
+      "eligible": 79,
+      "no_landmark": 4,
+      "alternate_only": 75
+    },
+    {
+      "seed": 2026120526,
+      "arm": "listener",
+      "eligible": 115,
+      "no_landmark": 23,
+      "alternate_only": 90
+    },
+    {
+      "seed": 2026120527,
+      "arm": "listener",
+      "eligible": 31,
+      "no_landmark": 0,
+      "alternate_only": 30
+    },
+    {
+      "seed": 2026120524,
+      "arm": "speaker",
+      "eligible": 174,
+      "no_landmark": 174,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120525,
+      "arm": "speaker",
+      "eligible": 160,
+      "no_landmark": 155,
+      "alternate_only": 3
+    },
+    {
+      "seed": 2026120526,
+      "arm": "speaker",
+      "eligible": 168,
+      "no_landmark": 168,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120527,
+      "arm": "speaker",
+      "eligible": 186,
+      "no_landmark": 181,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120528,
+      "arm": "keep",
+      "eligible": 173,
+      "no_landmark": 169,
+      "alternate_only": 2
+    },
+    {
+      "seed": 2026120529,
+      "arm": "keep",
+      "eligible": 184,
+      "no_landmark": 174,
+      "alternate_only": 8
+    },
+    {
+      "seed": 2026120530,
+      "arm": "keep",
+      "eligible": 154,
+      "no_landmark": 72,
+      "alternate_only": 82
+    },
+    {
+      "seed": 2026120531,
+      "arm": "keep",
+      "eligible": 166,
+      "no_landmark": 157,
+      "alternate_only": 1
+    },
+    {
+      "seed": 2026120528,
+      "arm": "listener",
+      "eligible": 139,
+      "no_landmark": 25,
+      "alternate_only": 113
+    },
+    {
+      "seed": 2026120529,
+      "arm": "listener",
+      "eligible": 177,
+      "no_landmark": 103,
+      "alternate_only": 74
+    },
+    {
+      "seed": 2026120530,
+      "arm": "listener",
+      "eligible": 18,
+      "no_landmark": 8,
+      "alternate_only": 10
+    },
+    {
+      "seed": 2026120531,
+      "arm": "listener",
+      "eligible": 151,
+      "no_landmark": 18,
+      "alternate_only": 129
+    },
+    {
+      "seed": 2026120528,
+      "arm": "speaker",
+      "eligible": 172,
+      "no_landmark": 171,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120529,
+      "arm": "speaker",
+      "eligible": 178,
+      "no_landmark": 178,
+      "alternate_only": 0
+    },
+    {
+      "seed": 2026120530,
+      "arm": "speaker",
+      "eligible": 154,
+      "no_landmark": 135,
+      "alternate_only": 19
+    },
+    {
+      "seed": 2026120531,
+      "arm": "speaker",
+      "eligible": 169,
+      "no_landmark": 157,
+      "alternate_only": 0
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+Trained seeds: 32; with any shared word: 6; with a two-goal word: 6
+near                   +0.7229  (n=6 seeds)  descriptive 95% seed bootstrap [+0.5374, +0.8685]
+far                    +0.0769  (n=6 seeds)  descriptive 95% seed bootstrap [+0.0504, +0.1153]
+neither                +0.2002  (n=6 seeds)  descriptive 95% seed bootstrap [+0.0665, +0.3481]
+near_minus_far         +0.6460  (n=6 seeds)  descriptive 95% seed bootstrap [+0.4246, +0.8034]
+both_near              +0.6635  (n=6 seeds)  descriptive 95% seed bootstrap [+0.4462, +0.8339]
+heading                +0.6425  (n=6 seeds)  descriptive 95% seed bootstrap [+0.4133, +0.7900]
+shared_minus_control   +0.5667  (n=6 seeds)  descriptive 95% seed bootstrap [+0.3291, +0.7803]

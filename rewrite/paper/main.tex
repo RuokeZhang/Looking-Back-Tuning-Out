@@ -474,6 +474,22 @@ The trap appears at every $K$ from 3 to 12 with a listener whose message queries
 multilayer-perceptron listener fails at $K\ge8$ even with a perfect speaker, a limit of its architecture rather than of
 communication (\cref{app:scaling}). CHR's results at $K=8$ are in \cref{tab:fixes}.
 
+\subsection{Recovery after standard relabeling}\label{sec:recovery}
+
+Can a listener recover once standard relabeling has shaped its policy? On discrete \SL{} with three goals, we trained the shared MLP for 5M steps with standard HER, then gave it 10M additional steps of CHR. At the switch we retained the weights and replay buffer, restarted the optimizer and exploration and learning-rate schedules, and copied the online weights to the target network. Across 32 paired seeds, success rose from 9.2\% at the switch to 36.5\%. Training with CHR from scratch for the same 10M steps reached 68.4\% on matched evaluation layouts. The paired gap was 32.0 percentage points (95\% seed-bootstrap interval 25.5--38.0).
+
+To test whether this deficit was specific to standard HER, we also trained for 5M steps on original rewards before the same switch to CHR. This control reached 33.6\% success after the switch. Its paired difference from standard HER pretraining was $-2.9$ percentage points (95\% interval $-8.3$ to $2.4$). Both warm starts fell well short of training with CHR from initialization. The deficit alone therefore does not identify standard relabeling as its cause. After standard HER, replay information had already reached 1.57 bits at the first evaluation, 0.5M steps after the switch, when shuffling messages reduced success by only 0.1 percentage points.
+
+To separate the two roles, we repeated the switch with a separate MLP for each agent and reinitialized one role at a time. Success reached 67.8\% after resetting the listener, 34.3\% after resetting the speaker, and 34.7\% with both roles retained. The listener-only reset gained 33.5 percentage points over the speaker-only reset (paired 95\% interval 25.8--41.0). In this architecture, retaining the trained speaker was compatible with recovery within the available budget.
+
+\subsection{Shared words, dialogue and dense rewards}\label{sec:extendedchecks}
+
+\paragraph{Shared words.} In a separate eight-goal experiment, six of 32 attention listeners trained with CHR had a word shared by exactly two goals. We held the word fixed and swapped the positions of its two candidate landmarks on matched layouts. Averaging within each qualifying seed, the listener reached the candidate with the shorter scripted travel time on 72.3\% of eligible trials, the farther candidate on 7.7\%, and neither on 20.0\%. All six listeners favored the nearer candidate. These rates describe listeners with an ambiguous word.
+
+\paragraph{Dialogue and hints.} In three-turn dialogue with a learned speaker (32 paired seeds), success was 44.5\% with sampled regeneration, 51.2\% with greedy regeneration on relabeled samples, and 47.9\% with greedy regeneration on all samples. The paired all-sample gain over sampling was 3.5 percentage points (95\% interval $-3.0$ to $10.0$). In the natural-language hint pilot, all three rules answered 83.6\% of 128 problems correctly at iteration 100 (one training seed).
+
+\paragraph{Dense rewards.} With future-nearest relabeling and 32 paired seeds, CHR improved final return over TCHR by 2.86 on discrete \SL{} (95\% interval 2.31--3.41) and 11.28 on reference (8.69--13.88). On continuous \SL{} the difference was 0.28 ($-0.10$ to $0.66$). In the three-goal sparse control setting, CHR reached 59.6\% success and shuffling its messages cost 39.1 percentage points, compared with 50.8\% and 30.7 points for TCHR.
+
 \section{Related work}\label{sec:related}
 
 \paragraph{Hindsight relabeling.}

@@ -1,0 +1,23 @@
+--- a/rewrite/jaxmarl_her/her_sl.py
++++ b/rewrite/jaxmarl_her/her_sl.py
+@@ -47,7 +47,7 @@
+ TARGET_EVERY = 200
+ OBS, ACT, NA = 11 + 2, 5, 2
+ METHODS = a.methods.split(",")
+-CODE = {"none": 0, "naive": 1, "consistent": 2, "split": 3}
++CODE = {"none": 0, "naive": 1, "consistent": 2, "split": 3, "canon": 4}
+ 
+ 
+ class QNetwork(nn.Module):  # identical to JaxMARL vdn_ff.QNetwork
+@@ -184,8 +184,9 @@
+             m_new = greedy(net.apply(params, so)[:, None].repeat(2, 1))[:, 0]
+             # regenerate with the speaker's behaviour policy (eps-greedy), matching how logged messages arose
+             rng, r5, r6 = jax.random.split(rng, 3)
+-            m_new = jnp.where(jax.random.uniform(r5, (B,)) < seps, jax.random.randint(r6, (B,), 0, 3), m_new)
+-            regen = rel & ((method_code == 2) | (method_code == 3))
++            replay_epsilon = 0.0 if method_code == CODE["canon"] else seps
++            m_new = jnp.where(jax.random.uniform(r5, (B,)) < replay_epsilon, jax.random.randint(r6, (B,), 0, 3), m_new)
++            regen = (method_code == CODE["canon"]) | (rel & ((method_code == 2) | (method_code == 3)))
+             m_oh = jax.nn.one_hot(m_new, 3)
+             c_t = jnp.where(regen[:, None], jnp.where(t[:, None] > 0, m_oh, 0.0), comm[jnp.arange(B), t])
+             c_t1 = jnp.where(regen[:, None], m_oh, comm[jnp.arange(B), t + 1])

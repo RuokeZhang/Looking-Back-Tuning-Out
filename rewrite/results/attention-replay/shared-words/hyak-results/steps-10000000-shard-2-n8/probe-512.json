@@ -1,0 +1,198 @@
+{
+  "trainer_commit": "329819d",
+  "root_seed": 0,
+  "layout_seed": 20261203,
+  "layouts": 512,
+  "timesteps": 10000000,
+  "backend": "gpu",
+  "seeds": [
+    {
+      "words": [
+        3,
+        2,
+        7,
+        0,
+        6,
+        1,
+        5,
+        4
+      ],
+      "pairs": [],
+      "seed": 16,
+      "normal_success": 0.44921875,
+      "shuffled_success": 0.1484375
+    },
+    {
+      "words": [
+        0,
+        7,
+        6,
+        5,
+        4,
+        1,
+        2,
+        3
+      ],
+      "pairs": [],
+      "seed": 17,
+      "normal_success": 0.455078125,
+      "shuffled_success": 0.1171875
+    },
+    {
+      "words": [
+        2,
+        4,
+        1,
+        0,
+        3,
+        7,
+        5,
+        6
+      ],
+      "pairs": [],
+      "seed": 18,
+      "normal_success": 0.880859375,
+      "shuffled_success": 0.142578125
+    },
+    {
+      "words": [
+        6,
+        7,
+        4,
+        5,
+        2,
+        1,
+        0,
+        3
+      ],
+      "pairs": [],
+      "seed": 19,
+      "normal_success": 0.486328125,
+      "shuffled_success": 0.134765625
+    },
+    {
+      "words": [
+        0,
+        2,
+        5,
+        7,
+        1,
+        3,
+        6,
+        4
+      ],
+      "pairs": [],
+      "seed": 20,
+      "normal_success": 0.57421875,
+      "shuffled_success": 0.125
+    },
+    {
+      "words": [
+        2,
+        3,
+        2,
+        5,
+        0,
+        6,
+        4,
+        7
+      ],
+      "pairs": [
+        {
+          "targets": [
+            0,
+            2
+          ],
+          "word": 2,
+          "shared": {
+            "message": 2,
+            "eligible": 468,
+            "near": 852,
+            "far": 74,
+            "neither": 10,
+            "near_both": 413,
+            "far_both": 26,
+            "heading_eligible": 187,
+            "heading_sign_sum": 294
+          },
+          "control": {
+            "message": 0,
+            "eligible": 468,
+            "near": 13,
+            "far": 3,
+            "neither": 920,
+            "near_both": 5,
+            "far_both": 1,
+            "heading_eligible": 187,
+            "heading_sign_sum": -52
+          }
+        }
+      ],
+      "seed": 21,
+      "normal_success": 0.572265625,
+      "shuffled_success": 0.138671875
+    },
+    {
+      "words": [
+        7,
+        4,
+        1,
+        0,
+        6,
+        5,
+        2,
+        5
+      ],
+      "pairs": [
+        {
+          "targets": [
+            5,
+            7
+          ],
+          "word": 5,
+          "shared": {
+            "message": 5,
+            "eligible": 454,
+            "near": 850,
+            "far": 58,
+            "neither": 0,
+            "near_both": 413,
+            "far_both": 17,
+            "heading_eligible": 174,
+            "heading_sign_sum": 294
+          },
+          "control": {
+            "message": 0,
+            "eligible": 454,
+            "near": 8,
+            "far": 8,
+            "neither": 892,
+            "near_both": 4,
+            "far_both": 4,
+            "heading_eligible": 174,
+            "heading_sign_sum": -66
+          }
+        }
+      ],
+      "seed": 22,
+      "normal_success": 0.611328125,
+      "shuffled_success": 0.12109375
+    },
+    {
+      "words": [
+        6,
+        2,
+        0,
+        7,
+        5,
+        3,
+        4,
+        1
+      ],
+      "pairs": [],
+      "seed": 23,
+      "normal_success": 0.99609375,
+      "shuffled_success": 0.130859375
+    }
+  ]
+}

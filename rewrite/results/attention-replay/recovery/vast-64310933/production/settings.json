@@ -1,0 +1,50 @@
+{
+  "args": {
+    "k": 3,
+    "seeds": 32,
+    "timesteps": 10000000.0,
+    "reward": "sparse",
+    "radius": 0.1,
+    "ratio": 0.8,
+    "ps": 0.1,
+    "pl": 0.0,
+    "layers": 4,
+    "hidden": 64,
+    "methods": "none,naive,consistent,regen,naive_regen",
+    "fixed_speaker": -1.0,
+    "switch_at": -1.0,
+    "after": "",
+    "out": "results/slk.json",
+    "seed": 2026120500,
+    "listener": "mlp",
+    "gamma": 0.9,
+    "batch": 32,
+    "sm_decay": 0.99,
+    "sm_conf": 0.2,
+    "si": 0.0,
+    "moa": 0.0,
+    "ne": 20,
+    "phase_size": 4,
+    "prefix_steps": 5000000,
+    "output_dir": "production"
+  },
+  "source": "0daa3ab1e1e138050ba203e14d8fa8969cb434dc",
+  "gpu": "NVIDIA GeForce RTX 4070",
+  "jax": "0.4.38",
+  "final_cols": [
+    "return",
+    "success",
+    "return_shuffled",
+    "success_shuffled",
+    "distinct_msgs",
+    "cf_follow",
+    "cf_stay",
+    "swap_follow",
+    "swap_stay"
+  ],
+  "mi_cols": [
+    "I(G;M)",
+    "I(K;M)",
+    "I(Z;M)"
+  ]
+}

@@ -1,0 +1,51 @@
+Importing submoduled environments...
+Submoduled environments not found. Skipping import.
+[CudaDevice(id=0)] | 32 seeds | 5000000 + 10000000 steps
+2026120500 prefix started
+2026120500 prefix completed | success 0.0918 | 74.8s
+2026120500 keep started
+2026120500 keep completed | success 0.2612 | 84.6s
+2026120500 fresh started
+2026120500 fresh completed | success 0.7505 | 85.3s
+2026120504 prefix started
+2026120504 prefix completed | success 0.0479 | 11.1s
+2026120504 keep started
+2026120504 keep completed | success 0.4023 | 22.2s
+2026120504 fresh started
+2026120504 fresh completed | success 0.7925 | 22.2s
+2026120508 prefix started
+2026120508 prefix completed | success 0.0815 | 11.1s
+2026120508 keep started
+2026120508 keep completed | success 0.3804 | 22.2s
+2026120508 fresh started
+2026120508 fresh completed | success 0.5664 | 22.2s
+2026120512 prefix started
+2026120512 prefix completed | success 0.0801 | 11.1s
+2026120512 keep started
+2026120512 keep completed | success 0.3784 | 22.1s
+2026120512 fresh started
+2026120512 fresh completed | success 0.6992 | 22.2s
+2026120516 prefix started
+2026120516 prefix completed | success 0.1797 | 11.1s
+2026120516 keep started
+2026120516 keep completed | success 0.4126 | 22.2s
+2026120516 fresh started
+2026120516 fresh completed | success 0.6050 | 22.2s
+2026120520 prefix started
+2026120520 prefix completed | success 0.0513 | 11.1s
+2026120520 keep started
+2026120520 keep completed | success 0.3940 | 22.2s
+2026120520 fresh started
+2026120520 fresh completed | success 0.6611 | 22.2s
+2026120524 prefix started
+2026120524 prefix completed | success 0.1660 | 11.1s
+2026120524 keep started
+2026120524 keep completed | success 0.3350 | 22.1s
+2026120524 fresh started
+2026120524 fresh completed | success 0.7788 | 22.1s
+2026120528 prefix started
+2026120528 prefix completed | success 0.0371 | 11.1s
+2026120528 keep started
+2026120528 keep completed | success 0.3530 | 22.2s
+2026120528 fresh started
+2026120528 fresh completed | success 0.6216 | 22.2s
